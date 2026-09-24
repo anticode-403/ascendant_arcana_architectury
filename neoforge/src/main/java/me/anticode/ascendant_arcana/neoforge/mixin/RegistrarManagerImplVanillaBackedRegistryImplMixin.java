@@ -1,4 +1,4 @@
-package me.anticode.ascendant_arcana.forge.mixin;
+package me.anticode.ascendant_arcana.neoforge.mixin;
 
 import dev.architectury.registry.registries.Registrar;
 import dev.architectury.registry.registries.forge.RegistrarManagerImpl;

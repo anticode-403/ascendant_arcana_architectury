@@ -8,6 +8,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public class AllegroEffect extends MobEffect {
     public AllegroEffect() {
         super(MobEffectCategory.BENEFICIAL, 0x8803fc);
-        addAttributeModifier(Attributes.ATTACK_SPEED, "c44105f3-3f95-4372-86ab-a5acfbffc710", 1.2D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        addAttributeModifier(Attributes.ATTACK_SPEED, "c44105f3-3f95-4372-86ab-a5acfbffc710", 1.15D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 }

@@ -9,17 +9,17 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.EnchantmentTableBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity;
+import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class CopperEnchantingTableBlock extends EnchantmentTableBlock {
+public class CopperEnchantingTableBlock extends EnchantingTableBlock {
     public CopperEnchantingTableBlock(BlockBehaviour.Properties settings) {
         super(settings);
     }
@@ -32,7 +32,7 @@ public class CopperEnchantingTableBlock extends EnchantmentTableBlock {
     @Override
     public @Nullable MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof EnchantmentTableBlockEntity) {
+        if (blockEntity instanceof EnchantingTableBlockEntity) {
             Component text = ((Nameable)blockEntity).getDisplayName();
             return new SimpleMenuProvider((syncId, inventory, player) -> new AArcanaEnchantingMenu(syncId, inventory, ContainerLevelAccess.create(level, pos)), text);
         } else {

@@ -25,50 +25,50 @@ public class AArcanaBlocks {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(AscendantArcana.MOD_ID, Registries.BLOCK_ENTITY_TYPE);
 
     public static final RegistrySupplier<Block> RESTORINE_BLOCK = register(
-            () -> new Block(BlockBehaviour.Properties.copy(Blocks.AMETHYST_BLOCK)),
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK)),
             "restorine_block",
             true
     );
 
     public static final RegistrySupplier<BuddingRestorineBlock> BUDDING_RESTORINE = register(
-            () -> new BuddingRestorineBlock(BlockBehaviour.Properties.copy(Blocks.BUDDING_AMETHYST).requiresCorrectToolForDrops().explosionResistance(3f).strength(4.5f)),
+            () -> new BuddingRestorineBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BUDDING_AMETHYST).requiresCorrectToolForDrops().explosionResistance(3f).strength(4.5f)),
             "budding_restorine",
             true
     );
     public static final RegistrySupplier<BuddingRestorineBlock> NETHERRACK_BUDDING_RESTORINE = register(
-            () -> new BuddingRestorineBlock(BlockBehaviour.Properties.copy(BUDDING_RESTORINE.get())),
+            () -> new BuddingRestorineBlock(BlockBehaviour.Properties.ofFullCopy(BUDDING_RESTORINE.get())),
             "netherrack_budding_restorine",
             true
     );
 
     public static final RegistrySupplier<AmethystClusterBlock> SMALL_RESTORINE_BUD = register(
-            () -> new AmethystClusterBlock(3, 4, BlockBehaviour.Properties.copy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 1)),
+            () -> new AmethystClusterBlock(3, 4, BlockBehaviour.Properties.ofFullCopy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 1)),
             "small_restorine_bud",
             true
     );
     public static final RegistrySupplier<AmethystClusterBlock> MEDIUM_RESTORINE_BUD = register(
-            () -> new AmethystClusterBlock(4, 3, BlockBehaviour.Properties.copy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 2)),
+            () -> new AmethystClusterBlock(4, 3, BlockBehaviour.Properties.ofFullCopy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 2)),
             "medium_restorine_bud",
             true
     );
     public static final RegistrySupplier<AmethystClusterBlock> LARGE_RESTORINE_BUD = register(
-            () -> new AmethystClusterBlock(5, 3, BlockBehaviour.Properties.copy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 3)),
+            () -> new AmethystClusterBlock(5, 3, BlockBehaviour.Properties.ofFullCopy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 3)),
             "large_restorine_bud",
             true
     );
     public static final RegistrySupplier<AmethystClusterBlock> RESTORINE_CLUSTER = register(
-            () -> new AmethystClusterBlock(7, 3, BlockBehaviour.Properties.copy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 4)),
+            () -> new AmethystClusterBlock(7, 3, BlockBehaviour.Properties.ofFullCopy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 4)),
             "restorine_cluster",
             true
     );
     public static final RegistrySupplier<AmethystClusterBlock> MASSIVE_RESTORINE_CLUSTER = register(
-            () -> new AmethystClusterBlock(9, 2, BlockBehaviour.Properties.copy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 5)),
+            () -> new AmethystClusterBlock(9, 2, BlockBehaviour.Properties.ofFullCopy(Blocks.SMALL_AMETHYST_BUD).strength(1.5F).lightLevel((state) -> 5)),
             "massive_restorine_cluster",
             true
     );
 
     public static final RegistrySupplier<CopperEnchantingTableBlock> COPPER_ENCHANTING_TABLE = register(
-            () -> new CopperEnchantingTableBlock(BlockBehaviour.Properties.copy(Blocks.ENCHANTING_TABLE).lightLevel((state) -> 0).strength(2.0F, 1200.0F).sound(SoundType.COPPER)),
+            () -> new CopperEnchantingTableBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.ENCHANTING_TABLE).lightLevel((state) -> 0).strength(2.0F, 1200.0F).sound(SoundType.COPPER)),
             "copper_enchanting_table",
             true
     );
@@ -78,7 +78,7 @@ public class AArcanaBlocks {
     );
 
     public static final RegistrySupplier<CrystalizedLavaBlock> CRYSTALIZED_LAVAL_BLOCK = register(
-            () -> new CrystalizedLavaBlock(BlockBehaviour.Properties.copy(Blocks.FROSTED_ICE).lightLevel((state) -> 13).friction(0.6F).isValidSpawn((a, b, c, d) -> false)),
+            () -> new CrystalizedLavaBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FROSTED_ICE).lightLevel((state) -> 13).friction(0.6F).isValidSpawn((a, b, c, d) -> false)),
             "crystalized_lava",
             false
     );
@@ -102,16 +102,5 @@ public class AArcanaBlocks {
         CreativeTabRegistry.append(AscendantArcana.ASCENDANT_ARCANA_TAB, BUDDING_RESTORINE, NETHERRACK_BUDDING_RESTORINE);
         CreativeTabRegistry.append(AscendantArcana.ASCENDANT_ARCANA_TAB, RESTORINE_BLOCK);
         CreativeTabRegistry.append(AscendantArcana.ASCENDANT_ARCANA_TAB, COPPER_ENCHANTING_TABLE);
-//        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register((itemGroup) -> {
-//            itemGroup.addAfter(after(Items.AMETHYST_CLUSTER), AArcanaBlocks.MASSIVE_RESTORINE_CLUSTER);
-//            itemGroup.addAfter(after(Items.AMETHYST_CLUSTER), AArcanaBlocks.RESTORINE_CLUSTER);
-//            itemGroup.addAfter(after(Items.AMETHYST_CLUSTER), AArcanaBlocks.LARGE_RESTORINE_BUD);
-//            itemGroup.addAfter(after(Items.AMETHYST_CLUSTER), AArcanaBlocks.MEDIUM_RESTORINE_BUD);
-//            itemGroup.addAfter(after(Items.AMETHYST_CLUSTER), AArcanaBlocks.SMALL_RESTORINE_BUD);
-//            itemGroup.addAfter(after(Items.AMETHYST_CLUSTER), AArcanaBlocks.BUDDING_RESTORINE);
-//        });
-//        ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register((itemGroup) -> {
-//            itemGroup.addBefore(after(Items.ENCHANTING_TABLE), AArcanaBlocks.COPPER_ENCHANTING_TABLE);
-//        });
     }
 }

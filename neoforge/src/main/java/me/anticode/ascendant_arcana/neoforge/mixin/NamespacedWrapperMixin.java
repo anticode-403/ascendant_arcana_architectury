@@ -1,13 +1,10 @@
-package me.anticode.ascendant_arcana.forge.mixin;
+package me.anticode.ascendant_arcana.neoforge.mixin;
 
 import com.mojang.serialization.Lifecycle;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RemovedRegistryEntry;
 import net.minecraft.core.Holder;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.enchantment.Enchantment;

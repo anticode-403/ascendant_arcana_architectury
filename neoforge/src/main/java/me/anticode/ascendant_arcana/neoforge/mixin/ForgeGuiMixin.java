@@ -1,4 +1,4 @@
-package me.anticode.ascendant_arcana.forge.mixin;
+package me.anticode.ascendant_arcana.neoforge.mixin;
 
 import me.anticode.ascendant_arcana.AscendantArcana;
 import net.minecraft.client.Minecraft;

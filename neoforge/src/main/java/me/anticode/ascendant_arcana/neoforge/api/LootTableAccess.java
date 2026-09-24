@@ -1,4 +1,4 @@
-package me.anticode.ascendant_arcana.forge.api;
+package me.anticode.ascendant_arcana.neoforge.api;
 
 import net.minecraft.world.level.storage.loot.LootPool;
 

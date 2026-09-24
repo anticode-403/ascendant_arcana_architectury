@@ -1,4 +1,4 @@
-package me.anticode.ascendant_arcana.forge;
+package me.anticode.ascendant_arcana.neoforge;
 
 import dev.architectury.networking.NetworkManager;
 import me.anticode.ascendant_arcana.AscendantArcana;
@@ -14,8 +14,8 @@ import me.anticode.ascendant_arcana.client.render.entity.GlacioclasmEntityRender
 import me.anticode.ascendant_arcana.client.render.entity.LightningTurretEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.SingularityEntityRenderer;
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
-import me.anticode.ascendant_arcana.forge.api.LootPoolAccess;
-import me.anticode.ascendant_arcana.forge.api.LootTableAccess;
+import me.anticode.ascendant_arcana.neoforge.api.LootPoolAccess;
+import me.anticode.ascendant_arcana.neoforge.api.LootTableAccess;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.loot.PopulateRelicLootFunction;
 import me.anticode.ascendant_arcana.networking.RelicRegistrySync;

@@ -11,4 +11,4 @@ rootProject.name = 'ascendant_arcana'
 
 include 'common'
 include 'fabric'
-include 'forge'
+include 'neoforge'

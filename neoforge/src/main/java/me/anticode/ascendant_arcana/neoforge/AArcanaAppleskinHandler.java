@@ -1,4 +1,4 @@
-package me.anticode.ascendant_arcana.forge;
+package me.anticode.ascendant_arcana.neoforge;
 
 import me.anticode.ascendant_arcana.AscendantArcana;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

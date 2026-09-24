@@ -1,6 +1,6 @@
-package me.anticode.ascendant_arcana.forge.mixin;
+package me.anticode.ascendant_arcana.neoforge.mixin;
 
-import me.anticode.ascendant_arcana.forge.api.LootPoolAccess;
+import me.anticode.ascendant_arcana.neoforge.api.LootPoolAccess;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import org.spongepowered.asm.mixin.Final;

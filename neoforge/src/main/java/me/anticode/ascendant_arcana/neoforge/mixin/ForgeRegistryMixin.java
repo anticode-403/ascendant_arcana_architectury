@@ -1,4 +1,4 @@
-package me.anticode.ascendant_arcana.forge.mixin;
+package me.anticode.ascendant_arcana.neoforge.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
