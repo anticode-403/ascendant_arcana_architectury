@@ -79,7 +79,7 @@ public class AArcanaBlocks {
 
     public static final RegistrySupplier<CrystalizedLavaBlock> CRYSTALIZED_LAVAL_BLOCK = register(
             () -> new CrystalizedLavaBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FROSTED_ICE).lightLevel((state) -> 13).friction(0.6F).isValidSpawn((a, b, c, d) -> false)),
-            "crystalized_lava",
+            "crystallized_lava",
             false
     );
 
