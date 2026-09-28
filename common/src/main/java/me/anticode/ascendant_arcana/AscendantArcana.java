@@ -46,10 +46,12 @@ public final class AscendantArcana {
     public static void initialize() {
         initializeConfigIfNull();
 
+        AArcanaEvents.initialize();
         AArcanaBlocks.initialize();
         AArcanaItems.initialize();
         AArcanaTags.initialize();
         AArcanaRecipes.initialize();
+        AArcanaEnchantmentEffects.initialize();
         AArcanaEnchantments.initialize();
         AArcanaMobEffects.initialize();
         AArcanaMenus.initialize();

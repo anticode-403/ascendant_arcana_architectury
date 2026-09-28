@@ -4,6 +4,7 @@ import me.anticode.ascendant_arcana.api.EnchantedArrow;
 import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -37,9 +38,8 @@ public class ItemHelper {
 
     public static int getCrossbowMaxArrows(ItemStack crossbowStack) {
         if (!(crossbowStack.getItem() instanceof CrossbowItem)) return 0;
-        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MULTISHOT, crossbowStack) > 0) return 3;
-        int repeatingLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.REPEATING.get(), crossbowStack);
-        int salvoLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SALVO.get(), crossbowStack);
+        int repeatingLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.REPEATING, crossbowStack);
+        int salvoLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SALVO, crossbowStack);
         return salvoLevel != 0 ? 2 + salvoLevel * 2 : repeatingLevel * 2;
     }
 

@@ -39,6 +39,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -57,17 +58,6 @@ import java.util.List;
 @Mixin(value = CrossbowItem.class, priority = 1500)
 public class CrossbowItemMixin implements CrossbowAccess {
     @Shadow
-    private static float getPowerForTime(int i, ItemStack arg) {
-        throw new UnsupportedOperationException("Implemented via mixin");
-    }
-
-
-    @Shadow
-    public static int getChargeDuration(ItemStack itemStack) {
-        throw new UnsupportedOperationException("Implemented via mixin");
-    }
-
-    @Shadow
     public static boolean isCharged(ItemStack itemStack) {
         throw new UnsupportedOperationException("Implemented via mixin");
     }
@@ -78,35 +68,21 @@ public class CrossbowItemMixin implements CrossbowAccess {
     }
 
     @Shadow
-    private static void shootProjectile(Level level, LivingEntity livingEntity, InteractionHand interactionHand, ItemStack itemStack, ItemStack itemStack2, float f, boolean bl, float g, float h, float i) {
-        throw new UnsupportedOperationException("Implemented via mixin");
-    }
-
-    @Shadow
-    private static List<ItemStack> getChargedProjectiles(ItemStack itemStack) {
-        throw new UnsupportedOperationException("Implemented via mixin");
-    }
-
-    @Shadow
     private static float getRandomShotPitch(boolean bl, RandomSource randomSource) {
-        throw new UnsupportedOperationException("Implemented via mixin");
-    }
-
-    @Shadow
-    private static float getShootingPower(ItemStack itemStack) {
         throw new UnsupportedOperationException("Implemented via mixin");
     }
 
     @WrapOperation(
             method = "use",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;isCharged(Lnet/minecraft/world/item/ItemStack;)Z")
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ChargedProjectiles;isEmpty()Z")
     )
-    private boolean loadMultiple(ItemStack itemStack, Operation<Boolean> original, @Local(argsOnly = true) Player player) {
+    private boolean loadMultiple(ChargedProjectiles instance, Operation<Boolean> original, @Local(argsOnly = true) Player player, @Local(argsOnly = true) InteractionHand interactionHand) {
+        ItemStack itemStack = player.getItemInHand(interactionHand);
         int maxProjectiles = ItemHelper.getCrossbowMaxArrows(itemStack);
-        if (maxProjectiles == 1 || maxProjectiles == 3) return original.call(itemStack);
-        if (getChargedProjectiles(itemStack).size() >= maxProjectiles) return original.call(itemStack);
+        if (maxProjectiles == 1 || maxProjectiles == 3) return original.call(instance);
+        if (instance.getItems().size() >= maxProjectiles) return original.call(instance);
         if (player.isSecondaryUseActive()) return false;
-        return original.call(itemStack);
+        return original.call(instance);
     }
 
     @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;setCharged(Lnet/minecraft/world/item/ItemStack;Z)V"))

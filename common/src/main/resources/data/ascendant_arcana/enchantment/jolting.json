@@ -1,0 +1,45 @@
+{
+  "description": {
+    "translation": "enchantment.ascendant_arcana.jolting"
+  },
+  "supported_items": "#minecraft:enchantable/sword",
+  "exclusive_set": "#ascendant_arcana:sword_elemental",
+  "weight": 10,
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 30,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "enchanted": "attacker",
+        "affected": "victim",
+        "effect": {
+          "type": "minecraft:apply_mob_effect",
+          "to_apply": "ascendant_arcana:jolted",
+          "min_duration": 100,
+          "max_duration": 100,
+          "min_amplifier": {
+            "type": "minecraft:linear",
+            "base": 0,
+            "per_level_above_first": 1
+          },
+          "max_amplifier": {
+            "type": "minecraft:linear",
+            "base": 0,
+            "per_level_above_first": 1
+          }
+        }
+      }
+    ]
+  }
+}

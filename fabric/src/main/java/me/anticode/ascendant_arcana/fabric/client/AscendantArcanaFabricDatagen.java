@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.*;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
@@ -178,7 +177,7 @@ public class AscendantArcanaFabricDatagen implements DataGeneratorEntrypoint {
                 overrideObject.add("predicate", predicateObject);
                 jsonArray.add(overrideObject);
 
-                ModelTemplates.FLAT_ITEM.create(new ResourceLocation(AscendantArcana.MOD_ID, "item/relics/relic_" + relicName + "_" + strength), TextureMapping.layer0(new ResourceLocation(AscendantArcana.MOD_ID, "item/relic_" + relicName + "_" + strength)), itemModelGenerator.output);
+                ModelTemplates.FLAT_ITEM.create(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "item/relics/relic_" + relicName + "_" + strength), TextureMapping.layer0(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "item/relic_" + relicName + "_" + strength)), itemModelGenerator.output);
             }
             rootJsonObject.add("overrides", jsonArray);
             ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(AArcanaItems.RELIC.get()), TextureMapping.layer0(AArcanaItems.RELIC.get()), itemModelGenerator.output, (id, textures) -> rootJsonObject);
@@ -221,7 +220,7 @@ public class AscendantArcanaFabricDatagen implements DataGeneratorEntrypoint {
         }
 
         @Override
-        public void generateTranslations(TranslationBuilder translationBuilder) {
+        public void generateTranslations(HolderLookup.Provider provider, TranslationBuilder translationBuilder) {
             // Smithing Templates
             String template_id = AArcanaItems.INFUSION_SMITHING_TEMPLATE.getId().getPath();
             translationBuilder.add("item." + AscendantArcana.MOD_ID + ".smithing_template." + template_id + ".applies_to", "Armor, Tools, and Weapons");

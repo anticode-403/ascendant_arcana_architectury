@@ -1,0 +1,38 @@
+{
+  "description": {
+    "translation": "enchantment.ascendant_arcana.snowball"
+  },
+  "supported_items": "#minecraft:enchantable/sword",
+  "exclusive_set": "#ascendant_arcana:sword_elemental",
+  "weight": 4,
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 30,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "ascendant_arcana:perfect_hit": [
+      {
+        "enchanted": "attacker",
+        "affected": "victim",
+        "effect": {
+          "type": "ascendant_arcana:glacioclasm",
+          "delay": 0,
+          "strength": {
+            "type": "minecraft:linear",
+            "base": 500,
+            "per_level_above_first": 200
+          }
+        }
+      }
+    ]
+  }
+}

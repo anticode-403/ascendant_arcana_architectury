@@ -11,12 +11,12 @@ public class EchoingDamageEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        livingEntity.hurt(livingEntity.damageSources().magic(), amplifier);
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
+        return livingEntity.hurt(livingEntity.damageSources().magic(), amplifier);
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         int k = 20 >> amplifier;
         if (k > 0) {
             return duration % k == 0;

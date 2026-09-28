@@ -1,0 +1,36 @@
+{
+  "description": {
+    "translation": "enchantment.ascendant_arcana.allegro"
+  },
+  "supported_items": "#minecraft:enchantable/sword",
+  "weight": 4,
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 30,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "ascendant_arcana:perfect_hit": [
+      {
+        "enchanted": "attacker",
+        "affected": "attacker",
+        "effect": {
+          "type": "minecraft:increment_mob_effect",
+          "to_apply": "ascendant_arcana:meganeura",
+          "duration_per_apply": 100,
+          "max_duration": 100,
+          "amplifier_per_apply": 1,
+          "max_amplifier": 2
+        }
+      }
+    ]
+  }
+}

@@ -1,10 +1,14 @@
 package me.anticode.ascendant_arcana.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.architectury.event.EventResult;
 import dev.architectury.networking.NetworkManager;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.api.AArcanaPlayer;
+import me.anticode.ascendant_arcana.enchantment.effects.DamageTakenConditionalEffect;
 import me.anticode.ascendant_arcana.entity.GlacioclasmEntity;
+import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
 import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
 import me.anticode.ascendant_arcana.init.AArcanaMobEffects;
 import me.anticode.ascendant_arcana.init.AArcanaSoundEvents;
@@ -15,6 +19,7 @@ import me.anticode.ascendant_arcana.networking.ServerboundShieldBashPacket;
 import me.anticode.ascendant_arcana.networking.ServerboundWhirlwindSync;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -22,17 +27,18 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.*;
+import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
@@ -44,6 +50,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -87,9 +94,6 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     @Unique
     private float ascendant_arcana$launchingCharge = 0;
 
-    @Unique
-    private static UUID LAUNCHING_BOOST = UUID.fromString("b85134d2-a828-4ec2-95ef-a044c8b12a6b");
-
     protected PlayerMixin(EntityType<? extends LivingEntity> entityType, Level level) {
         super(entityType, level);
     }
@@ -121,35 +125,22 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     @Inject(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttackStrengthScale(F)F"))
     private void giveMeganeuraEffect(Entity entity, CallbackInfo ci) {
         Player player = (Player)(Object)this;
-        int slayingTempoLevel = EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.SLAYING_TEMPO.get(), player);
-        int allegroLevel = EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.ALLEGRO.get(), player);
-        int snowballLevel = EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.SNOWBALL.get(), player);
-        if (slayingTempoLevel != 0 || allegroLevel != 0 || snowballLevel != 0) {
-            float attackStrength = ((float)attackStrengthTicker + 0.5F) / getCurrentItemAttackStrengthDelay();
-            float perfectWindow = 1F;
-            if (snowballLevel != 0) perfectWindow += 0.1F;
-            if (allegroLevel != 0) {
-                perfectWindow += 0.1F;
-                if (player.hasEffect(AArcanaMobEffects.ALLEGRO.get())) perfectWindow += ((player.getEffect(AArcanaMobEffects.ALLEGRO.get()).getAmplifier() + 1F) * 0.1F);
-            }
-            if (slayingTempoLevel != 0) perfectWindow += 0.1F;
-            if (attackStrength < perfectWindow && attackStrength > 1F) {
-                if (slayingTempoLevel != 0) {
-                    int amplifier;
-                    if (player.hasEffect(AArcanaMobEffects.MEGANEURA.get())) amplifier = player.getEffect(AArcanaMobEffects.MEGANEURA.get()).getAmplifier() + 1;
-                    else amplifier = 0;
-                    player.addEffect(new MobEffectInstance(AArcanaMobEffects.MEGANEURA.get(), 100, amplifier, false, false, true));
-                }
-                if (allegroLevel != 0) {
-                    int amplifier;
-                    if (player.hasEffect(AArcanaMobEffects.ALLEGRO.get())) amplifier = player.getEffect(AArcanaMobEffects.ALLEGRO.get()).getAmplifier() + 1;
-                    else amplifier = 0;
-                    player.addEffect(new MobEffectInstance(AArcanaMobEffects.ALLEGRO.get(), 20 + (allegroLevel * 20), amplifier, false, false, true));
-                }
-                if (snowballLevel != 0) {
-                    GlacioclasmEntity glacioclasm = new GlacioclasmEntity(player.level(), player, 35 - (snowballLevel * 5), 200 + (50 * snowballLevel));
-                    glacioclasm.setPos(entity.position());
-                    player.level().addFreshEntity(glacioclasm);
+        if (player.level().isClientSide()) return;
+        if (!(entity instanceof LivingEntity livingEntity)) return;
+        ServerLevel serverLevel = (ServerLevel) player.level();
+        ItemStack stack = player.getWeaponItem();
+        ItemEnchantments enchantments = stack.getEnchantments();
+        DamageSource damageSource = player.damageSources().playerAttack(player);
+        float perfectWindow = 1.1F;
+        float attackStrength = ((float)attackStrengthTicker + 0.5F) / getCurrentItemAttackStrengthDelay();
+        if (attackStrength < perfectWindow && attackStrength > 1F) {
+            if (!enchantments.isEmpty()) {
+                for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+                    Enchantment enchantment = entry.getKey().value();
+                    int enchantmentLevel = entry.getIntValue();
+                    for(TargetedConditionalEffect<EnchantmentEntityEffect> conditionalEffect : enchantment.getEffects(AArcanaEnchantmentEffects.PERFECT_HIT.get())) {
+                        Enchantment.doPostAttack(conditionalEffect, serverLevel, enchantmentLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, player), entity, damageSource);
+                    }
                 }
             }
         }
@@ -159,19 +150,8 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     private void protectiveEcho(DamageSource source, float amount, CallbackInfo ci) {
         if (source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS) || source.is(DamageTypeTags.BYPASSES_EFFECTS)) return;
         LivingEntity livingEntity = (LivingEntity) (Object) this;
-        if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.GLACIOCLASM.get(), livingEntity) > 0) {
-            if ((livingEntity.getHealth() - amount)/livingEntity.getMaxHealth() <= 0.3F && livingEntity.getHealth()/livingEntity.getMaxHealth() > 0.3F) {
-                // The player variant is much stronger than the one in LivingEntity intentionally.
-                GlacioclasmEntity glacioclasm = new GlacioclasmEntity(livingEntity.level(), livingEntity, 0, 500);
-                glacioclasm.setPos(livingEntity.position());
-                livingEntity.level().addFreshEntity(glacioclasm);
-            }
-        }
-        if (getEffect(AArcanaMobEffects.ECHOING_DAMAGE.get()) != null) {
-            if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.PROTECTIVE_ECHO.get(), livingEntity) > 0 && amount >= 5) {
-                int duration = 100 * Math.max((int)amount / 10, 1);
-                int strength = Math.max((int)amount / (duration / 20), 1);
-                forceAddEffect(new MobEffectInstance(AArcanaMobEffects.ECHOING_DAMAGE.get(), duration + 20, strength), livingEntity);
+        if (getEffect(AArcanaMobEffects.ECHOING_DAMAGE) != null) {
+            if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.PROTECTIVE_ECHO, livingEntity) > 0 && amount >= 5) {
                 ci.cancel();
             }
         }
@@ -180,7 +160,7 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     @Inject(method = "getProjectile", at = @At("HEAD"), cancellable = true)
     private void getProjectileType(ItemStack itemStack, CallbackInfoReturnable<ItemStack> cir) {
         if (itemStack.getItem() instanceof ProjectileWeaponItem weapon) {
-            int infinityLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, itemStack);
+            int infinityLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY, itemStack);
             if (infinityLevel > 0) {
                 ItemStack arrowStack = Items.ARROW.getDefaultInstance();
                 if (weapon.getAllSupportedProjectiles().test(arrowStack) || weapon.getSupportedHeldProjectiles().test(arrowStack)) {
@@ -232,7 +212,7 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     private void shieldBash(CallbackInfo ci) {
         Player player = (Player)(Object)this;
         if (ascendant_arcana$shieldBashing) {
-            int shieldBashLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BASHING.get(), player.getUseItem());
+            int shieldBashLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BASHING, player.getUseItem());
             if (shieldBashLevel < 0) {
                 if (player.level() instanceof ServerLevel serverLevel) {
                     NetworkManager.sendToPlayers(serverLevel.players(), ClientboundShieldBashPacket.Id, new ClientboundShieldBashPacket(player.getUUID(), false).write());
@@ -282,14 +262,14 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                 }
             }
         }
-        if (hasEffect(AArcanaMobEffects.PREPARED.get()) && (!isUsingItem() || EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.PREPARED_SHOT.get(), getUseItem()) == 0)) {
-            removeEffect(AArcanaMobEffects.PREPARED.get());
+        if (hasEffect(AArcanaMobEffects.PREPARED) && (!isUsingItem() || EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.PREPARED_SHOT, getUseItem()) == 0)) {
+            removeEffect(AArcanaMobEffects.PREPARED);
         }
-        if (player.isCrouching() && player.onGround() && !player.isFallFlying() && !player.isSwimming() && EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING.get(), player) > 0) {
-            if (ascendant_arcana$launchingCharge - Mth.floor(ascendant_arcana$launchingCharge) + 0.025F + (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING.get(), player) * 0.025F) >= 1) {
+        if (player.isCrouching() && player.onGround() && !player.isFallFlying() && !player.isSwimming() && EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING, player) > 0) {
+            if (ascendant_arcana$launchingCharge - Mth.floor(ascendant_arcana$launchingCharge) + 0.025F + (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING, player) * 0.025F) >= 1) {
                 player.playSound(AArcanaSoundEvents.TICK.get(), 1F, 0.35F + (ascendant_arcana$launchingCharge * 0.66F));
             }
-            ascendant_arcana$launchingCharge += 0.025F + (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING.get(), player) * 0.025F);
+            ascendant_arcana$launchingCharge += 0.025F + (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING, player) * 0.025F);
             if (ascendant_arcana$launchingCharge >= 3) ascendant_arcana$launchingCharge = 3;
         } else if (ascendant_arcana$launchingCharge != 0) ascendant_arcana$launchingCharge = 0;
     }
@@ -297,8 +277,8 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     @Inject(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;crit(Lnet/minecraft/world/entity/Entity;)V"))
     private void applyJoltedEffectOnCrit(Entity entity, CallbackInfo ci) {
         if (entity instanceof LivingEntity livingEntity) {
-            if (livingEntity.hasEffect(AArcanaMobEffects.JOLTED.get())) {
-                AArcanaEnchantmentHelper.joltTargets(livingEntity, this, livingEntity.getEffect(AArcanaMobEffects.JOLTED.get()).getAmplifier() + 2);
+            if (livingEntity.hasEffect(AArcanaMobEffects.JOLTED)) {
+                AArcanaEnchantmentHelper.joltTargets(livingEntity, this, livingEntity.getEffect(AArcanaMobEffects.JOLTED).getAmplifier() + 2);
             }
         }
     }
