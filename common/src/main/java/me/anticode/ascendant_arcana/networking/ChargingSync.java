@@ -1,19 +1,30 @@
 package me.anticode.ascendant_arcana.networking;
 
-import io.netty.buffer.Unpooled;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 
 
-public record ChargingSync(int horseId, boolean status) {
-    public static ResourceLocation Id = new ResourceLocation(AscendantArcana.MOD_ID, "charging_sync");
+public record ChargingSync(int entityId, boolean charging) implements CustomPacketPayload {
+    public static ResourceLocation Id = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "charging_sync");
 
-    public FriendlyByteBuf write() {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        buf.writeInt(horseId);
-        buf.writeBoolean(status);
-        return buf;
+    public static final CustomPacketPayload.Type<ChargingSync> TYPE =
+            new CustomPacketPayload.Type<>(Id);
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, ChargingSync> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, ChargingSync::entityId,
+            ByteBufCodecs.BOOL, ChargingSync::charging,
+            ChargingSync::new
+    );
+
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
     public static ChargingSync read(FriendlyByteBuf buf) {

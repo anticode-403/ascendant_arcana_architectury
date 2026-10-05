@@ -1,23 +1,25 @@
 package me.anticode.ascendant_arcana.networking;
 
-import io.netty.buffer.Unpooled;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-public record TridentSync(int tridentEntityId, int stuckEntityId) {
-    public static ResourceLocation Id = new ResourceLocation(AscendantArcana.MOD_ID, "trident_sync");
+public record TridentSync(int tridentEntityId, int stuckEntityId) implements CustomPacketPayload {
+    public static final ResourceLocation Id = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "trident_sync");
 
-    public FriendlyByteBuf write() {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        buf.writeInt(tridentEntityId);
-        buf.writeInt(stuckEntityId);
-        return buf;
-    }
+    public static final CustomPacketPayload.Type<TridentSync> TYPE = new CustomPacketPayload.Type<>(Id);
 
-    public static TridentSync read(FriendlyByteBuf buf) {
-        int tridentEntityId = buf.readInt();
-        int stuckEntityId = buf.readInt();
-        return new TridentSync(tridentEntityId, stuckEntityId);
+    public static final StreamCodec<FriendlyByteBuf, TridentSync> CODEC = StreamCodec.composite(
+            ByteBufCodecs.INT, TridentSync::tridentEntityId,
+            ByteBufCodecs.INT, TridentSync::stuckEntityId,
+            TridentSync::new
+    );
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return null;
     }
 }

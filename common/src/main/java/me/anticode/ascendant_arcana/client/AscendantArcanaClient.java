@@ -39,15 +39,13 @@ import net.minecraft.world.item.Items;
 @Environment(EnvType.CLIENT)
 public class AscendantArcanaClient {
     public static void initialize() {
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, EnchantingScreenSync.Id, (buf, context) -> {
-            EnchantingScreenSync packet = EnchantingScreenSync.read(buf);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, EnchantingScreenSync.TYPE, EnchantingScreenSync.CODEC, (packet, context) -> {
             Player player = context.getPlayer();
             if (player.containerMenu.containerId != packet.syncId()) return;
             AArcanaEnchantingMenu menu = (AArcanaEnchantingMenu) player.containerMenu;
             menu.unlockedTreasures = packet.treasures();
         });
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, TridentSync.Id, (buf, context) -> {
-            TridentSync packet = TridentSync.read(buf);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, TridentSync.TYPE, TridentSync.CODEC, (packet, context) -> {
             ThrownTrident trident;
             try {
                 trident = (ThrownTrident) context.getPlayer().level().getEntity(packet.tridentEntityId());
@@ -61,8 +59,7 @@ public class AscendantArcanaClient {
                 AscendantArcana.LOGGER.warn("Something went wrong while updating a trident!");
             }
         });
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, AddParticlesPacket.Id, (buf, context) -> {
-            AddParticlesPacket packet = AddParticlesPacket.read(buf);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, AddParticlesPacket.TYPE, AddParticlesPacket.CODEC, (packet, context) -> {
             RandomSource random = context.getPlayer().getRandom();
             for (int i = 0; i < packet.count(); i++) {
                 double x = packet.pos().x + Mth.randomBetween(random, -packet.posVariance(), packet.posVariance());
@@ -74,24 +71,21 @@ public class AscendantArcanaClient {
                 context.getPlayer().level().addParticle(packet.particleOptions(), x, y, z, velX, velY, velZ);
             }
         });
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundShieldBashPacket.Id, (buf, context) -> {
-            ClientboundShieldBashPacket packet = ClientboundShieldBashPacket.read(buf);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundShieldBashPacket.TYPE, ClientboundShieldBashPacket.CODEC, (packet, context) -> {
             Player player = context.getPlayer().level().getPlayerByUUID(packet.playerId());
             if (player == null) return;
             AArcanaPlayer aPlayer = (AArcanaPlayer) player;
             aPlayer.ascendant_arcana$setShieldBashStatus(packet.status());
         });
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, RelicRegistrySync.Id, (buf, context) -> {
-            RelicRegistry.fromNetwork(buf);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, RelicRegistrySync.TYPE, RelicRegistrySync.CODEC, (packet, context) -> {
+            RelicRegistry.fromNetwork(packet);
         });
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ChargingSync.Id, (buf, context) -> {
-            ChargingSync packet = ChargingSync.read(buf);
-            Entity entity = context.getPlayer().level().getEntity(packet.horseId());
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ChargingSync.TYPE, ChargingSync.CODEC, (packet, context) -> {
+            Entity entity = context.getPlayer().level().getEntity(packet.entityId());
             if (entity == null) return;
-            if (entity instanceof AArcanaHorse horse) horse.ascendant_arcana$setCharging(packet.status());
+            if (entity instanceof AArcanaHorse horse) horse.ascendant_arcana$setCharging(packet.charging());
         });
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundWhirlwindSync.Id, (buf, context) -> {
-            ClientboundWhirlwindSync packet = ClientboundWhirlwindSync.read(buf);
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundWhirlwindSync.TYPE, ClientboundWhirlwindSync.CODEC, (packet, context) -> {
             Player player = context.getPlayer().level().getPlayerByUUID(packet.playerId());
             if (player == null) return;
             AArcanaPlayer aPlayer = (AArcanaPlayer) player;
@@ -115,7 +109,7 @@ public class AscendantArcanaClient {
         ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "haste_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).getType().equals(RelicTypes.HASTE) ? 1 : 0));
         ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "enchantment_capacity_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).getType().equals(RelicTypes.ENCHANTMENT_CAPACITY) ? 1 : 0));
         ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "relic_strength"), (itemStack, clientWorld, livingEntity, seed) -> RelicItem.getRelicStrength(itemStack) / 5F);
-        ItemPropertiesRegistry.register(Items.CROSSBOW, new ResourceLocation(AscendantArcana.MOD_ID, "amethyst_shard"), (stack, level, livingEntity, seed) -> CrossbowItem.containsChargedProjectile(stack, Items.AMETHYST_SHARD) ? 1 : 0);
-        ItemPropertiesRegistry.register(Items.CROSSBOW, new ResourceLocation(AscendantArcana.MOD_ID, "blaze_rod"), (stack, level, livingEntity, seed) -> CrossbowItem.containsChargedProjectile(stack, Items.BLAZE_ROD) ? 1 : 0);
+        ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "amethyst_shard"), (stack, level, livingEntity, seed) -> CrossbowItem.containsChargedProjectile(stack, Items.AMETHYST_SHARD) ? 1 : 0);
+        ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "blaze_rod"), (stack, level, livingEntity, seed) -> CrossbowItem.containsChargedProjectile(stack, Items.BLAZE_ROD) ? 1 : 0);
     }
 }

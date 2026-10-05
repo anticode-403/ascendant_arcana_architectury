@@ -1,23 +1,29 @@
 package me.anticode.ascendant_arcana.networking;
 
-import io.netty.buffer.Unpooled;
 import me.anticode.ascendant_arcana.AscendantArcana;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
-public record AddParticlesPacket(String particleType, ParticleOptions particleOptions, int count, Vec3 pos, Vec3 vel, float posVariance, float velVariance, float speed) {
-    public static ResourceLocation Id = new ResourceLocation(AscendantArcana.MOD_ID, "add_particles");
+public record AddParticlesPacket(String particleType, ParticleOptions particleOptions, int count, Vec3 pos, Vec3 vel, float posVariance, float velVariance, float speed) implements CustomPacketPayload {
+    public static final ResourceLocation Id = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "add_particles");
 
-    public FriendlyByteBuf write() {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+    public static final CustomPacketPayload.Type<AddParticlesPacket> TYPE = new CustomPacketPayload.Type<>(Id);
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, AddParticlesPacket> CODEC = StreamCodec.of(
+            (buf, packet) -> packet.write(buf),
+            AddParticlesPacket::read
+    );
+
+    public RegistryFriendlyByteBuf write(RegistryFriendlyByteBuf buf) {
         buf.writeUtf(particleType);
-        particleOptions.writeToNetwork(buf);
+        ParticleTypes.STREAM_CODEC.encode(buf, particleOptions);
         buf.writeInt(count);
         buf.writeVector3f(pos.toVector3f());
         buf.writeVector3f(vel.toVector3f());
@@ -27,13 +33,9 @@ public record AddParticlesPacket(String particleType, ParticleOptions particleOp
         return buf;
     }
 
-    public static AddParticlesPacket read(FriendlyByteBuf buf) {
+    public static AddParticlesPacket read(RegistryFriendlyByteBuf buf) {
         String particleType = buf.readUtf();
-        ParticleOptions particleOptions;
-        if (BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.tryParse(particleType)) == ParticleTypes.BLOCK)
-            particleOptions = BlockParticleOption.DESERIALIZER.fromNetwork(ParticleTypes.BLOCK, buf);
-        else
-            particleOptions = (ParticleOptions) BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.tryParse(particleType));
+        ParticleOptions particleOptions = ParticleTypes.STREAM_CODEC.decode(buf);
         int count = buf.readInt();
         Vector3f posVector3f = buf.readVector3f();
         Vec3 pos = new Vec3(posVector3f.x, posVector3f.y, posVector3f.z);
@@ -43,5 +45,10 @@ public record AddParticlesPacket(String particleType, ParticleOptions particleOp
         float velVariance = buf.readFloat();
         float speed = buf.readFloat();
         return new AddParticlesPacket(particleType, particleOptions, count, pos, vel, posVariance, velVariance, speed);
+    }
+
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

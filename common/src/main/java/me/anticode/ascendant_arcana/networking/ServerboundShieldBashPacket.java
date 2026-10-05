@@ -1,20 +1,25 @@
 package me.anticode.ascendant_arcana.networking;
 
-import io.netty.buffer.Unpooled;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 
-public record ServerboundShieldBashPacket(boolean status) {
-    public static ResourceLocation Id = new ResourceLocation(AscendantArcana.MOD_ID, "shield_bash_server");
+public record ServerboundShieldBashPacket(boolean status) implements CustomPacketPayload {
+    public static ResourceLocation Id = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "shield_bash_server");
 
-    public FriendlyByteBuf write() {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        buf.writeBoolean(status);
-        return buf;
-    }
+    public static final CustomPacketPayload.Type<ServerboundShieldBashPacket> TYPE = new CustomPacketPayload.Type<>(Id);
 
-    public static ServerboundShieldBashPacket read(FriendlyByteBuf buf) {
-        return new ServerboundShieldBashPacket(buf.readBoolean());
+    public static final StreamCodec<FriendlyByteBuf, ServerboundShieldBashPacket> CODEC = StreamCodec.composite(
+            ByteBufCodecs.BOOL, ServerboundShieldBashPacket::status,
+            ServerboundShieldBashPacket::new
+    );
+
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

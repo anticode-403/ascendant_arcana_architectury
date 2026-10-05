@@ -1,26 +1,27 @@
 package me.anticode.ascendant_arcana.networking;
 
-import io.netty.buffer.Unpooled;
 import me.anticode.ascendant_arcana.AscendantArcana;
-import me.anticode.ascendant_arcana.recipe.EnchantmentRecipe;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.RecipeManager;
+import org.jetbrains.annotations.NotNull;
 
-public record EnchantingScreenSendRecipe(int syncId, EnchantmentRecipe recipe) {
-    public static ResourceLocation Id = new ResourceLocation(AscendantArcana.MOD_ID, "enchanting_screen_send_recipe");
+public record EnchantingScreenSendRecipe(int syncId, ResourceLocation recipe) implements CustomPacketPayload {
+    public static final ResourceLocation Id = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "enchanting_screen_send_recipe");
 
-    public FriendlyByteBuf write() {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        buf.writeInt(syncId);
-        buf.writeUtf(recipe.getId().toString());
-        return buf;
-    }
+    public static final CustomPacketPayload.Type<EnchantingScreenSendRecipe> TYPE =
+            new CustomPacketPayload.Type<>(Id);
 
-    public static EnchantingScreenSendRecipe read(FriendlyByteBuf buf, RecipeManager recipeManager) {
-        int syncId = buf.readInt();
-        String id = buf.readUtf();
-        EnchantmentRecipe recipe = (EnchantmentRecipe) recipeManager.byKey(ResourceLocation.tryParse(id)).get();
-        return new EnchantingScreenSendRecipe(syncId, recipe);
+    public static final StreamCodec<RegistryFriendlyByteBuf, EnchantingScreenSendRecipe> CODEC = StreamCodec.composite(
+            ByteBufCodecs.INT, EnchantingScreenSendRecipe::syncId,
+            ResourceLocation.STREAM_CODEC, EnchantingScreenSendRecipe::recipe,
+            EnchantingScreenSendRecipe::new
+    );
+
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

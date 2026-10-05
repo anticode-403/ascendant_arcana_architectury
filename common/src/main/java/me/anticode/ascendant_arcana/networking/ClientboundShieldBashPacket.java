@@ -1,23 +1,30 @@
 package me.anticode.ascendant_arcana.networking;
 
-import io.netty.buffer.Unpooled;
 import me.anticode.ascendant_arcana.AscendantArcana;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public record ClientboundShieldBashPacket(UUID playerId, boolean status) {
-    public static ResourceLocation Id = new ResourceLocation(AscendantArcana.MOD_ID, "shield_bash_client");
+public record ClientboundShieldBashPacket(UUID playerId, boolean status) implements CustomPacketPayload {
+    public static final ResourceLocation Id = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "shield_bash_client");
 
-    public FriendlyByteBuf write() {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        buf.writeUUID(playerId);
-        buf.writeBoolean(status);
-        return buf;
-    }
+    public static final CustomPacketPayload.Type<ClientboundShieldBashPacket> TYPE =
+            new CustomPacketPayload.Type<>(Id);
 
-    public static ClientboundShieldBashPacket read(FriendlyByteBuf buf) {
-        return new ClientboundShieldBashPacket(buf.readUUID(), buf.readBoolean());
+    public static final StreamCodec<FriendlyByteBuf, ClientboundShieldBashPacket> CODEC = StreamCodec.composite(
+            UUIDUtil.STREAM_CODEC, ClientboundShieldBashPacket::playerId,
+            ByteBufCodecs.BOOL, ClientboundShieldBashPacket::status,
+            ClientboundShieldBashPacket::new
+    );
+
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

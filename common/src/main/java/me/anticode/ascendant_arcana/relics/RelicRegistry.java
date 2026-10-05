@@ -6,6 +6,7 @@ import io.netty.buffer.Unpooled;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.init.AArcanaItems;
 import me.anticode.ascendant_arcana.item.RelicItem;
+import me.anticode.ascendant_arcana.networking.RelicRegistrySync;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -68,14 +69,12 @@ public class RelicRegistry {
         }
     }
 
-    public static FriendlyByteBuf toNetwork() {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        buf.writeMap(registrations, FriendlyByteBuf::writeResourceLocation, RelicEntry::toNetwork);
-        return buf;
+    public static RelicRegistrySync toNetwork() {
+        return new RelicRegistrySync(registrations);
     }
 
-    public static void fromNetwork(FriendlyByteBuf buf) {
-        registrations = buf.readMap(FriendlyByteBuf::readResourceLocation, RelicEntry::fromNetwork);
+    public static void fromNetwork(RelicRegistrySync packet) {
+        registrations = packet.registrations();
         createCreativeTab();
     }
 }
