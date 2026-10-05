@@ -9,7 +9,7 @@
         "requirements": {
           "condition": "minecraft:match_tool",
           "predicate": {
-            "items": "minecraft:amethyst_crystal"
+            "items": "minecraft:amethyst_shard"
           }
         }
       }
