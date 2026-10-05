@@ -25,11 +25,15 @@
         "affected": "victim",
         "effect": {
           "type": "ascendant_arcana:glacioclasm",
-          "delay": 0,
+          "delay": {
+            "type": "minecraft:linear",
+            "base": 30,
+            "per_level_above_first": -5
+          },
           "strength": {
             "type": "minecraft:linear",
-            "base": 500,
-            "per_level_above_first": 200
+            "base": 250,
+            "per_level_above_first": 50
           }
         }
       }
