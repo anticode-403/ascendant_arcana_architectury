@@ -57,7 +57,7 @@ public abstract class ThrownTridentRendererMixin extends EntityRenderer<ThrownTr
                 poseStack.mulPose(Axis.YP.rotationDegrees((thrownTrident.tickCount + tickDelta) * 3));
             }
             poseStack.translate(0, -enchantedTrident.ascendant_arcana$getStabTicks(), 0);
-            model.renderToBuffer(poseStack, ItemRenderer.getFoilBufferDirect(multiBufferSource, model.renderType(getTextureLocation(thrownTrident)), false, thrownTrident.isFoil()), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            model.renderToBuffer(poseStack, ItemRenderer.getFoilBufferDirect(multiBufferSource, model.renderType(getTextureLocation(thrownTrident)), false, thrownTrident.isFoil()), light, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
             super.render(thrownTrident, yaw, tickDelta, poseStack, multiBufferSource, light);
             ci.cancel();
