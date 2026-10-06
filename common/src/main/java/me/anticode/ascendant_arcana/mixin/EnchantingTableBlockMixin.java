@@ -9,11 +9,11 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.EnchantmentTableBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(EnchantmentTableBlock.class)
+@Mixin(EnchantingTableBlock.class)
 public class EnchantingTableBlockMixin {
     @ModifyReturnValue(method = "getMenuProvider", at = @At("RETURN"))
     private MenuProvider createMenuProvider(MenuProvider original, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
