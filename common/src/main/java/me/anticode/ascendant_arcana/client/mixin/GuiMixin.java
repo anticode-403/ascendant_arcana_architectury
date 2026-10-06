@@ -6,6 +6,7 @@ import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.api.AArcanaPlayer;
 import me.anticode.ascendant_arcana.api.CrossbowAccess;
 import me.anticode.ascendant_arcana.logic.ItemHelper;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,16 +31,10 @@ public abstract class GuiMixin {
     @Final
     private Minecraft minecraft;
 
-    @Shadow
-    private int screenWidth;
-
-    @Shadow
-    private int screenHeight;
-
     @Unique
-    private final ResourceLocation CROSSHAIR_INDICATORS = new ResourceLocation(AscendantArcana.MOD_ID, "textures/gui/hud/crosshair_indicators.png");
+    private final ResourceLocation CROSSHAIR_INDICATORS = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/hud/crosshair_indicators.png");
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;hasExperience()Z"))
+    @WrapOperation(method = "isExperienceBarVisible", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;hasExperience()Z"))
     private boolean doesNotHaveXpBar(MultiPlayerGameMode instance, Operation<Boolean> original) {
         if (AscendantArcana.config.disable_xp && AscendantArcana.config.hide_xp_bar) return false;
         return original.call(instance);
@@ -55,13 +50,13 @@ public abstract class GuiMixin {
         return AscendantArcana.config.disable_xp ? 0 : amount;
     }
 
-    @Inject(method = "renderExperienceBar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I", ordinal = 0), cancellable = true)
-    private void removeExperienceLevel(GuiGraphics guiGraphics, int i, CallbackInfo ci) {
+    @Inject(method = "renderExperienceLevel", at = @At(value = "HEAD"), cancellable = true)
+    private void removeExperienceLevel(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (AscendantArcana.config.disable_xp) ci.cancel();
     }
 
-    @WrapOperation(method = "renderHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHeart(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Gui$HeartType;IIIZZ)V"))
-    private void moveHealthBarDown(Gui instance, GuiGraphics context, Gui.HeartType type, int x, int y, int v, boolean blinking, boolean halfHeart, Operation<Void> original) {
+    @WrapOperation(method = "renderHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHeart(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Gui$HeartType;IIZZZ)V"))
+    private void moveHealthBarDown(Gui instance, GuiGraphics context, Gui.HeartType type, int x, int y, boolean v, boolean blinking, boolean halfHeart, Operation<Void> original) {
         if (!AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) {
             original.call(instance, context, type, x, y, v, blinking, halfHeart);
             return;
@@ -70,14 +65,14 @@ public abstract class GuiMixin {
         original.call(instance, context, type, x, y + 6, v, blinking, halfHeart);
     }
 
-    @ModifyArg(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"), index = 2)
+    @ModifyArg(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"), index = 2)
     private int moveHungerBarDown(int i) {
         if (!AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) return i;
         return i + 6;
     }
 
-    @Inject(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V", ordinal = 0, shift = At.Shift.AFTER))
-    void renderCrossbowAmmoIndicator(GuiGraphics guiGraphics, CallbackInfo ci) {
+    @Inject(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V", ordinal = 0, shift = At.Shift.AFTER))
+    void renderCrossbowAmmoIndicator(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         ItemStack crossbowItem = ItemStack.EMPTY;
         assert minecraft.player != null;
         if (minecraft.player.getMainHandItem().getItem() instanceof CrossbowItem) {
@@ -89,8 +84,8 @@ public abstract class GuiMixin {
         if (!crossbowItem.isEmpty()) {
             int maxProjectiles = ItemHelper.getCrossbowMaxArrows(crossbowItem);
             int loadedProjectiles = ((CrossbowAccess) crossbowItem.getItem()).ascendant_arcana$getChargedProjectilesCount(crossbowItem);
-            int x = (screenWidth / 2) - (3 * maxProjectiles);
-            int y = (screenHeight / 2) + 16;
+            int x = (minecraft.screen.width / 2) - (3 * maxProjectiles);
+            int y = (minecraft.screen.height / 2) + 16;
             for (int i = 0; i < maxProjectiles; i++) {
                 boolean projectileLoaded = i < loadedProjectiles;
                 guiGraphics.blit(CROSSHAIR_INDICATORS, x + (i * 6), y, 0, projectileLoaded ? 4 : 0, 0, 4, 4, 16, 16);
@@ -110,16 +105,16 @@ public abstract class GuiMixin {
             progress = 0;
         }
         if (isChargingMovement) {
-            int x = (screenWidth / 2) - 20;
-            int y = (screenHeight / 2) - 9;
+            int x = (minecraft.screen.width / 2) - 20;
+            int y = (minecraft.screen.height / 2) - 9;
             for (int i = 0; i < 3; i++) {
                 guiGraphics.blit(CROSSHAIR_INDICATORS, x, y + (i * 7), 0, progress > (2 - i) ? 6 : 0, 4, 6, 5, 16, 16);
             }
         }
         float whirlwindCooldown = aPlayer.ascendant_arcana$getWhirlwindCooldown();
         if (whirlwindCooldown > 0) {
-            int x = (screenWidth / 2) + 13;
-            int y = (screenHeight / 2) - 2;
+            int x = (minecraft.screen.width / 2) + 13;
+            int y = (minecraft.screen.height / 2) - 2;
             int pixelCooldown = Mth.floor(whirlwindCooldown * 5);
             guiGraphics.blit(CROSSHAIR_INDICATORS, x, y, 0, 0, 9, 5, pixelCooldown, 16, 16);
             guiGraphics.blit(CROSSHAIR_INDICATORS, x, y + pixelCooldown, 0, 5, 9 + pixelCooldown, 5, 5 - pixelCooldown, 16, 16);
