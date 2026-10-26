@@ -1,6 +1,5 @@
 package me.anticode.ascendant_arcana.mixin;
 
-import com.google.common.collect.Sets;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -10,7 +9,7 @@ import me.anticode.ascendant_arcana.api.EnchantedTrident;
 import me.anticode.ascendant_arcana.api.PotionArrow;
 import me.anticode.ascendant_arcana.entity.LightningTurretEntity;
 import me.anticode.ascendant_arcana.entity.SingularityEntity;
-import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
+import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
 import me.anticode.ascendant_arcana.init.AArcanaMobEffects;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import net.minecraft.core.BlockPos;
@@ -30,9 +29,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.*;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,7 +48,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 @Mixin(AbstractArrow.class)
 public abstract class AbstractArrowMixin implements EnchantedArrow {
@@ -78,15 +74,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
 
     @Shadow
     public abstract boolean isCritArrow();
-
-    @Unique
-    private int ascendant_arcana$archersGambitLevel;
-
-    @Unique
-    private int ascendant_arcana$evokersWrathLevel;
-
-    @Unique
-    private int ascendant_arcana$hobblingShotLevel;
 
     @Unique
     private int ascendant_arcana$ricochetLevel;
@@ -117,16 +104,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
     private int ascendant_arcana$preparedLevel = 0;
 
     @Override
-    public void ascendant_arcana$setArchersGambitLevel(int value) {
-        this.ascendant_arcana$archersGambitLevel = value;
-    }
-
-    @Override
-    public void ascendant_arcana$setEvokersWrathLevel(int value) {
-        this.ascendant_arcana$evokersWrathLevel = value;
-    }
-
-    @Override
     public void ascendant_arcana$setRejuvenatingShotLevel(int value) {
         this.ascendant_arcana$rejuvenatingShotLevel = value;
     }
@@ -134,11 +111,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
     @Override
     public void ascendant_arcana$setRicochetLevel(int value) {
         this.ascendant_arcana$ricochetLevel = value;
-    }
-
-    @Override
-    public void ascendant_arcana$setHobblingShotLevel(int value) {
-        this.ascendant_arcana$hobblingShotLevel = value;
     }
 
     @Override
@@ -157,8 +129,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void writeCustomAttributes(CompoundTag nbt, CallbackInfo ci) {
-        nbt.putInt("archersGambitLevel", ascendant_arcana$archersGambitLevel);
-        nbt.putInt("evokersWrathLevel", ascendant_arcana$evokersWrathLevel);
         nbt.putInt("rejuvenatingShotLevel", ascendant_arcana$rejuvenatingShotLevel);
         nbt.putInt("ricochetLevel", ascendant_arcana$ricochetLevel);
         nbt.putInt("miasmaLevel", ascendant_arcana$miasmaLevel);
@@ -168,8 +138,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
 
     @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
     private void readCustomDataFromNbt(CompoundTag nbt, CallbackInfo ci) {
-        this.ascendant_arcana$archersGambitLevel = nbt.getInt("archersGambitLevel");
-        this.ascendant_arcana$evokersWrathLevel = nbt.getInt("evokersWrathLevel");
         this.ascendant_arcana$rejuvenatingShotLevel = nbt.getInt("rejuvenatingShotLevel");
         this.ascendant_arcana$ricochetLevel = nbt.getInt("ricochetLevel");
         this.ascendant_arcana$miasmaLevel = nbt.getInt("miasmaLevel");
@@ -184,7 +152,7 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
 
         if (!inGround && ascendant_arcana$guidingLevel > 0 && projectile.getOwner() != null) {
             if (projectile.getOwner() instanceof LivingEntity livingEntity) {
-                if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.GUIDING.get(), livingEntity.getMainHandItem()) != 0) {
+                if (AArcanaEnchantmentHelper.getItemEffect(livingEntity.getMainHandItem(), AArcanaEnchantmentEffects.GUIDING.get()) != null) {
                     projectile.setDeltaMovement(projectile.getOwner().getLookAngle().scale(projectile.getDeltaMovement().length()));
                     projectile.hurtMarked = true;
                 }
@@ -236,11 +204,12 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
         Entity target = entityHitResult.getEntity();
         int damage = Mth.ceil(Mth.clamp((double)projectile.getDeltaMovement().length() * projectile.getBaseDamage(), (double)0.0F, (double)Integer.MAX_VALUE));;
         if (target instanceof LivingEntity livingTarget) {
-            if (isCritArrow() && livingTarget.hasEffect(AArcanaMobEffects.JOLTED.get())) {
-                AArcanaEnchantmentHelper.joltTargets(livingTarget, owner, livingTarget.getEffect(AArcanaMobEffects.JOLTED.get()).getAmplifier() + 2);
+            ascendant_arcana$didHitEntity = true;
+            if (isCritArrow() && livingTarget.hasEffect(AArcanaMobEffects.JOLTED)) {
+                AArcanaEnchantmentHelper.joltTargets(livingTarget, owner, livingTarget.getEffect(AArcanaMobEffects.JOLTED).getAmplifier() + 2);
             }
             if (target == owner) return;
-            if (livingTarget.getMobType() == MobType.UNDEAD) livingTarget.hurt(projectile.damageSources().arrow(projectile, owner), (float) damage / 2);
+            if (livingTarget.isInvertedHealAndHarm()) livingTarget.hurt(projectile.damageSources().arrow(projectile, owner), (float) damage / 2);
             livingTarget.heal((float) damage / 2);
             doPostHurtEffects(livingTarget);
             if (!projectile.level().isClientSide()) {
@@ -296,35 +265,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
             ascendant_arcana$summonEvokersWrathFangs(owner, projectile, entityHitResult.getLocation(), level);
         }
 
-        if (ascendant_arcana$archersGambitLevel >= 1 && (entityHitResult.getEntity() instanceof LivingEntity) && owner != null) {
-            MobEffectInstance archersGambitInstance = owner.getEffect(AArcanaMobEffects.ARCHERS_GAMBIT.get());
-            int consecutiveShots = Mth.clamp(archersGambitInstance != null ? archersGambitInstance.getAmplifier() + 1 : 0, 0, 2);
-            MobEffectInstance newInstance = new MobEffectInstance(
-                    AArcanaMobEffects.ARCHERS_GAMBIT.get(),
-                    40 * ascendant_arcana$archersGambitLevel,
-                    consecutiveShots,
-                    false,
-                    false,
-                    true
-            );
-            owner.addEffect(newInstance);
-            ascendant_arcana$didHitEntity = true;
-        }
-
-        if (ascendant_arcana$hobblingShotLevel >= 1 && (entityHitResult.getEntity() instanceof LivingEntity target)) {
-            MobEffectInstance hobblingShotInstance = target.getEffect(AArcanaMobEffects.HOBBLED.get());
-            int consecutiveShots = Mth.clamp(hobblingShotInstance != null ? hobblingShotInstance.getAmplifier() + 1 : 0, 0, 5);
-            MobEffectInstance newInstance = new MobEffectInstance(
-                    AArcanaMobEffects.HOBBLED.get(),
-                    60 * ascendant_arcana$hobblingShotLevel,
-                    consecutiveShots,
-                    false,
-                    false,
-                    true
-            );
-            target.addEffect(newInstance);
-        }
-
         if (ascendant_arcana$miasmaLevel >= 1) {
             ascendant_arcana$createMiasmaCloud(projectile, entityHitResult.getLocation());
         }
@@ -373,10 +313,8 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
                 ascendant_arcana$summonEvokersWrathFangs(owner, projectile, blockHitResult.getLocation(), level);
             }
 
-            if (ascendant_arcana$archersGambitLevel >= 1) {
-                if (owner != null && owner.getEffect(AArcanaMobEffects.ARCHERS_GAMBIT.get()) != null && (ascendant_arcana$ricochetLevel == 0 || ascendant_arcana$ricochetBounces >= ascendant_arcana$ricochetLevel) && (getPierceLevel() == 0 || (piercingIgnoreEntityIds != null && piercingIgnoreEntityIds.isEmpty()))) {
-                    if (!ascendant_arcana$didHitEntity) owner.removeEffect(AArcanaMobEffects.ARCHERS_GAMBIT.get());
-                }
+            if (owner != null && owner.getEffect(AArcanaMobEffects.ARCHERS_GAMBIT) != null && (ascendant_arcana$ricochetLevel == 0 || ascendant_arcana$ricochetBounces >= ascendant_arcana$ricochetLevel) && (getPierceLevel() == 0 || (piercingIgnoreEntityIds != null && piercingIgnoreEntityIds.isEmpty()))) {
+                if (!ascendant_arcana$didHitEntity) owner.removeEffect(AArcanaMobEffects.ARCHERS_GAMBIT);
             }
 
             if (ascendant_arcana$miasmaLevel >= 1) {
@@ -387,55 +325,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
 
     @Unique
     private void ascendant_arcana$summonEvokersWrathFangs(LivingEntity owner, Projectile projectile, Vec3 pos, Level level) {
-        if (ascendant_arcana$evokersWrathLevel >= 1) {
-            List<BlockPos> blockPositions = new ArrayList<>();
-            BlockPos source = BlockPos.containing(pos);
-            blockPositions.add(source);
-            if (ascendant_arcana$evokersWrathLevel >= 2) {
-                blockPositions.add(source.relative(Direction.NORTH));
-                blockPositions.add(source.relative(Direction.EAST));
-                blockPositions.add(source.relative(Direction.SOUTH));
-                blockPositions.add(source.relative(Direction.WEST));
-            }
-            if (ascendant_arcana$evokersWrathLevel >= 3) {
-                blockPositions.add(source.relative(Direction.NORTH, 2));
-                blockPositions.add(source.relative(Direction.EAST, 2));
-                blockPositions.add(source.relative(Direction.SOUTH, 2));
-                blockPositions.add(source.relative(Direction.WEST, 2));
-                blockPositions.add(source.relative(Direction.NORTH).relative(Direction.EAST));
-                blockPositions.add(source.relative(Direction.NORTH).relative(Direction.WEST));
-                blockPositions.add(source.relative(Direction.SOUTH).relative(Direction.EAST));
-                blockPositions.add(source.relative(Direction.SOUTH).relative(Direction.WEST));
-            }
-            for (BlockPos blockPos : blockPositions) {
-                boolean bl = false;
-                double d = 0.0D;
-
-                do {
-                    BlockPos blockPos2 = blockPos.below();
-                    BlockState blockState = level.getBlockState(blockPos2);
-                    if (blockState.isFaceSturdy(level, blockPos2, Direction.UP)) {
-                        if (!level.isEmptyBlock(blockPos)) {
-                            BlockState blockState2 = level.getBlockState(blockPos);
-                            VoxelShape voxelShape = blockState2.getCollisionShape(level, blockPos);
-                            if (!voxelShape.isEmpty()) {
-                                d = voxelShape.max(Direction.Axis.Y);
-                            }
-                        }
-
-                        bl = true;
-                        break;
-                    }
-
-                    blockPos = blockPos.below();
-                } while(blockPos.getY() >= level.getMinBuildHeight());
-
-                if (bl) {
-                    Vec3 Vec3 = blockPos.getCenter();
-                    level.addFreshEntity(new EvokerFangs(level, Vec3.x(), blockPos.getY() + d, Vec3.z(), projectile.getYRot(), 0, owner));
-                }
-            }
-        }
     }
 
     @Unique
@@ -458,16 +347,13 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
 
     @Unique
     private void ascendant_arcana$createMiasmaCloud(Projectile projectile, Vec3 location) {
-        Set<MobEffectInstance> effects = Sets.newHashSet();
-        Potion potion = Potions.EMPTY;
+        PotionContents potion = PotionContents.EMPTY;
         if (projectile instanceof Arrow arrow) {
             potion = ((PotionArrow) arrow).ascendant_arcana$getPotion();
-            effects.addAll(((PotionArrow) arrow).ascendant_arcana$getEffects());
-            effects.addAll(potion.getEffects());
         } else if (projectile instanceof SpectralArrow) {
-            effects.add(new MobEffectInstance(MobEffects.GLOWING, 200, 0));
+            potion = new PotionContents(null, null, List.of(new MobEffectInstance(MobEffects.GLOWING, 200, 0)));
         }
-        if (!effects.isEmpty()) {
+        if (potion != PotionContents.EMPTY) {
             AreaEffectCloud areaEffectCloud = new AreaEffectCloud(projectile.level(), location.x, location.y, location.z);
             Entity entity = projectile.getOwner();
             if (entity instanceof LivingEntity) {
@@ -478,11 +364,7 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
             areaEffectCloud.setRadiusOnUse(-(1 - (ascendant_arcana$miasmaLevel * 0.25F)));
             areaEffectCloud.setWaitTime(10);
             areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / ((float)areaEffectCloud.getDuration() / 2F * ascendant_arcana$miasmaLevel));
-            areaEffectCloud.setPotion(potion);
-
-            for(MobEffectInstance mobEffectInstance : effects) {
-                areaEffectCloud.addEffect(new MobEffectInstance(mobEffectInstance));
-            }
+            areaEffectCloud.setPotionContents(potion);
 
             projectile.level().addFreshEntity(areaEffectCloud);
             projectile.discard();

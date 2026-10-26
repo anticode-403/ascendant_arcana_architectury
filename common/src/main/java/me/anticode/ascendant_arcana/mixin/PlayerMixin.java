@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -146,79 +147,69 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
         }
     }
 
-    @Inject(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;causeFoodExhaustion(F)V"), cancellable = true)
-    private void protectiveEcho(DamageSource source, float amount, CallbackInfo ci) {
-        if (source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS) || source.is(DamageTypeTags.BYPASSES_EFFECTS)) return;
-        LivingEntity livingEntity = (LivingEntity) (Object) this;
-        if (getEffect(AArcanaMobEffects.ECHOING_DAMAGE) != null) {
-            if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.PROTECTIVE_ECHO, livingEntity) > 0 && amount >= 5) {
-                ci.cancel();
-            }
-        }
-    }
-
-    @Inject(method = "getProjectile", at = @At("HEAD"), cancellable = true)
-    private void getProjectileType(ItemStack itemStack, CallbackInfoReturnable<ItemStack> cir) {
-        if (itemStack.getItem() instanceof ProjectileWeaponItem weapon) {
-            int infinityLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY, itemStack);
-            if (infinityLevel > 0) {
-                ItemStack arrowStack = Items.ARROW.getDefaultInstance();
-                if (weapon.getAllSupportedProjectiles().test(arrowStack) || weapon.getSupportedHeldProjectiles().test(arrowStack)) {
-                    cir.setReturnValue(arrowStack);
-                    return;
-                }
-            }
-            if (itemStack.getItem() instanceof CrossbowItem) {
-                Predicate<ItemStack> predicate = (item) -> item.is(ItemTags.ARROWS);
-                ItemStack creativeItemStack = new ItemStack(Items.ARROW);
-
-                int rocketryLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.ROCKETRY.get(), itemStack);
-                if (rocketryLevel > 0) {
-                    predicate = (item) -> item.is(Items.FIREWORK_ROCKET);
-                    creativeItemStack = new ItemStack(Items.FIREWORK_ROCKET);
-                }
-
-                int blazeboltLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BLAZEBOLT.get(), itemStack);
-                if (blazeboltLevel > 0) {
-                    predicate = (item) -> item.is(Items.BLAZE_ROD);
-                    creativeItemStack = new ItemStack(Items.BLAZE_ROD);
-                }
-
-                int shattershotLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SHATTERSHOT.get(), itemStack);
-                if (shattershotLevel > 0) {
-                    predicate = (item) -> item.is(Items.AMETHYST_SHARD);
-                    creativeItemStack = new ItemStack(Items.AMETHYST_SHARD);
-                }
-
-                ItemStack heldStack = ProjectileWeaponItem.getHeldProjectile((LivingEntity) (Object) this, predicate);
-                if (!heldStack.isEmpty()) {
-                    cir.setReturnValue(heldStack);
-                } else {
-                    for(int i = 0; i < inventory.getContainerSize(); ++i) {
-                        ItemStack inventoryItem = inventory.getItem(i);
-                        if (predicate.test(inventoryItem)) {
-                            cir.setReturnValue(inventoryItem);
-                            return;
-                        }
-                    }
-
-                    cir.setReturnValue(abilities.instabuild ? creativeItemStack : ItemStack.EMPTY);
-                }
-            }
-        }
-    }
+//    @Inject(method = "getProjectile", at = @At("HEAD"), cancellable = true)
+//    private void getProjectileType(ItemStack itemStack, CallbackInfoReturnable<ItemStack> cir) {
+//        if (itemStack.getItem() instanceof ProjectileWeaponItem weapon) {
+//            int infinityLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY, itemStack);
+//            if (infinityLevel > 0) {
+//                ItemStack arrowStack = Items.ARROW.getDefaultInstance();
+//                if (weapon.getAllSupportedProjectiles().test(arrowStack) || weapon.getSupportedHeldProjectiles().test(arrowStack)) {
+//                    cir.setReturnValue(arrowStack);
+//                    return;
+//                }
+//            }
+//            if (itemStack.getItem() instanceof CrossbowItem) {
+//                Predicate<ItemStack> predicate = (item) -> item.is(ItemTags.ARROWS);
+//                ItemStack creativeItemStack = new ItemStack(Items.ARROW);
+//
+//                int rocketryLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.ROCKETRY.get(), itemStack);
+//                if (rocketryLevel > 0) {
+//                    predicate = (item) -> item.is(Items.FIREWORK_ROCKET);
+//                    creativeItemStack = new ItemStack(Items.FIREWORK_ROCKET);
+//                }
+//
+//                int blazeboltLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BLAZEBOLT.get(), itemStack);
+//                if (blazeboltLevel > 0) {
+//                    predicate = (item) -> item.is(Items.BLAZE_ROD);
+//                    creativeItemStack = new ItemStack(Items.BLAZE_ROD);
+//                }
+//
+//                int shattershotLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SHATTERSHOT.get(), itemStack);
+//                if (shattershotLevel > 0) {
+//                    predicate = (item) -> item.is(Items.AMETHYST_SHARD);
+//                    creativeItemStack = new ItemStack(Items.AMETHYST_SHARD);
+//                }
+//
+//                ItemStack heldStack = ProjectileWeaponItem.getHeldProjectile((LivingEntity) (Object) this, predicate);
+//                if (!heldStack.isEmpty()) {
+//                    cir.setReturnValue(heldStack);
+//                } else {
+//                    for(int i = 0; i < inventory.getContainerSize(); ++i) {
+//                        ItemStack inventoryItem = inventory.getItem(i);
+//                        if (predicate.test(inventoryItem)) {
+//                            cir.setReturnValue(inventoryItem);
+//                            return;
+//                        }
+//                    }
+//
+//                    cir.setReturnValue(abilities.instabuild ? creativeItemStack : ItemStack.EMPTY);
+//                }
+//            }
+//        }
+//    }
 
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;tick()V"))
     private void shieldBash(CallbackInfo ci) {
         Player player = (Player)(Object)this;
         if (ascendant_arcana$shieldBashing) {
-            int shieldBashLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BASHING, player.getUseItem());
-            if (shieldBashLevel < 0) {
+            float shieldBashKnockback = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_KNOCKBACK.get());
+            float shieldBashDistance = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_DISTANCE.get());
+            if (shieldBashDistance <= 0) {
                 if (player.level() instanceof ServerLevel serverLevel) {
-                    NetworkManager.sendToPlayers(serverLevel.players(), ClientboundShieldBashPacket.Id, new ClientboundShieldBashPacket(player.getUUID(), false).write());
+                    NetworkManager.sendToPlayers(serverLevel.players(), new ClientboundShieldBashPacket(player.getUUID(), false));
                     ascendant_arcana$setShieldBashStatus(false);
                 } else {
-                    NetworkManager.sendToServer(ServerboundShieldBashPacket.Id, new ServerboundShieldBashPacket(false).write());
+                    NetworkManager.sendToServer(new ServerboundShieldBashPacket(false));
                 }
             } else {
                 AABB shieldbashBox = player.getBoundingBox().move(ascendant_arcana$shieldBashDirection.scale(player.getBoundingBox().getXsize())).inflate(0.75);
@@ -229,17 +220,17 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                         if (entity == player) continue;
                         if (entity instanceof LivingEntity livingEntity) {
                             livingEntity.hurt(player.damageSources().playerAttack(player), 4);
-                            livingEntity.knockback(0.8 * shieldBashLevel, -ascendant_arcana$shieldBashDirection.x, -ascendant_arcana$shieldBashDirection.z);
+                            livingEntity.knockback(0.8 * shieldBashKnockback, -ascendant_arcana$shieldBashDirection.x, -ascendant_arcana$shieldBashDirection.z);
                         }
                         if (player.level() instanceof ServerLevel serverLevel) {
-                            NetworkManager.sendToPlayers(serverLevel.players(), ClientboundShieldBashPacket.Id, new ClientboundShieldBashPacket(player.getUUID(), false).write());
+                            NetworkManager.sendToPlayers(serverLevel.players(), new ClientboundShieldBashPacket(player.getUUID(), false));
                             ascendant_arcana$setShieldBashStatus(false);
                         } else {
-                            NetworkManager.sendToServer(ServerboundShieldBashPacket.Id, new ServerboundShieldBashPacket(false).write());
+                            NetworkManager.sendToServer(new ServerboundShieldBashPacket(false));
                         }
                         doBreak = true;
                         if (!player.level().isClientSide()) {
-                            player.getUseItem().hurtAndBreak(2, player, (livingEntity) -> livingEntity.broadcastBreakEvent(player.getUsedItemHand()));
+                            player.getUseItem().hurtAndBreak(2, player, player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                         }
                     }
                     if (doBreak) {
@@ -254,22 +245,22 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                 ascendant_arcana$shieldBashTicks--;
                 if (ascendant_arcana$shieldBashTicks == 0) {
                     if (player.level() instanceof ServerLevel serverLevel) {
-                        NetworkManager.sendToPlayers(serverLevel.players(), ClientboundShieldBashPacket.Id, new ClientboundShieldBashPacket(player.getUUID(), false).write());
+                        NetworkManager.sendToPlayers(serverLevel.players(), new ClientboundShieldBashPacket(player.getUUID(), false));
                         ascendant_arcana$setShieldBashStatus(false);
                     } else {
-                        NetworkManager.sendToServer(ServerboundShieldBashPacket.Id, new ServerboundShieldBashPacket(false).write());
+                        NetworkManager.sendToServer(new ServerboundShieldBashPacket(false));
                     }
                 }
             }
         }
-        if (hasEffect(AArcanaMobEffects.PREPARED) && (!isUsingItem() || EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.PREPARED_SHOT, getUseItem()) == 0)) {
+        if (hasEffect(AArcanaMobEffects.PREPARED) && (!isUsingItem() || AArcanaEnchantmentHelper.getItemEffect(player.getUseItem(), AArcanaEnchantmentEffects.PREPARED_SHOT.get()) == null)) {
             removeEffect(AArcanaMobEffects.PREPARED);
         }
-        if (player.isCrouching() && player.onGround() && !player.isFallFlying() && !player.isSwimming() && EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING, player) > 0) {
-            if (ascendant_arcana$launchingCharge - Mth.floor(ascendant_arcana$launchingCharge) + 0.025F + (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING, player) * 0.025F) >= 1) {
+        if (player.isCrouching() && player.onGround() && !player.isFallFlying() && !player.isSwimming() && AArcanaEnchantmentHelper.processEffect(player, AArcanaEnchantmentEffects.LAUNCHING_CHARGE.get()) > 0) {
+            if (ascendant_arcana$launchingCharge - Mth.floor(ascendant_arcana$launchingCharge) + AArcanaEnchantmentHelper.processEffect(player, AArcanaEnchantmentEffects.LAUNCHING_CHARGE.get()) >= 1) {
                 player.playSound(AArcanaSoundEvents.TICK.get(), 1F, 0.35F + (ascendant_arcana$launchingCharge * 0.66F));
             }
-            ascendant_arcana$launchingCharge += 0.025F + (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.LAUNCHING, player) * 0.025F);
+            ascendant_arcana$launchingCharge += AArcanaEnchantmentHelper.processEffect(player, AArcanaEnchantmentEffects.LAUNCHING_CHARGE.get());
             if (ascendant_arcana$launchingCharge >= 3) ascendant_arcana$launchingCharge = 3;
         } else if (ascendant_arcana$launchingCharge != 0) ascendant_arcana$launchingCharge = 0;
     }
@@ -300,18 +291,18 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
             ascendant_arcana$whirlwindDuration--;
             if (ascendant_arcana$whirlwindDuration <= 0) {
                 ascendant_arcana$isWhirlwinding = false;
-                NetworkManager.sendToServer(ServerboundWhirlwindSync.Id, new ServerboundWhirlwindSync(false, false).write());
+                NetworkManager.sendToServer(new ServerboundWhirlwindSync(false, false));
             }
             player.setDeltaMovement(player.getDeltaMovement().add(player.getLookAngle().scale(-0.3)));
         }
-        if (!player.isFallFlying() || !player.isCrouching() || EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.WHIRLWIND.get(), player) <= 0) {
-            if (player.isFallFlying() && ascendant_arcana$isWhirlwindCharging && EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.WHIRLWIND.get(), player) > 0) {
+        if (!player.isFallFlying() || !player.isCrouching() || AArcanaEnchantmentHelper.getEffect(player, AArcanaEnchantmentEffects.WHIRLWIND.get()) != null) {
+            if (player.isFallFlying() && ascendant_arcana$isWhirlwindCharging && AArcanaEnchantmentHelper.getEffect(player, AArcanaEnchantmentEffects.WHIRLWIND.get()) != null) {
                 ascendant_arcana$isWhirlwindCharging = false;
                 ascendant_arcana$isWhirlwinding = true;
                 ascendant_arcana$whirlwindDuration = Mth.floor(ascendant_arcana$whirlwindCharge) * 4;
                 ascendant_arcana$whirlwindCooldown = ascendant_arcana$whirlwindDuration + 300;
                 player.setDeltaMovement(player.getLookAngle().scale(Mth.floor(ascendant_arcana$whirlwindCharge) * 2));
-                NetworkManager.sendToServer(ServerboundWhirlwindSync.Id, new ServerboundWhirlwindSync(false, true).write());
+                NetworkManager.sendToServer(new ServerboundWhirlwindSync(false, true));
             }
             ascendant_arcana$whirlwindCharge = 0;
             return;
@@ -323,7 +314,7 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
         player.setDeltaMovement(oldMovement.x * 0.9, oldMovement.y * 0.5, oldMovement.z * 0.9);
         if (!ascendant_arcana$isWhirlwindCharging) {
             ascendant_arcana$isWhirlwindCharging = true;
-            NetworkManager.sendToServer(ServerboundWhirlwindSync.Id, new ServerboundWhirlwindSync(true, false).write());
+            NetworkManager.sendToServer(new ServerboundWhirlwindSync(true, false));
         }
         if (ascendant_arcana$whirlwindCharge - Mth.floor(ascendant_arcana$whirlwindCharge) + 0.05F >= 1) {
             player.playSound(AArcanaSoundEvents.TICK.get(), 1F, 0.35F + (ascendant_arcana$whirlwindCharge * 0.66F));
@@ -343,12 +334,12 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                 ascendant_arcana$shieldBashing = false;
                 return;
             }
-            int shieldBashLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BASHING.get(), player.getUseItem());
-            ascendant_arcana$shieldBashTicks = 1 + (shieldBashLevel < 3 ? shieldBashLevel * 2 : 5);
+            float shieldBashDistance = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_DISTANCE.get());
+            ascendant_arcana$shieldBashTicks = 1 + (shieldBashDistance < 3 ? Mth.floor(shieldBashDistance) * 2 : 5);
             ascendant_arcana$shieldBashDirection = player.getLookAngle().with(Direction.Axis.Y, 0).normalize();
             if (!player.level().isClientSide()) {
                 player.level().playSound(null, player, AArcanaSoundEvents.SHIELD_BASH_START.get(), SoundSource.PLAYERS, 1f, 2f);
-                player.getUseItem().hurtAndBreak(3, player, (livingEntity) -> livingEntity.broadcastBreakEvent(player.getUsedItemHand()));
+                player.getUseItem().hurtAndBreak(3, player, player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }
         } else {
             player.getCooldowns().addCooldown(Items.SHIELD, 400);

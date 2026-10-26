@@ -117,27 +117,28 @@ public class ServerConfig implements ConfigData {
             15
     ));
 
-    @Comment("Enchantments which have their base rarity overwritten. Common is 1, Uncommon is 2, Rare is 3, Very Rare is 4. This might not work on modded enchantments.")
-    public Map<String, Integer> overwritten_rarities = new HashMap<>(Map.ofEntries(
-            Map.entry("minecraft:knockback", 1),
-            Map.entry("minecraft:fire_aspect", 2),
-            Map.entry("minecraft:punch", 1),
-            Map.entry("minecraft:flame", 2),
-            Map.entry("minecraft:respiration", 1),
-            Map.entry("minecraft:sweeping", 1),
-            Map.entry("minecraft:fortune", 4),
-            Map.entry("minecraft:looting", 4),
-            Map.entry("minecraft:infinity", 3),
-            Map.entry("minecraft:lure", 1),
-            Map.entry("minecraft:frost_walker", 2),
-            Map.entry("minecraft:thorns", 2),
-            Map.entry("minecraft:aqua_affinity", 2),
-            Map.entry("minecraft:channeling", 2),
-            Map.entry("minecraft:feather_falling", 1),
-            Map.entry("minecraft:swift_sneak", 3),
-            Map.entry("minecraft:soul_speed", 3),
-            Map.entry("veinmining:vein_mining", 1)
-    ));
+    // TODO: Redo this via datapack
+//    @Comment("Enchantments which have their base rarity overwritten. Common is 1, Uncommon is 2, Rare is 3, Very Rare is 4. This might not work on modded enchantments.")
+//    public Map<String, Integer> overwritten_rarities = new HashMap<>(Map.ofEntries(
+//            Map.entry("minecraft:knockback", 1),
+//            Map.entry("minecraft:fire_aspect", 2),
+//            Map.entry("minecraft:punch", 1),
+//            Map.entry("minecraft:flame", 2),
+//            Map.entry("minecraft:respiration", 1),
+//            Map.entry("minecraft:sweeping", 1),
+//            Map.entry("minecraft:fortune", 4),
+//            Map.entry("minecraft:looting", 4),
+//            Map.entry("minecraft:infinity", 3),
+//            Map.entry("minecraft:lure", 1),
+//            Map.entry("minecraft:frost_walker", 2),
+//            Map.entry("minecraft:thorns", 2),
+//            Map.entry("minecraft:aqua_affinity", 2),
+//            Map.entry("minecraft:channeling", 2),
+//            Map.entry("minecraft:feather_falling", 1),
+//            Map.entry("minecraft:swift_sneak", 3),
+//            Map.entry("minecraft:soul_speed", 3),
+//            Map.entry("veinmining:vein_mining", 1)
+//    ));
 
     @Override
     public void validatePostLoad() throws ValidationException {

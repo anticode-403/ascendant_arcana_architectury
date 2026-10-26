@@ -16,7 +16,7 @@
     "BowItemMixin",
     "CreativeModeTabItemDisplayBuilderMixin",
     "CrossbowItemMixin",
-    "DiggerItemMixin",
+    "TierMixin",
     "DragonFireballMixin",
     "EnchantCommandMixin",
     "EnchantingTableBlockMixin",

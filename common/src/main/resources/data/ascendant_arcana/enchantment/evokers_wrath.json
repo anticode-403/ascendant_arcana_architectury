@@ -1,0 +1,63 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.evokers_wrath"
+  },
+  "supported_items": "#minecraft:enchantable/ranged_weapon",
+  "primary_items": "#minecraft:enchantable/ranged_weapon",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "minecraft:hit_block": [
+      {
+        "effect": {
+          "type": "ascendant_arcana:evokers_wrath_effect"
+        },
+        "requirements": {
+          "condition": "minecraft:all_of",
+          "terms": [
+            {
+              "condition": "minecraft:entity_properties",
+              "entity": "this",
+              "predicate": {
+                "type": "minecraft:arrow"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "minecraft:post_attack": [
+      {
+        "affected": "victim",
+        "effect": {
+          "type": "ascendant_arcana:evokers_wrath_effect"
+        },
+        "enchanted": "attacker",
+        "requirements": {
+          "condition": "minecraft:all_of",
+          "terms": [
+            {
+              "condition": "minecraft:entity_properties",
+              "entity": "direct_attacker",
+              "predicate": {
+                "type": "minecraft:arrow"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

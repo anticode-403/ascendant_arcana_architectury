@@ -148,7 +148,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
         ascendant_arcana$stuckEntityId = entity.getId();
         ThrownTrident projectile = (ThrownTrident) (Object)this;
         if (projectile.level() instanceof ServerLevel serverLevel) {
-            NetworkManager.sendToPlayers(serverLevel.players(), TridentSync.Id, new TridentSync(projectile.getId(), ascendant_arcana$stuckEntityId).write());
+            NetworkManager.sendToPlayers(serverLevel.players(), new TridentSync(projectile.getId(), ascendant_arcana$stuckEntityId));
         }
     }
 
@@ -212,12 +212,12 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
                 if (ascendant_arcana$lifetideLevel >= 1) {
                     ascendant_arcana$stuckParticleSpray((ThrownTrident) projectile, livingEntity, true);
                     projectile.level().playSound(null, projectile.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, soundCategory, 1, 2);
-                    if (livingEntity.getMobType() == MobType.UNDEAD) livingEntity.hurt(projectile.damageSources().trident(projectile, projectile.getOwner()), (float) 4 * ascendant_arcana$relicDamageMultiplier);
+                    if (livingEntity.isInvertedHealAndHarm()) livingEntity.hurt(projectile.damageSources().trident(projectile, projectile.getOwner()), (float) 4 * ascendant_arcana$relicDamageMultiplier);
                     else livingEntity.heal((float) 4 * ascendant_arcana$relicDamageMultiplier);
                 } else if (ascendant_arcana$sunderingLevel >= 1) {
                     ascendant_arcana$stuckParticleSpray((ThrownTrident) projectile, livingEntity, false);
                     projectile.level().playSound(null, projectile.blockPosition(), SoundEvents.ITEM_BREAK, soundCategory, 1, 0.5F);
-                    livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.SUNDERED.get(), 60, 0, true, false, true));
+                    livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.SUNDERED, 60, 0, true, false, true));
                     livingEntity.hurt(projectile.damageSources().trident(projectile, projectile.getOwner()), 2);
                 }
             }
@@ -234,7 +234,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
         if (ascendant_arcana$ambushLevel >= 1 && (entityHitResult.getEntity() instanceof LivingEntity)) {
             Vec3 teleTarget = entityHitResult.getLocation();
             world.playSound(null, owner, SoundEvents.ENDERMAN_TELEPORT, owner.getSoundSource(), 1, 1);
-            world.gameEvent(GameEvent.TELEPORT, owner.position(), GameEvent.Context.of(owner, owner.getFeetBlockState()));
+            world.gameEvent(GameEvent.TELEPORT, owner.position(), GameEvent.Context.of(owner, owner.getBlockStateOn()));
             owner.teleportTo(teleTarget.x(), teleTarget.y(), teleTarget.z());
             world.broadcastEntityEvent(owner, (byte)46);
             if (owner instanceof PathfinderMob pathAware) {
@@ -258,13 +258,13 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void stuckTridentEnchants(CallbackInfo ci) {
         if (Platform.isFabric() && !ascendant_arcana$isStickableTrident()) return;
-        else if (Platform.isForge() && (ascendant_arcana$stuckEntityId == -1)) return;
+//        else if (Platform.isForge() && (ascendant_arcana$stuckEntityId == -1)) return;
         ThrownTrident trident = (ThrownTrident)(Object)this;
         if (ascendant_arcana$stuckEntityId == -2) {
             ascendant_arcana$stuckEntity = null;
             ascendant_arcana$stuckEntityId = -1;
             if (trident.level() instanceof ServerLevel serverLevel) {
-                NetworkManager.sendToPlayers(serverLevel.players(), TridentSync.Id, new TridentSync(trident.getId(), ascendant_arcana$stuckEntityId).write());
+                NetworkManager.sendToPlayers(serverLevel.players(), new TridentSync(trident.getId(), ascendant_arcana$stuckEntityId));
             }
             trident.getEntityData().set(ID_LOYALTY, (byte)ascendant_arcana$disabledLoyaltyLevels);
         } else if (ascendant_arcana$stuckEntityId != -1 && ascendant_arcana$stuckEntity == null && trident.level().getEntity(ascendant_arcana$stuckEntityId) instanceof LivingEntity living) {
@@ -299,14 +299,14 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
                             LivingEntity stuckEntity = (LivingEntity)ascendant_arcana$stuckEntity;
                             ascendant_arcana$stuckParticleSpray(trident, stuckEntity, true);
                             trident.level().playSound(null, trident.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, stuckEntity.getSoundSource(), 1, 2);
-                            if (stuckEntity.getMobType() == MobType.UNDEAD) stuckEntity.hurt(trident.damageSources().trident(trident, trident.getOwner()), (float) 2 * ascendant_arcana$relicDamageMultiplier);
+                            if (stuckEntity.isInvertedHealAndHarm()) stuckEntity.hurt(trident.damageSources().trident(trident, trident.getOwner()), (float) 2 * ascendant_arcana$relicDamageMultiplier);
                             else stuckEntity.heal((float) 2 * ascendant_arcana$relicDamageMultiplier);
                             living.heal(1);
                         } else if (ascendant_arcana$sunderingLevel >= 1) {
                             LivingEntity stuckEntity = (LivingEntity)ascendant_arcana$stuckEntity;
                             ascendant_arcana$stuckParticleSpray(trident, stuckEntity, false);
                             trident.level().playSound(null, trident.blockPosition(), SoundEvents.ITEM_BREAK, stuckEntity.getSoundSource(), 1, 0.5F);
-                            stuckEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.SUNDERED.get(), 60, 0, true, false, true));
+                            stuckEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.SUNDERED, 60, 0, true, false, true));
                             stuckEntity.hurt(trident.damageSources().trident(trident, trident.getOwner()), 1 * ascendant_arcana$relicDamageMultiplier);
                         }
                         ascendant_arcana$stabTicks = 1;

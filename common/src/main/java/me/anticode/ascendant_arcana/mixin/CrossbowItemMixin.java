@@ -8,23 +8,18 @@ import dev.architectury.networking.NetworkManager;
 import me.anticode.ascendant_arcana.api.CrossbowAccess;
 import me.anticode.ascendant_arcana.api.EnchantedRocket;
 import me.anticode.ascendant_arcana.entity.BlazeboltEntity;
-import me.anticode.ascendant_arcana.init.AArcanaDamage;
-import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
-import me.anticode.ascendant_arcana.init.AArcanaMobEffects;
-import me.anticode.ascendant_arcana.init.AArcanaSoundEvents;
+import me.anticode.ascendant_arcana.init.*;
+import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.ItemHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.networking.AddParticlesPacket;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -36,214 +31,238 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ChargedProjectiles;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(value = CrossbowItem.class, priority = 1500)
 public class CrossbowItemMixin implements CrossbowAccess {
-    @Shadow
-    public static boolean isCharged(ItemStack itemStack) {
-        throw new UnsupportedOperationException("Implemented via mixin");
-    }
-
-    @Shadow
-    private static boolean tryLoadProjectiles(LivingEntity livingEntity, ItemStack itemStack) {
-        throw new UnsupportedOperationException("Implemented via mixin");
-    }
-
-    @Shadow
-    private static float getRandomShotPitch(boolean bl, RandomSource randomSource) {
-        throw new UnsupportedOperationException("Implemented via mixin");
-    }
-
     @WrapOperation(
             method = "use",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ChargedProjectiles;isEmpty()Z")
     )
-    private boolean loadMultiple(ChargedProjectiles instance, Operation<Boolean> original, @Local(argsOnly = true) Player player, @Local(argsOnly = true) InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        int maxProjectiles = ItemHelper.getCrossbowMaxArrows(itemStack);
-        if (maxProjectiles == 1 || maxProjectiles == 3) return original.call(instance);
-        if (instance.getItems().size() >= maxProjectiles) return original.call(instance);
-        if (player.isSecondaryUseActive()) return false;
+    private boolean ascendant_arcana$loadMultiple(ChargedProjectiles instance, Operation<Boolean> original,
+            @Local(argsOnly = true) Player player, @Local(argsOnly = true) InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        int max = ItemHelper.getCrossbowMaxArrows(stack);
+        if (max > 0 && player.isSecondaryUseActive() && ascendant_arcana$count(stack) < max) return true;
         return original.call(instance);
     }
 
-    @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;setCharged(Lnet/minecraft/world/item/ItemStack;Z)V"))
-    private void setCharged(ItemStack itemStack, boolean bl, Operation<Void> original) {
-        if (getChargedProjectiles(itemStack).isEmpty()) {
-            original.call(itemStack, bl);
-        }
+    @WrapOperation(
+            method = "releaseUsing",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;isCharged(Lnet/minecraft/world/item/ItemStack;)Z")
+    )
+    private boolean ascendant_arcana$allowTopUp(ItemStack stack, Operation<Boolean> original) {
+        int max = ItemHelper.getCrossbowMaxArrows(stack);
+        if (max > 0 && ascendant_arcana$count(stack) < max) return false;
+        return original.call(stack);
     }
 
-    @WrapOperation(method = "performShooting", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"))
-    private static boolean onlyFireOnceWithoutMultishot(ItemStack instance, Operation<Boolean> original, @Local(argsOnly = true) ItemStack crossbowStack, @Local int i,
-            @Local(argsOnly = true) Level level, @Local(argsOnly = true) LivingEntity livingEntity, @Local(argsOnly = true) InteractionHand interactionHand, @Local List<ItemStack> ammo) {
-        if (i > 0 && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MULTISHOT, crossbowStack) == 0) {
-            if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SALVO.get(), crossbowStack) > 0) {
-                ItemStack projectileStack = ammo.get(i);
-                boolean bl = livingEntity instanceof Player && ((Player)livingEntity).getAbilities().instabuild;
-                if (!projectileStack.isEmpty()) {
-                    shootProjectile(level, livingEntity, interactionHand, crossbowStack, projectileStack, getRandomShotPitch(livingEntity.getRandom().nextBoolean(), livingEntity.getRandom()), bl, getShootingPower(projectileStack), 1F, 0.0F);
-                }
-            }
-            return true;
+    @WrapOperation(
+            method = "releaseUsing",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;tryLoadProjectiles(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Z")
+    )
+    private boolean ascendant_arcana$appendProjectiles(LivingEntity shooter, ItemStack stack, Operation<Boolean> original) {
+        List<ItemStack> existing = new ArrayList<>(
+                stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).getItems());
+        if (!original.call(shooter, stack)) return false;
+        if (!existing.isEmpty()) {
+            existing.addAll(stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).getItems());
+            stack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(existing));
         }
-        else return original.call(instance);
+        return true;
     }
 
-    @Inject(method = "releaseUsing", at = @At("HEAD"), cancellable = true)
-    private void addAdditionalArrows(ItemStack itemStack, Level level, LivingEntity livingEntity, int i, CallbackInfo ci) {
-        if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.REPEATING.get(), itemStack) + EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SALVO.get(), itemStack) == 0) return;
-        int j = getChargeDuration(itemStack) - i;
-        float f = getPowerForTime(j, itemStack);
-        if (f >= 1 && isCharged(itemStack) && tryLoadProjectiles(livingEntity, itemStack)) {
-            SoundSource soundSource = livingEntity instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE;
-            level.playSound((Player)null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), SoundEvents.CROSSBOW_LOADING_END, soundSource, 1.0F, 1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F);
-            ci.cancel();
-        }
+    @WrapOperation(
+            method = "performShooting",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ChargedProjectiles;getItems()Ljava/util/List;")
+    )
+    private List<ItemStack> ascendant_arcana$repeatingFiresOne(ChargedProjectiles instance, Operation<List<ItemStack>> original,
+            @Local(argsOnly = true) ItemStack weapon) {
+        List<ItemStack> items = original.call(instance);
+        if (items.size() <= 1) return items;
+        if (AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()) > 0) return items;
+
+        weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(List.copyOf(items.subList(1, items.size()))));
+        return List.of(items.get(0));
     }
 
-    @WrapOperation(method = "onCrossbowShot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;clearChargedProjectiles(Lnet/minecraft/world/item/ItemStack;)V"))
-    private static void modifyClearChargedProjectiles(ItemStack itemStack, Operation<Void> original) {
-        if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.REPEATING.get(), itemStack) > 0) {
-            CompoundTag compoundTag = itemStack.getTag();
-            if (compoundTag != null) {
-                ListTag listTag = compoundTag.getList("ChargedProjectiles", 10);
-                listTag.remove(0);
-                compoundTag.put("ChargedProjectiles", listTag);
-            }
-            return;
-        }
-        original.call(itemStack);
+    @WrapOperation(
+            method = "getShootingPower",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ChargedProjectiles;contains(Lnet/minecraft/world/item/Item;)Z")
+    )
+    private static boolean ascendant_arcana$onlyCheckNextProjectile(ChargedProjectiles instance, net.minecraft.world.item.Item item,
+            Operation<Boolean> original) {
+        if (instance.isEmpty()) return original.call(instance, item);
+        return instance.getItems().get(0).is(item);
     }
 
-    @Inject(method = "getArrow", at = @At(value = "RETURN"))
-    private static void applyCrossbowEnchantmentLevels(
-            Level level, LivingEntity livingEntity, ItemStack crossbow, ItemStack itemStack2, CallbackInfoReturnable<AbstractArrow> cir) {
-        if (CrossbowItem.isCharged(crossbow)) {
-            ItemHelper.applyPpeRelicsAndEnchantments(cir.getReturnValue(), crossbow);
+    @Inject(method = "createProjectile", at = @At("RETURN"))
+    private void ascendant_arcana$prepareProjectile(Level level, LivingEntity shooter, ItemStack weapon, ItemStack ammo,
+            boolean isCrit, CallbackInfoReturnable<Projectile> cir) {
+        Projectile projectile = cir.getReturnValue();
+        if (ammo.is(Items.BLAZE_ROD)) {
+            projectile.addTag(ItemHelper.BLAZEBOLT_AMMO_TAG);
+        } else if (ammo.is(Items.AMETHYST_SHARD)) {
+            projectile.addTag(ItemHelper.SHATTERSHOT_AMMO_TAG);
+        } else if (projectile instanceof AbstractArrow arrow) {
+            ItemHelper.applyPpeRelicsAndEnchantments(arrow, weapon);
         }
     }
 
     @Inject(method = "shootProjectile", at = @At("HEAD"), cancellable = true)
-    private static void applyAlternateAmmoTypes(Level level, LivingEntity livingEntity, InteractionHand interactionHand, ItemStack itemStack, ItemStack itemStack2, float f, boolean bl, float g, float h, float i, CallbackInfo ci) {
-        if (level.isClientSide) return;
-        if (itemStack2.is(Items.BLAZE_ROD)) {
-            float pitch = livingEntity.getXRot();
-            float yaw = livingEntity.getYRot();
-            int inaccuracy = 0;
-            int maxLength = Mth.floor(16 * (Math.pow(2, EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BLAZEBOLT.get(), itemStack))));
-            int damage = 4 + (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BLAZEBOLT.get(), itemStack) * 2);
-            float damageMultiplier = (float) RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, itemStack.getTag());
-            if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.REPEATING.get(), itemStack) > 0) {
-                damageMultiplier -= 0.25F;
-            } else if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SALVO.get(), itemStack) > 0) {
-                damageMultiplier -= 0.5F;
-                inaccuracy += 4;
-                maxLength /= 4;
-            } else if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MULTISHOT, itemStack) > 0) {
-                yaw += i;
-                maxLength /= 4;
-            }
-            inaccuracy += EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.INACCURACY_CURSE.get(), itemStack);
-            RandomSource random = livingEntity.getRandom();
-            if (inaccuracy > 0) {
-                float rand_pitch = random.nextFloat() * inaccuracy * 2f;
-                float rand_yaw = random.nextFloat() * inaccuracy * 2f;
-                pitch += (random.nextBoolean() ? rand_pitch : -rand_pitch);
-                yaw += (random.nextBoolean() ? rand_yaw : -rand_yaw);
-            }
-            Projectile projectile = new BlazeboltEntity(level, livingEntity, maxLength, damage * damageMultiplier, pitch, yaw);
-            level.addFreshEntity(projectile);
-            level.playSound((Player)null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), AArcanaSoundEvents.BLAZEBOLT_SHOT.get(), livingEntity.getSoundSource(), 1.0F, f);
-            ci.cancel();
-        } else if (itemStack2.is(Items.AMETHYST_SHARD)) {
-            float damageMultiplier = (float) RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, itemStack.getTag());
-            level.getEntities(livingEntity, AABB.unitCubeFromLowerCorner(livingEntity.getEyePosition().add(livingEntity.getLookAngle().scale(2))).inflate(2), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and((entity -> entity != livingEntity))).forEach(entity -> {
-                LivingEntity targetEntity = (LivingEntity) entity;
-                targetEntity.hurt(AArcanaDamage.source(level, AArcanaDamage.SHATTERSHOT), 3 * damageMultiplier);
-                Vec3 offset = livingEntity.getLookAngle().with(Direction.Axis.Y, 0).normalize();
-                targetEntity.knockback(2, -offset.x, -offset.z);
-                targetEntity.hurtMarked = true;
-                targetEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.SUNDERED.get(), 120, 0, false, false, true));
-            });
-            if (level instanceof ServerLevel serverLevel) {
-                serverLevel.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), AArcanaSoundEvents.SHATTERSHOT.get(), livingEntity.getSoundSource(), 1.0F, f);
-                NetworkManager.sendToPlayers(serverLevel.players(), AddParticlesPacket.Id, new AddParticlesPacket(BuiltInRegistries.PARTICLE_TYPE.getKey(ParticleTypes.BLOCK).toString(), new BlockParticleOption(ParticleTypes.BLOCK, Blocks.AMETHYST_CLUSTER.defaultBlockState()), 20, livingEntity.getEyePosition().with(Direction.Axis.Y, livingEntity.getEyeY() - 0.3), livingEntity.getLookAngle(), 0, 0.1F, 1).write());
-                NetworkManager.sendToPlayers(serverLevel.players(), AddParticlesPacket.Id, new AddParticlesPacket(BuiltInRegistries.PARTICLE_TYPE.getKey(ParticleTypes.ENCHANTED_HIT).toString(), ParticleTypes.ENCHANTED_HIT, 25, livingEntity.getEyePosition().with(Direction.Axis.Y, livingEntity.getEyeY() - 0.3), livingEntity.getLookAngle(), 0.0F, 0.3F, 3).write());
-            }
-            ci.cancel();
+    private void ascendant_arcana$alternateAmmo(LivingEntity shooter, Projectile projectile, int index, float velocity,
+            float inaccuracy, float angle, @Nullable LivingEntity target, CallbackInfo ci) {
+        boolean blaze = projectile.getTags().contains(ItemHelper.BLAZEBOLT_AMMO_TAG);
+        boolean shatter = projectile.getTags().contains(ItemHelper.SHATTERSHOT_AMMO_TAG);
+        if (!blaze && !shatter) return;
+
+        ci.cancel();
+        if (shooter.level().isClientSide) return;
+
+        ItemStack weapon = ItemHelper.getHeldCrossbow(shooter);
+        float soundPitch = ascendant_arcana$shotPitch(shooter.getRandom(), index);
+        float damageMultiplier = (float) RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, ItemHelper.getCustomTag(weapon));
+
+        if (blaze) ascendant_arcana$fireBlazebolt(shooter, weapon, angle, soundPitch, damageMultiplier);
+        else ascendant_arcana$fireShattershot(shooter, soundPitch, damageMultiplier);
+    }
+
+    @Inject(
+            method = "shootProjectile",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/Projectile;shoot(DDDFF)V", shift = At.Shift.AFTER)
+    )
+    private void ascendant_arcana$applyEnchantments(LivingEntity shooter, Projectile projectile, int index, float velocity,
+            float inaccuracy, float angle, @Nullable LivingEntity target, CallbackInfo ci) {
+        RandomSource random = shooter.getRandom();
+
+        float spread = AArcanaEnchantmentHelper.processEffect(shooter, AArcanaEnchantmentEffects.PROJECTILE_INACCURACY.get());
+        if (spread > 0) {
+            float pitchOffset = random.nextFloat() * spread * 2f * (random.nextBoolean() ? 1 : -1);
+            float yawOffset = random.nextFloat() * spread * 2f * (random.nextBoolean() ? 1 : -1);
+            Vec3 direction = projectile.getDeltaMovement();
+            Vec3 rotated = direction.xRot(pitchOffset * Mth.DEG_TO_RAD).yRot(yawOffset * Mth.DEG_TO_RAD);
+            projectile.shoot(rotated.x, rotated.y, rotated.z, (float) direction.length(), 0.0F);
+        }
+
+        if (AArcanaEnchantmentHelper.getEffect(shooter, AArcanaEnchantmentEffects.ROCKETRY.get()) != null && projectile instanceof FireworkRocketEntity rocket) {
+            EnchantedRocket enchantedRocket = (EnchantedRocket) rocket;
+            enchantedRocket.ascendant_arcana$setRocketryStatus(true);
+            double damageMultiplier = RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, ItemHelper.getCustomTag(weapon));
+            enchantedRocket.asecndant_arcana$setDamageMultiplier((float) damageMultiplier);
         }
     }
 
-    @Inject(method = "shootProjectile", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/Projectile;shoot(DDDFF)V", shift = At.Shift.AFTER))
-    private static void applyCrossbowEnchantmentLevels(
-            Level level, LivingEntity livingEntity, InteractionHand interactionHand, ItemStack itemStack,
-            ItemStack itemStack2, float soundPitch, boolean creative, float speed, float divergence, float simulated, CallbackInfo ci, @Local Projectile projectile) {
-        RandomSource random = RandomSource.createNewThreadLocalInstance();
-        if (projectile.getOwner() instanceof LivingEntity livingOwner) {
-            int inaccuracy = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.INACCURACY_CURSE.get(), itemStack);
-            if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SALVO.get(), itemStack) > 0) inaccuracy += 4;
-            if (inaccuracy > 0) {
-                float base_yaw = -projectile.getYRot();
-                float base_pitch = -projectile.getXRot();
-                float rand_pitch = random.nextFloat() * inaccuracy * 2f;
-                float rand_yaw = random.nextFloat() * inaccuracy * 2f;
-                float pitch = base_pitch + (random.nextBoolean() ? rand_pitch : -rand_pitch);
-                float yaw = base_yaw + (random.nextBoolean() ? rand_yaw : -rand_yaw);
-                projectile.shootFromRotation(livingOwner, pitch, yaw, 0.0f, speed, divergence);
-            }
-
-            int rocketry = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.ROCKETRY.get(), itemStack);
-            if (rocketry > 0) {
-                if (projectile instanceof FireworkRocketEntity rocket) {
-                    EnchantedRocket enchantedRocket = (EnchantedRocket) rocket;
-                    enchantedRocket.ascendant_arcana$setRocketryLevel(rocketry);
-                    double damageMultiplier = RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, itemStack.getTag());
-                    enchantedRocket.asecndant_arcana$setDamageMultiplier((float) damageMultiplier);
-                }
-            }
-        }
+    @WrapOperation(
+            method = "releaseUsing",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;getPowerForTime(ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)F")
+    )
+    private float ascendant_arcana$modifyGetPower(int useTicks, ItemStack stack, LivingEntity entity, Operation<Float> original) {
+        float hasteMultiplier = 1 + (float) (RelicHelper.getAllRawBonusesOfType(RelicTypes.HASTE, ItemHelper.getCustomTag(stack)) / 2);
+        float multiLoadMultiplier = CrossbowItem.isCharged(stack) ? 1.5F : 1F;
+        return original.call(Mth.ceil(useTicks * hasteMultiplier * multiLoadMultiplier), stack, entity);
     }
 
-    @ModifyReturnValue(method = "containsChargedProjectile", at = @At("RETURN"))
-    private static boolean onlyCheckLastProjectile(boolean original, @Local(argsOnly = true) ItemStack itemStack, @Local(argsOnly = true) Item item) {
-        return isCharged(itemStack) && getChargedProjectiles(itemStack).get(0).is(item);
-    }
-
-    @WrapOperation(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;getPowerForTime(ILnet/minecraft/world/item/ItemStack;)F"))
-    private float modifyGetPower(int i, ItemStack itemStack, Operation<Float> original) {
-        float hasteMultiplier = 1 + (float) (RelicHelper.getAllRawBonusesOfType(RelicTypes.HASTE, itemStack.getTag())/2);
-        float multiLoadMultiplier = isCharged(itemStack) ? 1.5F : 1F;
-        return original.call(Mth.ceil(i * hasteMultiplier * multiLoadMultiplier), itemStack);
-    }
-
-    @ModifyReturnValue(method = "getChargeDuration", at = @At(value = "RETURN"))
-    private static int modifyChargeDuration(int i, ItemStack itemStack) {
-        float hasteMultiplier = 1 - ((float) RelicHelper.getAllRawBonusesOfType(RelicTypes.HASTE, itemStack.getTag())/2);
-        float multiLoadMultiplier = isCharged(itemStack) ? 0.5F : 1F;
-        return Mth.ceil(i * hasteMultiplier * multiLoadMultiplier);
+    @ModifyReturnValue(method = "getChargeDuration", at = @At("RETURN"))
+    private static int ascendant_arcana$modifyChargeDuration(int original, ItemStack stack, LivingEntity shooter) {
+        float hasteMultiplier = 1 - ((float) RelicHelper.getAllRawBonusesOfType(RelicTypes.HASTE, ItemHelper.getCustomTag(stack)) / 2);
+        float multiLoadMultiplier = CrossbowItem.isCharged(stack) ? 0.5F : 1F;
+        return Math.max(1, Mth.ceil(original * hasteMultiplier * multiLoadMultiplier));
     }
 
     @Override
     public int ascendant_arcana$getChargedProjectilesCount(ItemStack itemStack) {
-        return getChargedProjectiles(itemStack).size();
+        return ascendant_arcana$count(itemStack);
+    }
+
+    @Unique
+    private static int ascendant_arcana$count(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).getItems().size();
+    }
+
+    @Unique
+    private static float ascendant_arcana$shotPitch(RandomSource random, int index) {
+        if (index == 0) return 1.0F;
+        return 1.0F / (random.nextFloat() * 0.5F + 1.8F) + ((index & 1) == 1 ? 0.63F : 0.43F);
+    }
+
+    @Unique
+    private void ascendant_arcana$fireBlazebolt(LivingEntity shooter, ItemStack weapon, float angle, float soundPitch, float damageMultiplier) {
+        Level level = shooter.level();
+        RandomSource random = shooter.getRandom();
+        int maxLength = Mth.floor(AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.BLAZEBOLT_LENGTH.get()));
+
+        float pitch = shooter.getXRot();
+        float yaw = shooter.getYRot();
+        float inaccuracy = AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.PROJECTILE_INACCURACY.get());
+//        int maxLength = Mth.floor(16 * Math.pow(2, blazeboltLevel));
+        int damage = 8;
+
+        damageMultiplier += AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
+        if (ItemHelper.getCrossbowMaxArrows(weapon) > 0) {
+            maxLength /= 4;
+        } else if (!AArcanaEnchantmentHelper.getItemEffects(weapon, EnchantmentEffectComponents.PROJECTILE_SPREAD).isEmpty()) {
+            yaw += angle;
+            maxLength /= 4;
+        }
+
+        if (inaccuracy > 0) {
+            float randPitch = random.nextFloat() * inaccuracy * 2f;
+            float randYaw = random.nextFloat() * inaccuracy * 2f;
+            pitch += random.nextBoolean() ? randPitch : -randPitch;
+            yaw += random.nextBoolean() ? randYaw : -randYaw;
+        }
+
+        level.addFreshEntity(new BlazeboltEntity(level, shooter, maxLength, damage * damageMultiplier, pitch, yaw));
+        level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
+                AArcanaSoundEvents.BLAZEBOLT_SHOT.get(), shooter.getSoundSource(), 1.0F, soundPitch);
+    }
+
+    @Unique
+    private void ascendant_arcana$fireShattershot(LivingEntity shooter, float soundPitch, float damageMultiplier) {
+        Level level = shooter.level();
+        level.getEntities(shooter,
+                AABB.unitCubeFromLowerCorner(shooter.getEyePosition().add(shooter.getLookAngle().scale(2))).inflate(2),
+                EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(entity -> entity != shooter)
+        ).forEach(entity -> {
+            LivingEntity targetEntity = (LivingEntity) entity;
+            targetEntity.hurt(AArcanaDamage.source(level, AArcanaDamage.SHATTERSHOT), 3 * damageMultiplier);
+            Vec3 offset = shooter.getLookAngle().with(Direction.Axis.Y, 0).normalize();
+            targetEntity.knockback(2, -offset.x, -offset.z);
+            targetEntity.hurtMarked = true;
+            targetEntity.addEffect(new MobEffectInstance(
+                    BuiltInRegistries.MOB_EFFECT.wrapAsHolder(AArcanaMobEffects.SUNDERED.get()), 120, 0, false, false, true));
+        });
+
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
+                    AArcanaSoundEvents.SHATTERSHOT.get(), shooter.getSoundSource(), 1.0F, soundPitch);
+            Vec3 origin = shooter.getEyePosition().with(Direction.Axis.Y, shooter.getEyeY() - 0.3);
+            NetworkManager.sendToPlayers(serverLevel.players(), new AddParticlesPacket(
+                    BuiltInRegistries.PARTICLE_TYPE.getKey(ParticleTypes.BLOCK).toString(),
+                    new BlockParticleOption(ParticleTypes.BLOCK, Blocks.AMETHYST_CLUSTER.defaultBlockState()),
+                    20, origin, shooter.getLookAngle(), 0, 0.1F, 1));
+            NetworkManager.sendToPlayers(serverLevel.players(), new AddParticlesPacket(
+                    BuiltInRegistries.PARTICLE_TYPE.getKey(ParticleTypes.ENCHANTED_HIT).toString(),
+                    ParticleTypes.ENCHANTED_HIT,
+                    25, origin, shooter.getLookAngle(), 0.0F, 0.3F, 3));
+        }
     }
 }

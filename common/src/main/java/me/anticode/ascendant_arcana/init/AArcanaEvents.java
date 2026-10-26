@@ -32,8 +32,13 @@ public class AArcanaEvents {
                         for(DamageTakenConditionalEffect<EnchantmentEntityEffect> conditionalEffect : enchantment.getEffects(AArcanaEnchantmentEffects.DAMAGE_TAKEN.get())) {
                             if (conditionalEffect.test(entity, amount, enchantmentLevel)) {
                                 conditionalEffect.effect().apply(level, enchantmentLevel, new EnchantedItemInUse(stack, slot, entity), entity, position);
-                                if (conditionalEffect.effect() instanceof DamageScalingEnchantmentEntityEffect effect) effect.damageScalingApply(level, source, amount, enchantmentLevel, entity, position);
-                                if (conditionalEffect.block_damage()) return EventResult.interruptTrue();
+                                if (conditionalEffect.effect() instanceof DamageScalingEnchantmentEntityEffect effect) {
+                                    if (effect.damageScalingApply(level, source, amount, enchantmentLevel, entity, position)) {
+                                        if (conditionalEffect.block_damage()) return EventResult.interruptTrue();
+                                    }
+                                } else {
+                                    if (conditionalEffect.block_damage()) return EventResult.interruptTrue();
+                                }
                             }
                         }
                     }

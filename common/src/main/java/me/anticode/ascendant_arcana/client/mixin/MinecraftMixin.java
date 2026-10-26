@@ -1,7 +1,9 @@
 package me.anticode.ascendant_arcana.client.mixin;
 
 import dev.architectury.networking.NetworkManager;
+import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
 import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
+import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.networking.ServerboundShieldBashPacket;
 import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -29,10 +31,10 @@ public class MinecraftMixin {
     private void injectShieldBashAction(CallbackInfo ci) {
         assert player != null;
         if (!player.isUsingItem()) return;
-        int shieldBashLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BASHING.get(), player.getUseItem());
-        if (shieldBashLevel > 0 && !player.isFallFlying()) {
+        boolean canShieldBash = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_DISTANCE.get()) > 0 || AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_KNOCKBACK.get()) > 0;
+        if (canShieldBash && !player.isFallFlying()) {
             while (options.keyAttack.consumeClick()) {
-                NetworkManager.sendToServer(ServerboundShieldBashPacket.Id, new ServerboundShieldBashPacket(true).write());
+                NetworkManager.sendToServer(new ServerboundShieldBashPacket(true));
             }
         }
     }

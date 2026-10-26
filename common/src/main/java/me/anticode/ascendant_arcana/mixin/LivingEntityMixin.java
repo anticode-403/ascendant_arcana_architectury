@@ -7,12 +7,11 @@ import com.llamalad7.mixinextras.sugar.Local;
 import me.anticode.ascendant_arcana.enchantment.TickableAttributeEnchantment;
 import me.anticode.ascendant_arcana.enchantment.armor.TurtleHeart;
 import me.anticode.ascendant_arcana.entity.GlacioclasmEntity;
-import me.anticode.ascendant_arcana.init.AArcanaAttributes;
-import me.anticode.ascendant_arcana.init.AArcanaDamage;
-import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
-import me.anticode.ascendant_arcana.init.AArcanaMobEffects;
+import me.anticode.ascendant_arcana.init.*;
+import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.ItemHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -47,9 +46,6 @@ import java.util.*;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
     @Shadow
-    public abstract double getAttributeValue(Attribute attribute);
-
-    @Shadow
     public abstract ItemStack getItemBySlot(EquipmentSlot slot);
 
     @Shadow
@@ -59,14 +55,7 @@ public abstract class LivingEntityMixin {
     public abstract boolean hurt(DamageSource source, float amount);
 
     @Shadow
-    @Nullable
-    public abstract MobEffectInstance getEffect(MobEffect effect);
-
-    @Shadow
     public abstract void forceAddEffect(MobEffectInstance effect, @Nullable Entity source);
-
-    @Shadow
-    public abstract boolean removeEffect(MobEffect type);
 
     @Shadow
     public abstract int getTicksUsingItem();
@@ -89,6 +78,16 @@ public abstract class LivingEntityMixin {
     @Shadow
     public abstract float getHealth();
 
+    @Shadow
+    @Nullable
+    public abstract MobEffectInstance getEffect(Holder<MobEffect> arg);
+
+    @Shadow
+    public abstract boolean removeEffect(Holder<MobEffect> arg);
+
+    @Shadow
+    public abstract double getAttributeBaseValue(Holder<Attribute> arg);
+
     @Unique
     private Map<AArcanaEnchantments.IndirectHeartDamageTypes, Integer> heartAttackers = new EnumMap<>(AArcanaEnchantments.IndirectHeartDamageTypes.class);
 
@@ -97,8 +96,8 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "setLastHurtMob", at = @At("HEAD"))
     private void removeCrossCounterOnAttack(Entity entity, CallbackInfo ci) {
-        if (getEffect(AArcanaMobEffects.CROSS_COUNTER.get()) != null) {
-            removeEffect(AArcanaMobEffects.CROSS_COUNTER.get());
+        if (getEffect(AArcanaMobEffects.CROSS_COUNTER) != null) {
+            removeEffect(AArcanaMobEffects.CROSS_COUNTER);
         }
     }
 
@@ -109,37 +108,29 @@ public abstract class LivingEntityMixin {
         int useTime = getTicksUsingItem();
         if (useTime <= 0) return;
         if (useTime > 5 * level) return;
-        MobEffectInstance crossCounter = new MobEffectInstance(AArcanaMobEffects.CROSS_COUNTER.get(), 15 * level, 0, false, false, true);
+        MobEffectInstance crossCounter = new MobEffectInstance(AArcanaMobEffects.CROSS_COUNTER, 15 * level, 0, false, false, true);
         addEffect(crossCounter, (LivingEntity)(Object)this);
     }
 
-    @ModifyReturnValue(method = "getAttributeValue(Lnet/minecraft/world/entity/ai/attributes/Attribute;)D", at = @At("RETURN"))
-    private double implementSurefootMovementResistance(double original, @Local(argsOnly = true) Attribute attribute) {
+    @ModifyReturnValue(method = "getAttributeValue", at = @At("RETURN"))
+    private double implementSurefootMovementResistance(double original, @Local(argsOnly = true) Holder<Attribute> attribute) {
         if (attribute != Attributes.MOVEMENT_SPEED) return original;
         LivingEntity livingEntity = (LivingEntity)(Object)this;
-        if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.SUREFOOT.get(), livingEntity) <= 0) return original;
+        float resistance = AArcanaEnchantmentHelper.processEffect(livingEntity, AArcanaEnchantmentEffects.MOVEMENT_PENALTY_RESISTANCE.get());
+        if (resistance <= 0) return original;
         double baseValue = livingEntity.getAttributeBaseValue(attribute);
         if (original >= baseValue) return original;
-        return baseValue - (baseValue - original)/2;
+        return baseValue - ((baseValue - original) * (1 - resistance));
     }
 
     @ModifyReturnValue(method = "getJumpPower", at = @At("RETURN"))
     private float modifyJumpVelocity(float original) {
-        MobEffectInstance hobbled = getEffect(AArcanaMobEffects.HOBBLED.get());
+        MobEffectInstance hobbled = getEffect(AArcanaMobEffects.HOBBLED);
         if (hobbled != null) {
             return original * (1F - (0.1F * hobbled.getAmplifier()));
         }
         return original;
     }
-
-    @Inject(method = "onChangedBlock", at = @At("HEAD"))
-    private void applyMovementEffects(BlockPos pos, CallbackInfo ci) {
-        LivingEntity livingEntity = (LivingEntity) (Object) this;
-        if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.HELLWALKER.get(), livingEntity) > 0) {
-            HellWalker.freezeLava(livingEntity, livingEntity.level(), pos);
-        }
-    }
-
 
     @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;is(Lnet/minecraft/tags/TagKey;)Z"))
     private boolean bypassCooldownSameAttacker(DamageSource instance, TagKey<DamageType> tag, Operation<Boolean> original) {
@@ -157,7 +148,7 @@ public abstract class LivingEntityMixin {
     @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"))
     private float applyProtectionStat(float original, @Local(argsOnly = true) DamageSource source) {
         if (source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) return original;
-        double protectionStrength = getAttributeValue(AArcanaAttributes.PROTECTION.get());
+        double protectionStrength = getAttributeBaseValue(AArcanaAttributes.PROTECTION);
         float multiplier = 2F - (float) protectionStrength;
         return original * multiplier;
     }
@@ -169,10 +160,10 @@ public abstract class LivingEntityMixin {
         if (entity.isUsingItem())  {
             var useAction = useItem.getUseAnimation();
             if (useAction == UseAnim.BOW || useAction == UseAnim.CROSSBOW || useAction == UseAnim.SPEAR) {
-                var progress = useItem.getUseDuration() - value;
-                var haste = entity.getAttributeValue(AArcanaAttributes.DRAW_SPEED.get());
+                var progress = useItem.getUseDuration(entity) - value;
+                var haste = entity.getAttributeValue(AArcanaAttributes.DRAW_SPEED);
                 var newProgress = (int) (progress * haste);
-                info.setReturnValue(useItem.getUseDuration() - newProgress);
+                info.setReturnValue(useItem.getUseDuration(entity) - newProgress);
             }
         }
     }
@@ -180,8 +171,8 @@ public abstract class LivingEntityMixin {
     @ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private MobEffectInstance injectMobEffectModifiers(MobEffectInstance effect) {
         MobEffectInstance newInstance = new MobEffectInstance(effect);
-        if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.ALCHEMISTS_HEART.get(), (LivingEntity) (Object)this) >= 1
-                && newInstance.getEffect().isBeneficial()) {
+        if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.ALCHEMISTS_HEART, (LivingEntity) (Object)this) >= 1
+                && newInstance.getEffect().value().isBeneficial()) {
             newInstance = new MobEffectInstance(newInstance.getEffect(), newInstance.getDuration(), newInstance.getAmplifier() + 1, newInstance.isAmbient(), newInstance.isVisible());
         }
         return newInstance;
@@ -194,36 +185,31 @@ public abstract class LivingEntityMixin {
             heartAttackers = new EnumMap<>(AArcanaEnchantments.IndirectHeartDamageTypes.class);
         }
         if (source.getEntity() != null && source.getEntity() instanceof LivingEntity attacker) {
-            if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.NETHER_HEART.get(), attacker) > 0)
+            if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.NETHER_HEART, attacker) > 0)
                 heartAttackers.put(AArcanaEnchantments.IndirectHeartDamageTypes.NETHER, 0);
-            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.COLDHEART.get(), attacker) > 0)
+            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.COLDHEART, attacker) > 0)
                 heartAttackers.put(AArcanaEnchantments.IndirectHeartDamageTypes.COLD, 0);
-            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.STORM_HEART.get(), attacker) > 0)
+            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.STORM_HEART, attacker) > 0)
                 heartAttackers.put(AArcanaEnchantments.IndirectHeartDamageTypes.STORM, 0);
-            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.TURTLE_HEART.get(), attacker) > 0)
+            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.TURTLE_HEART, attacker) > 0)
                 damage *= 0.75F;
-            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.WITCH_HEART.get(), attacker) > 0
+            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.WITCH_HEART, attacker) > 0
                     && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)))
                 damage *= 1.2F;
-            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.BLADEHEART.get(), attacker) > 0
+            else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.BLADEHEART, attacker) > 0
                     && (source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypes.PLAYER_ATTACK)))
                 damage *= 1.2F;
-            if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.PINCUSHION.get(), attacker) > 0) {
+            if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.PINCUSHION, attacker) > 0) {
                 damage *= 0.9F + (0.1F * livingEntity.getArrowCount());
-            } else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.STOPPING_POWER.get(), attacker) > 0 && getHealth() / getMaxHealth() <= 0.3) {
+            } else if (EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.STOPPING_POWER, attacker) > 0 && getHealth() / getMaxHealth() <= 0.3) {
                 damage *= 1.3F;
             }
         }
 
         if (source.is(DamageTypeTags.BYPASSES_EFFECTS) || damage >= 1.1342745E38F) return damage;
 
-        double damage_taken = getAttributes().getValue(AArcanaAttributes.DAMAGE_TAKEN.get());
+        double damage_taken = getAttributes().getValue(AArcanaAttributes.DAMAGE_TAKEN);
         damage *= (float) damage_taken;
-
-        if (source.is(DamageTypes.FLY_INTO_WALL)) {
-            int cushioning = EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.CUSHIONING.get(), livingEntity);
-            damage *= 1 - (0.2F * cushioning);
-        }
 
         if (source.is(DamageTypeTags.IS_FIRE)) {
             if (heartAttackers.containsKey(AArcanaEnchantments.IndirectHeartDamageTypes.NETHER)) {

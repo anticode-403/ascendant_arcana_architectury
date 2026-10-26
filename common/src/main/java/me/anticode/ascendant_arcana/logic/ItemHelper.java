@@ -1,12 +1,14 @@
 package me.anticode.ascendant_arcana.logic;
 
 import me.anticode.ascendant_arcana.api.EnchantedArrow;
+import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
 import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.CrossbowItem;
@@ -38,33 +40,24 @@ public class ItemHelper {
 
     public static int getCrossbowMaxArrows(ItemStack crossbowStack) {
         if (!(crossbowStack.getItem() instanceof CrossbowItem)) return 0;
-        int repeatingLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.REPEATING, crossbowStack);
-        int salvoLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SALVO, crossbowStack);
-        return salvoLevel != 0 ? 2 + salvoLevel * 2 : repeatingLevel * 2;
+        return Mth.floor(AArcanaEnchantmentHelper.processEffect(crossbowStack, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()));
     }
 
     public static void applyPpeRelicsAndEnchantments(AbstractArrow abstractArrow, ItemStack itemStack) {
         double damageMultiplier = RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, itemStack.getTag());
-        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(itemStack);
 
-        if (enchantments.getOrDefault(AArcanaEnchantments.SALVO.get(), 0) != 0) damageMultiplier -= 0.25F;
+        damageMultiplier += AArcanaEnchantmentHelper.processEffect(itemStack, AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
 
-        int archersGambitLevel = enchantments.getOrDefault(AArcanaEnchantments.ARCHERS_GAMBIT.get(), 0);
-        int evokersWrathLevel = enchantments.getOrDefault(AArcanaEnchantments.EVOKERS_WRATH.get(), 0);
-        int rejuvenatingShotLevel = enchantments.getOrDefault(AArcanaEnchantments.REJUVENATING_SHOT.get(), 0);
-        int ricochetLevel = enchantments.getOrDefault(AArcanaEnchantments.RICOCHET.get(), 0);
-        int hobblingShotLevel = enchantments.getOrDefault(AArcanaEnchantments.HOBBLING_SHOT.get(), 0);
+        int rejuvenatingShotLevel = AArcanaEnchantmentHelper.getItemEffect(itemStack, AArcanaEnchantmentEffects.REJUVENATING_SHOT.get()) != null ? 1 : 0;
+        int ricochetLevel = Mth.floor(AArcanaEnchantmentHelper.processEffect(itemStack, AArcanaEnchantmentEffects.RICOCHET.get()));
         int miasmaLevel = enchantments.getOrDefault(AArcanaEnchantments.MIASMA.get(), 0);
-        int guidingLevel = enchantments.getOrDefault(AArcanaEnchantments.GUIDING.get(), 0);
+        int guidingLevel = AArcanaEnchantmentHelper.getItemEffect(itemStack, AArcanaEnchantmentEffects.GUIDING.get()) != null ? 1 : 0;
 
         abstractArrow.setBaseDamage(abstractArrow.getBaseDamage() * damageMultiplier);
 
         EnchantedArrow enchantedArrow = (EnchantedArrow) abstractArrow;
-        enchantedArrow.ascendant_arcana$setArchersGambitLevel(archersGambitLevel);
-        enchantedArrow.ascendant_arcana$setEvokersWrathLevel(evokersWrathLevel);
         enchantedArrow.ascendant_arcana$setRejuvenatingShotLevel(rejuvenatingShotLevel);
         enchantedArrow.ascendant_arcana$setRicochetLevel(ricochetLevel);
-        enchantedArrow.ascendant_arcana$setHobblingShotLevel(hobblingShotLevel);
         enchantedArrow.ascendant_arcana$setMiasmaLevel(miasmaLevel);
         enchantedArrow.ascendant_arcana$setGuidingLevel(guidingLevel);
     }
@@ -72,8 +65,8 @@ public class ItemHelper {
     public static List<AttributeModifier> multiplyAttributeList(List<AttributeModifier> attributes, double multiplier) {
         List<AttributeModifier> newModifiers = new LinkedList<>();
         for (AttributeModifier mod : attributes) {
-            double newValue = mod.getAmount() * (1 + multiplier);
-            AttributeModifier newMod = new AttributeModifier(mod.getId(), mod.getName(), newValue, mod.getOperation());
+            double newValue = mod.amount() * (1 + multiplier);
+            AttributeModifier newMod = new AttributeModifier(mod.id(), newValue, mod.operation());
             newModifiers.add(newMod);
         }
         return newModifiers;

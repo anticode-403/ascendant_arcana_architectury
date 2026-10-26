@@ -1,14 +1,14 @@
 package me.anticode.ascendant_arcana.logic;
 
 import dev.architectury.networking.NetworkManager;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
-import me.anticode.ascendant_arcana.init.AArcanaDamage;
-import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
-import me.anticode.ascendant_arcana.init.AArcanaItems;
-import me.anticode.ascendant_arcana.init.AArcanaSoundEvents;
+import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.networking.JoltTargetsPacket;
 import me.anticode.ascendant_arcana.particle.ChainingLightningParticleOption;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,8 +22,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -49,6 +48,74 @@ public class AArcanaEnchantmentHelper {
             }
         }
         return enchantments;
+    }
+
+    public static <T> T getItemEffect(ItemStack stack, DataComponentType<T> effectGroup) {
+        ItemEnchantments enchantments = stack.getEnchantments();
+        if (!enchantments.isEmpty()) {
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+                Enchantment enchantment = entry.getKey().value();
+                T effect = enchantment.effects().get(effectGroup);
+                if (effect != null) return effect;
+            }
+        }
+        return null;
+    }
+
+    public static <T> List<T> getItemEffects(ItemStack stack, DataComponentType<List<T>> effectGroup) {
+        ItemEnchantments enchantments = stack.getEnchantments();
+        if (!enchantments.isEmpty()) {
+            List<T> effects = new ArrayList<>();
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+                Enchantment enchantment = entry.getKey().value();
+                effects.addAll(enchantment.getEffects(effectGroup));
+            }
+            return effects;
+        }
+        return new ArrayList<>();
+    }
+
+    public static <T> List<T> getEffects(LivingEntity livingEntity, DataComponentType<List<T>> effectGroup) {
+        List<T> effects = new ArrayList<>();
+        for (ItemStack stack : livingEntity.getAllSlots()) {
+            List<T> itemEffects = getItemEffects(stack, effectGroup);
+            if (!itemEffects.isEmpty()) effects.addAll(itemEffects);
+        }
+        return effects;
+    }
+
+    public static <T> T getEffect(LivingEntity livingEntity, DataComponentType<T> effectGroup) {
+        for (ItemStack stack : livingEntity.getAllSlots()) {
+            T itemEffect = getItemEffect(stack, effectGroup);
+            if (itemEffect != null) return itemEffect;
+        }
+        return null;
+    }
+
+    public static float processEffect(ItemStack stack, DataComponentType<LevelBasedValue> effectGroup) {
+        LevelBasedValue itemEffect = getItemEffect(stack, effectGroup);
+        float total = 0;
+        if (itemEffect != null) {
+            ItemEnchantments enchantments = stack.getEnchantments();
+            if (!enchantments.isEmpty()) {
+                for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+                    Enchantment enchantment = entry.getKey().value();
+                    LevelBasedValue effect = enchantment.effects().get(effectGroup);
+                    if (effect != null) {
+                        total += effect.calculate(entry.getIntValue());
+                    }
+                }
+            }
+        }
+        return total;
+    }
+
+    public static float processEffect(LivingEntity livingEntity, DataComponentType<LevelBasedValue> effectGroup) {
+        float total = 0;
+        for (ItemStack stack : livingEntity.getAllSlots()) {
+            total += processEffect(stack, effectGroup);
+        }
+        return total;
     }
 
     public static Map<Enchantment, Integer> getEnchantments(ItemStack itemStack) {

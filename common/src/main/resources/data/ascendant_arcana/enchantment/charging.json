@@ -1,0 +1,20 @@
+{
+  "description": { "translate": "enchantment.ascendant_arcana.charging" },
+  "supported_items": "#ascendant_arcana:enchantable/horse_armor",
+  "primary_items": "#ascendant_arcana:enchantable/horse_armor",
+  "weight": 10,
+  "max_level": 4,
+  "min_cost": { "base": 5, "per_level_above_first": 8 },
+  "max_cost": { "base": 55, "per_level_above_first": 8 },
+  "effects": {
+    "minecraft:tick": [
+      {
+        "effect": {
+          "type": "ascendant_arcana:charging"
+        }
+      }
+    ]
+  },
+  "anvil_cost": 1,
+  "slots": ["armor"]
+}

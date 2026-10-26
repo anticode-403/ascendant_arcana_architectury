@@ -86,7 +86,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
         return ascendant_arcana$testEnchantmentCost();
     }
 
-    @ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;isCompatibleWith(Lnet/minecraft/world/item/enchantment/Enchantment;)Z"))
+    @ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;areCompatible(Lnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)Z"))
     private boolean enchantmentCapacity(boolean value) {
         if (!ascendant_arcana$testEnchantmentCost()) return false;
         return value;

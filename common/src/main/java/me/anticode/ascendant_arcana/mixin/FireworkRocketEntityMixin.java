@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FireworkRocketEntity.class)
 public class FireworkRocketEntityMixin implements EnchantedRocket {
     @Unique
-    private int rocketry_level = 0;
+    private boolean rocketry = false;
     @Unique
     private float damage_multiplier = 1.0F;
 
     @Override
-    public void ascendant_arcana$setRocketryLevel(int level) {
-        rocketry_level = level;
+    public void ascendant_arcana$setRocketryStatus(boolean status) {
+        rocketry = status;
     }
 
     @Override
@@ -34,13 +34,13 @@ public class FireworkRocketEntityMixin implements EnchantedRocket {
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void addAdditionalSaveData(CompoundTag compoundTag, CallbackInfo ci) {
-        compoundTag.putInt("rocketryLevel", rocketry_level);
+        compoundTag.putBoolean("rocketry", rocketry);
         compoundTag.putFloat("damageMultiplier", damage_multiplier);
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
     private void readAdditionalSaveData(CompoundTag compoundTag, CallbackInfo ci) {
-        rocketry_level = compoundTag.getInt("rocketryLevel");
+        rocketry = compoundTag.getBoolean("rocketry");
         damage_multiplier = compoundTag.getFloat("damageMultiplier");
     }
 
@@ -51,7 +51,7 @@ public class FireworkRocketEntityMixin implements EnchantedRocket {
         float damage = (rocket.getOwner() == livingEntity ? f / 2 : f) * damage_multiplier;
         var result = original.call(livingEntity, damageSource, damage);
 
-        if (rocketry_level > 0) {
+        if (rocketry) {
             Vec3 offset = rocket.position().vectorTo(livingEntity.position());
             double knockbackStrength = Math.max(1 - (offset.length() / 5.0F), 0);
             Vec3 knockbackVector = ((livingEntity.onGround() || livingEntity != rocket.getOwner()) ? offset.with(Direction.Axis.Y, 0) : offset).normalize().add(0, 0.2F, 0).scale(knockbackStrength * 2D);
