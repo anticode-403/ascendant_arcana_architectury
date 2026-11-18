@@ -11,8 +11,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 
 public class GlacioclasmModel extends EntityModel<GlacioclasmEntity> {
-    // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation("modid", "freezing_burst"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("modid", "freezing_burst"), "main");
     public final ModelPart freezing_burst;
     public final ModelPart mist_outer;
     public final ModelPart mist;
@@ -37,10 +36,10 @@ public class GlacioclasmModel extends EntityModel<GlacioclasmEntity> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        freezing_burst.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        mist_outer.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        mist.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k) {
+        freezing_burst.render(poseStack, vertexConsumer, i, j, k);
+        mist_outer.render(poseStack, vertexConsumer, i, j, k);
+        mist.render(poseStack, vertexConsumer, i, j, k);
     }
 
     @Override

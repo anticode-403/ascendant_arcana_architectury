@@ -12,7 +12,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 
 public class LightningTurretModel extends EntityModel<LightningTurretEntity> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(AscendantArcana.MOD_ID, "lightning_turret"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "lightning_turret"), "main");
     public final ModelPart lightningTurret;
     public final ModelPart top;
     public final ModelPart outline;
@@ -42,7 +42,7 @@ public class LightningTurretModel extends EntityModel<LightningTurretEntity> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        lightningTurret.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k) {
+        lightningTurret.render(poseStack, vertexConsumer, i, j, k);
     }
 }

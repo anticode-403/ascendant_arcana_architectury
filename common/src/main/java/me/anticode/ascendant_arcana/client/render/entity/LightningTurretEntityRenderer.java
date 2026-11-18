@@ -33,8 +33,8 @@ public class LightningTurretEntityRenderer extends EntityRenderer<LightningTurre
         Quaternionf rotation = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f(facing.getStepX(), facing.getStepY(), facing.getStepZ()));
         poseStack.mulPose(rotation);
         poseStack.translate(0, -0.25, 0);
-        lightningTurretModel.lightningTurret.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        lightningTurretModel.outline.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissiveBackfaceCull(TEXTURE)), i, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        lightningTurretModel.lightningTurret.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
+        lightningTurretModel.outline.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissiveBackfaceCull(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         super.render(entity, f, g, poseStack, multiBufferSource, i);
     }

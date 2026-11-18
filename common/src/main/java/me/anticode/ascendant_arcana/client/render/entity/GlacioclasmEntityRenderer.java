@@ -46,20 +46,20 @@ public class GlacioclasmEntityRenderer extends EntityRenderer<GlacioclasmEntity>
         }
         poseStack.scale(scale, 1, scale);
         poseStack.translate(0, -1.4, 0);
-        poseStack.mulPose(Axis.YP.rotation((Minecraft.getInstance().getFrameTime() - life) * 0.2F));
-        glacioclasm.freezing_burst.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        poseStack.mulPose(Axis.YP.rotation((Minecraft.getInstance().getFrameTimeNs() - life) * 0.2F));
+        glacioclasm.freezing_burst.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         poseStack.pushPose();
         poseStack.translate(0, Mth.map(ringHeightScale, 1, 0, 0, 0.75), 0);
         poseStack.scale(ringScale, ringHeightScale, ringScale);
-        poseStack.mulPose(Axis.YP.rotation((Minecraft.getInstance().getFrameTime() - life) * -0.2F));
-        glacioclasm.mist.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        poseStack.mulPose(Axis.YP.rotation((Minecraft.getInstance().getFrameTimeNs() - life) * -0.2F));
+        glacioclasm.mist.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         poseStack.pushPose();
         poseStack.translate(0, Mth.map(ringHeightScale, 1, 0, 0, 0.75), 0);
         poseStack.scale(outerRingScale, ringHeightScale, outerRingScale);
-        poseStack.mulPose(Axis.YP.rotation((Minecraft.getInstance().getFrameTime() - life) * 0.1F));
-        glacioclasm.mist_outer.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        poseStack.mulPose(Axis.YP.rotation((Minecraft.getInstance().getFrameTimeNs() - life) * 0.1F));
+        glacioclasm.mist_outer.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         super.render(entity, f, g, poseStack, multiBufferSource, i);
     }

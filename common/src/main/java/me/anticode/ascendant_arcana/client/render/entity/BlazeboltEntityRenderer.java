@@ -36,7 +36,7 @@ public class BlazeboltEntityRenderer extends ArrowRenderer<BlazeboltEntity> {
         matrices.pushPose();
         matrices.mulPose(Axis.YP.rotationDegrees(-entity.getEntityData().get(BlazeboltEntity.y) + 90));
         matrices.mulPose(Axis.ZP.rotationDegrees((float)entity.getEntityData().get(BlazeboltEntity.x) + 90));
-        matrices.mulPose(Axis.YP.rotationDegrees((Minecraft.getInstance().getFrameTime() - entity.life) * 30));
+        matrices.mulPose(Axis.YP.rotationDegrees((Minecraft.getInstance().getFrameTimeNs() - entity.life) * 30));
         matrices.scale(scale, 1, scale);
         PoseStack.Pose entry = matrices.last();
         for (int j = 0; j < entity.getEntityData().get(BlazeboltEntity.length); j++) {
@@ -63,6 +63,6 @@ public class BlazeboltEntityRenderer extends ArrowRenderer<BlazeboltEntity> {
     }
 
     private static void drawVertex(PoseStack.Pose entry, VertexConsumer vertices, float x, float y, float z, float u, float v) {
-        vertices.vertex(entry.pose(), x, y, z).color(255, 255, 255, 255).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(entry.normal(), 0, 1, 0).endVertex();
+        vertices.addVertex(entry.pose(), x, y, z).setColor(255, 255, 255, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(entry, 0, 1, 0);
     }
 }
