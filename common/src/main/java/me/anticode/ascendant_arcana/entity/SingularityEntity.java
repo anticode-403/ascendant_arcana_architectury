@@ -59,7 +59,7 @@ public class SingularityEntity extends OwnedEntity {
             if (!level().isClientSide()) {
                 level().getEntities(getOwner(), AABB.unitCubeFromLowerCorner(position().subtract(0.5F, 0.5F, 0.5F)).inflate(0.05F), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(this::notOwnerAlly)).forEach(entity -> {
                     LivingEntity livingEntity = (LivingEntity) entity;
-                    livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.HOBBLED.get(), 40, 2, false, false, true));
+                    livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.HOBBLED, 40, 2, false, false, true));
                     livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.SINGULARITY), 1F);
                 });
             }
@@ -68,9 +68,9 @@ public class SingularityEntity extends OwnedEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(maxLife, 0);
-        entityData.define(life, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(maxLife, 0);
+        builder.define(life, 0);
     }
 
     public int getCyclicalLife() {

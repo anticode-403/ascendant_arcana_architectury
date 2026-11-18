@@ -43,7 +43,7 @@ public class BlazeboltEntity extends AbstractArrow {
     }
 
     public BlazeboltEntity(Level level, LivingEntity owner, int length, float damage, float pitch, float yaw) {
-        super(AArcanaEntities.BLAZEBOLT_ENTITY.get(), owner, level);
+        super(AArcanaEntities.BLAZEBOLT_ENTITY.get(), owner, level, ItemStack.EMPTY, ItemStack.EMPTY);
         life = maxLife;
         noCulling = true;
         setPos(owner.getX(), owner.getEyeY() - 0.3, owner.getZ());
@@ -55,16 +55,16 @@ public class BlazeboltEntity extends AbstractArrow {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(x, 0F);
-        entityData.define(y, 0F);
-        entityData.define(length, 0);
-        entityData.define(maxLength, 256);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(x, 0F);
+        builder.define(y, 0F);
+        builder.define(length, 0);
+        builder.define(maxLength, 256);
     }
 
     @Override
-    protected @NotNull ItemStack getPickupItem() {
+    protected @NotNull ItemStack getDefaultPickupItem() {
         return ItemStack.EMPTY;
     }
 
@@ -91,7 +91,7 @@ public class BlazeboltEntity extends AbstractArrow {
                 level().getEntities(owner, AABB.unitCubeFromLowerCorner(hitResult.getLocation()).inflate(0.5), EntitySelector.NO_SPECTATORS.and(entity -> canEntityBeHit(owner, entity))).forEach(entity -> {
                     double damage = getBaseDamage();
                     entity.hurt(AArcanaDamage.source(level(), AArcanaDamage.BLAZEBOLT, this, owner), (float) damage);
-                    entity.setSecondsOnFire(5);
+                    entity.setRemainingFireTicks(100);
                     hitEntities.add(entity);
                     if (entity instanceof LivingEntity living && living.isDeadOrDying()) {
                         killedEntities.add(living);

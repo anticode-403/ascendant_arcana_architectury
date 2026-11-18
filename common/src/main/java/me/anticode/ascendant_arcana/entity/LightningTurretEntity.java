@@ -77,7 +77,7 @@ public class LightningTurretEntity extends OwnedEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(direction, Direction.DOWN);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(direction, Direction.DOWN);
     }
 }

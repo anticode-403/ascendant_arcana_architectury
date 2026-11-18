@@ -54,8 +54,8 @@ public class GlacioclasmEntity extends OwnedEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(life, 35);
-        entityData.define(maxLife, 35);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(life, 35);
+        builder.define(maxLife, 35);
     }
 }
