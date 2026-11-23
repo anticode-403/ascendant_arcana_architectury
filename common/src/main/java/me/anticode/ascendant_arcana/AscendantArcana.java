@@ -29,6 +29,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -56,8 +57,8 @@ public final class AscendantArcana {
         AArcanaItems.initialize();
         AArcanaTags.initialize();
         AArcanaRecipes.initialize();
+        AArcanaDataComponents.initialize();
         AArcanaEnchantmentEffects.initialize();
-        AArcanaEnchantments.initialize();
         AArcanaMobEffects.initialize();
         AArcanaMenus.initialize();
         AArcanaLootFunctionTypes.initialize();
@@ -80,7 +81,7 @@ public final class AscendantArcana {
             Player player = packetContext.getPlayer();
             if (player.containerMenu.containerId != packet.syncId()) return;
             AArcanaEnchantingMenu menu = (AArcanaEnchantingMenu) player.containerMenu;
-            menu.recipe = null;
+            menu.recipeHolder = null;
             menu.dumpContents(true);
         });
 
@@ -88,8 +89,7 @@ public final class AscendantArcana {
             Player player = packetContext.getPlayer();
             if (player.containerMenu.containerId != packet.syncId()) return;
             AArcanaEnchantingMenu screenHandler = (AArcanaEnchantingMenu) player.containerMenu;
-//            EnchantmentRecipe enchantmentRecipe = player.level().getRecipeManager().byKey(packet.recipe()).get();
-//            screenHandler.recipe = enchantmentRecipe;
+            screenHandler.recipeHolder = (RecipeHolder<EnchantmentRecipe>) player.level().getRecipeManager().byKey(packet.recipe()).get();
         });
 
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, ServerboundShieldBashPacket.TYPE, ServerboundShieldBashPacket.CODEC, (packet, packetContext) -> {
@@ -116,42 +116,42 @@ public final class AscendantArcana {
             AArcanaEnchantmentHelper.joltTargets(livingEntity, attacker, indirectEntity, packet.chainLength());
         });
 
-        LootEvent.MODIFY_LOOT_TABLE.register((dataManager, identifier, context, builtin) -> {
-            if (builtin && (config.add_boss_drops || config.add_relics_to_entities)) {
-                if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/warden"))) {
-                    if (config.add_boss_drops) {
-                        LootPool.Builder heartPool = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.WARDEN_HEART.get()));
-                        context.addPool(heartPool.build());
-                    }
-                    if (config.add_relics_to_entities) {
-                        LootPool.Builder relicPool = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(ConstantValue.exactly(5), new ResourceLocation[]{RelicTypes.DAMAGE,RelicTypes.PROTECTION,RelicTypes.ENCHANTMENT_CAPACITY})));
-                        context.addPool(relicPool.build());
-                    }
-                }
-                else if (config.add_relics_to_entities) {
-                    if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/witch"))) {
-                        LootPool.Builder poolBuilder = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(UniformGenerator.between(2, 4), new ResourceLocation[]{RelicTypes.ENCHANTMENT_CAPACITY})).setWeight(1)).add(EmptyLootItem.emptyItem().setWeight(19));
-                        context.addPool(poolBuilder.build());
-                    }
-                    else if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/wither"))) {
-                        LootPool.Builder relicPool = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(ConstantValue.exactly(5), new ResourceLocation[]{RelicTypes.DURABILITY,RelicTypes.PROTECTION,RelicTypes.HASTE})));
-                        context.addPool(relicPool.build());
-                    }
-                    else if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/ender_dragon"))) {
-                        LootPool.Builder relicPool = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(ConstantValue.exactly(5), new ResourceLocation[]{RelicTypes.PROTECTION,RelicTypes.HASTE})));
-                        context.addPool(relicPool.build());
-                    }
-                    else if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/wither_skeleton"))) {
-                        LootPool.Builder poolBuilder = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(UniformGenerator.between(2, 4), new ResourceLocation[]{RelicTypes.DAMAGE})).setWeight(1)).add(EmptyLootItem.emptyItem().setWeight(19));
-                        context.addPool(poolBuilder.build());
-                    }
-                    else if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/evoker"))) {
-                        LootPool.Builder poolBuilder = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(UniformGenerator.between(2, 4), new ResourceLocation[]{RelicTypes.ENCHANTMENT_CAPACITY})).setWeight(1)).add(EmptyLootItem.emptyItem().setWeight(19));
-                        context.addPool(poolBuilder.build());
-                    }
-                }
-            }
-        });
+//        LootEvent.MODIFY_LOOT_TABLE.register((dataManager, identifier, context, builtin) -> {
+//            if (builtin && (config.add_boss_drops || config.add_relics_to_entities)) {
+//                if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/warden"))) {
+//                    if (config.add_boss_drops) {
+//                        LootPool.Builder heartPool = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.WARDEN_HEART.get()));
+//                        context.addPool(heartPool.build());
+//                    }
+//                    if (config.add_relics_to_entities) {
+//                        LootPool.Builder relicPool = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(ConstantValue.exactly(5), new ResourceLocation[]{RelicTypes.DAMAGE,RelicTypes.PROTECTION,RelicTypes.ENCHANTMENT_CAPACITY})));
+//                        context.addPool(relicPool.build());
+//                    }
+//                }
+//                else if (config.add_relics_to_entities) {
+//                    if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/witch"))) {
+//                        LootPool.Builder poolBuilder = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(UniformGenerator.between(2, 4), new ResourceLocation[]{RelicTypes.ENCHANTMENT_CAPACITY})).setWeight(1)).add(EmptyLootItem.emptyItem().setWeight(19));
+//                        context.addPool(poolBuilder.build());
+//                    }
+//                    else if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/wither"))) {
+//                        LootPool.Builder relicPool = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(ConstantValue.exactly(5), new ResourceLocation[]{RelicTypes.DURABILITY,RelicTypes.PROTECTION,RelicTypes.HASTE})));
+//                        context.addPool(relicPool.build());
+//                    }
+//                    else if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/ender_dragon"))) {
+//                        LootPool.Builder relicPool = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(ConstantValue.exactly(5), new ResourceLocation[]{RelicTypes.PROTECTION,RelicTypes.HASTE})));
+//                        context.addPool(relicPool.build());
+//                    }
+//                    else if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/wither_skeleton"))) {
+//                        LootPool.Builder poolBuilder = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(UniformGenerator.between(2, 4), new ResourceLocation[]{RelicTypes.DAMAGE})).setWeight(1)).add(EmptyLootItem.emptyItem().setWeight(19));
+//                        context.addPool(poolBuilder.build());
+//                    }
+//                    else if (identifier.equals(ResourceLocation.tryBuild("minecraft", "entities/evoker"))) {
+//                        LootPool.Builder poolBuilder = LootPool.lootPool().add(LootItem.lootTableItem(AArcanaItems.RELIC.get()).apply(PopulateRelicLootFunction.builder(UniformGenerator.between(2, 4), new ResourceLocation[]{RelicTypes.ENCHANTMENT_CAPACITY})).setWeight(1)).add(EmptyLootItem.emptyItem().setWeight(19));
+//                        context.addPool(poolBuilder.build());
+//                    }
+//                }
+//            }
+//        });
     }
 
     public static void initializeConfigIfNull() {

@@ -1,0 +1,60 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.lifetide"
+  },
+  "supported_items": "#minecraft:enchantable/trident",
+  "primary_items": "#minecraft:enchantable/trident",
+  "weight": 2,
+  "max_level": 1,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "hand"
+  ],
+  "effects": {
+    "ascendant_arcana:trident_stick_on_hit": {},
+    "ascendant_arcana:trident_stick_tick": [
+      {
+        "affected": "victim",
+        "enchanted": "attacker",
+        "effect": {
+          "type": "minecraft:all_of",
+          "effects": [
+            {
+              "type": "minecraft:play_sound",
+              "sound": "minecraft:enchantment_table_use",
+              "volume": 1,
+              "pitch": 2
+            },
+            {
+              "type": "minecraft:spawn_particles",
+              "particle": {
+                "type": "minecraft:heart"
+              },
+              "horizontal_position": {
+                "type": "in_bounding_box",
+                "scale": 1.25
+              },
+              "vertical_position": {
+                "type": "in_bound_box"
+              },
+              "horizontal_velocity": {
+                "base": 0.25
+              },
+              "vertical_velocity": {
+                "base": 0
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

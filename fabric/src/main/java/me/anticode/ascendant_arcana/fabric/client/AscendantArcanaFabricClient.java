@@ -33,7 +33,7 @@ public final class AscendantArcanaFabricClient implements ClientModInitializer {
         MenuScreens.register(AArcanaMenus.ENCHANTING.get(), AArcanaEnchantingScreen::new);
 
         ResourceManagerHelper.registerBuiltinResourcePack(
-                new ResourceLocation(AscendantArcana.MOD_ID, "ascendant_arcana_classic"),
+                ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "ascendant_arcana_classic"),
                 FabricLoader.getInstance().getModContainer(AscendantArcana.MOD_ID).get(),
                 Component.translatable("pack.ascendant_arcana.ascendant_arcana_classic"),
                 ResourcePackActivationType.NORMAL);

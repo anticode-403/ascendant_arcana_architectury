@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 public record DepthsCurseEffect() implements EnchantmentEntityEffect {
     public static final MapCodec<DepthsCurseEffect> CODEC = MapCodec.unit(new DepthsCurseEffect());
@@ -19,6 +20,7 @@ public record DepthsCurseEffect() implements EnchantmentEntityEffect {
 
         if(entity.isInWaterOrBubble())
         {
+            entity.setSwimming(false);
             Vec3 vel = entity.getDeltaMovement();
             if(vel.y > -1F)
             {
@@ -31,7 +33,7 @@ public record DepthsCurseEffect() implements EnchantmentEntityEffect {
     }
 
     @Override
-    public MapCodec<DepthsCurseEffect> codec() {
+    public @NotNull MapCodec<DepthsCurseEffect> codec() {
         return CODEC;
     }
 }

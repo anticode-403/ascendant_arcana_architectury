@@ -3,23 +3,26 @@ package me.anticode.ascendant_arcana.logic;
 import dev.architectury.networking.NetworkManager;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
+import me.anticode.ascendant_arcana.api.EnchantedArrow;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.networking.JoltTargetsPacket;
 import me.anticode.ascendant_arcana.particle.ChainingLightningParticleOption;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderOwner;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.*;
@@ -27,28 +30,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 
 import java.util.*;
+import java.util.function.BiConsumer;
 
 public class AArcanaEnchantmentHelper {
-    public static String ENCHANTMENT_CAPACITY_KEY = "AArcanaEnchantmentCapacity";
-
-    // DO NOT USE THIS UNLESS YOU KNOW WHAT YOU'RE DOING
-    public static Map<Enchantment, Integer> getAllEnchantments(ItemStack item) {
-        ListTag listTag = item.getEnchantmentTags();
-        if (listTag.isEmpty()) return new HashMap<>();
-        Map<Enchantment, Integer> enchantments = new HashMap<>();
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompound(i);
-            ResourceLocation resourceLocation = EnchantmentHelper.getEnchantmentId(compoundTag);
-            RemovedRegistryEntry removedEntry = RemovedRegistryEntry.getFromId(resourceLocation);
-            if (removedEntry != null) {
-                enchantments.put(removedEntry.enchantment(), compoundTag.getInt("lvl"));
-            } else {
-                Enchantment enchantment = BuiltInRegistries.ENCHANTMENT.get(resourceLocation);
-                enchantments.put(enchantment, compoundTag.getInt("lvl"));
-            }
-        }
-        return enchantments;
-    }
+    public static final List<Holder<Enchantment>> ENCHANTMENTS = new ArrayList<>();
+    public static final ResourceKey<Enchantment> EMPTY_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "empty"));
+    public static HolderOwner<?> HOLDER_OWNER = null;
 
     public static <T> T getItemEffect(ItemStack stack, DataComponentType<T> effectGroup) {
         ItemEnchantments enchantments = stack.getEnchantments();
@@ -118,75 +105,70 @@ public class AArcanaEnchantmentHelper {
         return total;
     }
 
-    public static Map<Enchantment, Integer> getEnchantments(ItemStack itemStack) {
-        Map<Enchantment, Integer> enchantments;
-        if (itemStack.getItem() instanceof EnchantedBookItem) enchantments = EnchantmentHelper.deserializeEnchantments(EnchantedBookItem.getEnchantments(itemStack));
-        else enchantments = EnchantmentHelper.getEnchantments(itemStack);
-        return enchantments;
+    public static <T> void processEffectType(LivingEntity livingEntity, DataComponentType<List<T>> dataComponentType, ApplyEnchantmentEffect<T, Integer, ItemStack, EquipmentSlot> callback) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (!slot.isArmor()) continue;
+            ItemStack stack = livingEntity.getItemBySlot(slot);
+            processEffectType(stack, dataComponentType, (effect, integer) -> callback.apply(effect, integer, stack, slot));
+        }
+    }
+
+    public static <T> void processEffectType(ItemStack itemStack, DataComponentType<List<T>> dataComponentType, BiConsumer<T, Integer> callback) {
+        ItemEnchantments enchantments = itemStack.getEnchantments();
+        if (!enchantments.isEmpty()) {
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+                Enchantment enchantment = entry.getKey().value();
+                int enchantmentLevel = entry.getIntValue();
+                for(T conditionalEffect : enchantment.getEffects(dataComponentType)) {
+                    callback.accept(conditionalEffect, enchantmentLevel);
+                }
+            }
+        }
     }
 
     public static boolean testAnvilItems(ItemStack leftStack, ItemStack rightStack) {
-        Map<Enchantment, Integer> rightEnchantments = getEnchantments(rightStack);
+        ItemEnchantments rightEnchantments = rightStack.get(DataComponents.ENCHANTMENTS);
         int cost = 0;
-        Map<Enchantment, Integer> leftEnchantments = getEnchantments(leftStack);
-        for (Enchantment enchantment : rightEnchantments.keySet()) {
+        ItemEnchantments leftEnchantments = leftStack.get(DataComponents.ENCHANTMENTS);
+        if (rightEnchantments == null) return testEnchantmentCost(leftStack, cost);
+        if (leftEnchantments == null) return testEnchantmentCost(leftStack, getEnchantmentUsage(rightStack));
+        for (Holder<Enchantment> enchantment : rightEnchantments.keySet()) {
             if (leftStack.getItem() instanceof EnchantedBookItem) {
                 if (EnchantmentHelper.isEnchantmentCompatible(leftEnchantments.keySet(), enchantment)) {
-                    if (leftEnchantments.containsKey(enchantment)) cost += Math.max(0, (leftEnchantments.get(enchantment) * getEnchantmentCost(enchantment)) - (rightEnchantments.get(enchantment) * getEnchantmentCost(enchantment)));
-                    else cost += Math.max(0, rightEnchantments.get(enchantment) * getEnchantmentCost(enchantment));
+                    if (leftEnchantments.keySet().contains(enchantment)) cost += Math.max(0, (leftEnchantments.getLevel(enchantment) * getEnchantmentCost(enchantment)) - (rightEnchantments.getLevel(enchantment) * getEnchantmentCost(enchantment)));
+                    else cost += Math.max(0, rightEnchantments.getLevel(enchantment) * getEnchantmentCost(enchantment));
                 }
             } else {
-                if (enchantment.canEnchant(leftStack) && EnchantmentHelper.isEnchantmentCompatible(leftEnchantments.keySet(), enchantment)) {
-                    if (leftEnchantments.containsKey(enchantment)) cost += Math.max(0, (leftEnchantments.get(enchantment) * getEnchantmentCost(enchantment)) - (rightEnchantments.get(enchantment) * getEnchantmentCost(enchantment)));
-                    else cost += Math.max(0, rightEnchantments.get(enchantment) * getEnchantmentCost(enchantment));
+                if (enchantment.value().canEnchant(leftStack) && EnchantmentHelper.isEnchantmentCompatible(leftEnchantments.keySet(), enchantment)) {
+                    if (leftEnchantments.keySet().contains(enchantment)) cost += Math.max(0, (leftEnchantments.getLevel(enchantment) * getEnchantmentCost(enchantment)) - (rightEnchantments.getLevel(enchantment) * getEnchantmentCost(enchantment)));
+                    else cost += Math.max(0, rightEnchantments.getLevel(enchantment) * getEnchantmentCost(enchantment));
                 }
             }
         }
         return testEnchantmentCost(leftStack, cost);
     }
 
-    public static int getTier(Enchantment enchantment) {
-        return switch (enchantment.getRarity()) {
-            case COMMON -> 1;
-            case UNCOMMON -> 2;
-            case RARE -> 3;
-            case VERY_RARE -> 4;
-        };
+    public static int getEnchantmentCost(Holder<Enchantment> enchantment) {
+        int baseCost = Math.max(1, (int)Math.round(1 + 1.25 * Math.log(10F/(float)enchantment.value().getWeight()) / Math.log(2)));
+        if (enchantment.is(EnchantmentTags.CURSE)) return Mth.ceil((float)baseCost/2F);
+        else return baseCost;
     }
 
-    public static int getTier(int power) {
-        if (power >= AscendantArcana.config.very_rare_enchanting_power) return 4;
-        else if (power >= AscendantArcana.config.rare_enchanting_power) return 3;
-        else if (power >= AscendantArcana.config.uncommon_enchanting_power) return 2;
-        else if (power >= AscendantArcana.config.minimum_enchanting_power) return 1;
-        else return 0;
-    }
-
-    public static int getEnchantmentCost(Enchantment enchantment) {
-        if (enchantment.isCurse()) return 1;
-        return switch (enchantment.getRarity()) {
-            case VERY_RARE -> 5;
-            case RARE -> 3;
-            case UNCOMMON -> 2;
-            case COMMON -> 1;
-        };
-    }
-
-    public static int getEnchantmentCost(Enchantment enchantment, int level) {
+    public static int getEnchantmentCost(Holder<Enchantment> enchantment, int level) {
         return getEnchantmentCost(enchantment) * level;
     }
 
     public static int getEnchantmentUsage(ItemStack stack) {
         if (!stack.isEnchanted() && !(stack.getItem() instanceof EnchantedBookItem)) return 0;
         int cost = 0;
-        for (Map.Entry<Enchantment, Integer> enchantInstance : getEnchantments(stack).entrySet()) {
-            cost += getEnchantmentCost(enchantInstance.getKey()) * enchantInstance.getValue();
+        if (!stack.has(DataComponents.ENCHANTMENTS)) return cost;
+        for (Object2IntMap.Entry<Holder<Enchantment>> enchantInstance : stack.get(DataComponents.ENCHANTMENTS).entrySet()) {
+            cost += getEnchantmentCost(enchantInstance.getKey()) * enchantInstance.getIntValue();
         }
         return cost;
     }
 
     public static boolean testEnchantmentCost(ItemStack stack, int extra) {
-//        if (stack.getItem())
         return getEnchantmentUsage(stack) + extra <= getEnchantmentCapacity(stack);
     }
 
@@ -206,24 +188,15 @@ public class AArcanaEnchantmentHelper {
     }
 
     public static int getEnchantmentCapacity(ItemStack stack) {
-        int bonus_capacity = Mth.floor(RelicHelper.getAllRawBonusesOfType(RelicTypes.ENCHANTMENT_CAPACITY, stack.getTag()));
-        if (stack.hasTag() && stack.getTag().contains(ENCHANTMENT_CAPACITY_KEY)) {
-            return stack.getTag().getInt(ENCHANTMENT_CAPACITY_KEY) + bonus_capacity;
+        int bonus_capacity = Mth.floor(RelicHelper.getAllRawBonusesOfType(RelicTypes.ENCHANTMENT_CAPACITY, stack));
+        if (stack.has(AArcanaDataComponents.BONUS_ENCHANTMENT_CAPACITY.get())) {
+            return stack.get(AArcanaDataComponents.BONUS_ENCHANTMENT_CAPACITY.get()) + bonus_capacity;
         }
         return getBaseEnchantmentCapacity(stack.getItem()) + bonus_capacity;
     }
 
-    public static int getRequiredEnchantmentPower(Enchantment enchantment) {
-        return switch (enchantment.getRarity()) {
-            case COMMON -> AscendantArcana.config.minimum_enchanting_power;
-            case UNCOMMON -> AscendantArcana.config.uncommon_enchanting_power;
-            case RARE -> AscendantArcana.config.rare_enchanting_power;
-            case VERY_RARE -> AscendantArcana.config.very_rare_enchanting_power;
-        };
-    }
-
     public static void setEnchantmentCapacity(ItemStack stack, int value) {
-        stack.getOrCreateTag().putInt(ENCHANTMENT_CAPACITY_KEY, value);
+        stack.set(AArcanaDataComponents.BONUS_ENCHANTMENT_CAPACITY.get(), value);
     }
 
     public static boolean isEnchantmentEnabled(ResourceLocation identifier) {
@@ -234,85 +207,66 @@ public class AArcanaEnchantmentHelper {
         return !AscendantArcana.config.disabled_enchantments.contains(identifier.toString());
     }
 
-    public static boolean isEnchantmentEnabled(Enchantment enchantment) {
-        return isEnchantmentEnabled(BuiltInRegistries.ENCHANTMENT.getKey(enchantment));
+    public static boolean isEnchantmentEnabled(Holder<Enchantment> enchantment) {
+        if (enchantment.unwrapKey().isPresent()) return isEnchantmentEnabled(enchantment.unwrapKey().get().location());
+        else return false;
     }
 
-    public static Enchantment getReplacement(Enchantment enchantment, ItemStack stack) {
-        List<Enchantment> enchantments = new ArrayList<>();
-        for (Enchantment entry : BuiltInRegistries.ENCHANTMENT) {
-            if (stack.is(Items.ENCHANTED_BOOK) || entry.canEnchant(stack)) {
-                enchantments.add(entry);
+    public static Holder<Enchantment> getReplacement(Holder<Enchantment> enchantment, ItemStack stack) {
+        if (enchantment.unwrapKey().isEmpty()) {
+            return null;
+        }
+        List<Holder<Enchantment>> enchantments = new ArrayList<>();
+        for (Holder<Enchantment> entry : ENCHANTMENTS) {
+            if (isEnchantmentEnabled(entry)) {
+                if (stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK) || entry.value().canEnchant(stack)) {
+                    enchantments.add(entry);
+                }
             }
         }
         if (enchantments.isEmpty()) {
             return null;
         }
-        int index = BuiltInRegistries.ENCHANTMENT.getKey(enchantment).hashCode() % enchantments.size();
+        int index = (enchantment.unwrapKey().get().location().hashCode() + BuiltInRegistries.ITEM.getKey(stack.getItem()).hashCode()) % enchantments.size();
         if (index < 0) {
             index += enchantments.size();
         }
         return enchantments.get(index);
     }
 
+    public static Holder<Enchantment> getRandomEnchantment(RandomSource random, ItemStack stack) {
+        List<Holder<Enchantment>> enchantments = new ArrayList<>();
+        for (Holder<Enchantment> enchantment : ENCHANTMENTS) {
+            if (stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK) || enchantment.value().canEnchant(stack)) {
+                enchantments.add(enchantment);
+            }
+        }
+        if (!enchantments.isEmpty()) {
+            return enchantments.get(random.nextInt(enchantments.size()));
+        }
+        return null;
+    }
+
     public static boolean doesEntityHitHaveDeflect(EntityHitResult entityHitResult, Projectile projectile) {
         if (entityHitResult.getEntity() instanceof LivingEntity livingEntity) {
             LivingEntity owner = projectile.getOwner() instanceof LivingEntity ? (LivingEntity) projectile.getOwner() : livingEntity;
             if (livingEntity.isDamageSourceBlocked(projectile.damageSources().mobProjectile(projectile, owner))) {
-                return EnchantmentHelper.getEnchantmentLevel(AArcanaEnchantments.DEFLECT.get(), livingEntity) > 0;
+                return getItemEffect(livingEntity.getUseItem(), AArcanaEnchantmentEffects.DEFLECT.get()) != null;
             }
         }
         return false;
     }
 
-    public static void removeEnchantmentAttributes(Map<Attribute, AttributeModifier> attributeModifiers, LivingEntity entity, EquipmentSlot slot) {
-        for(Map.Entry<Attribute, AttributeModifier> attributeEntry : attributeModifiers.entrySet())
-        {
-            UUID slotID = getUUID(slot.toString());
-            AttributeInstance entityAttributeInstance = entity.getAttributes().getInstance(attributeEntry.getKey());
-            if(entityAttributeInstance != null)
-            {
-                AttributeModifier mod = entityAttributeInstance.getModifier(slotID);
-                if(mod != null)
-                    entityAttributeInstance.removeModifier(mod);
-                else
-                    System.out.println("RIP modifier: " + entityAttributeInstance.getAttribute().getDescriptionId());
-            }
-        }
-    }
-
-    public static boolean addEnchantmentAttributes(Enchantment enchantment, Map<Attribute, AttributeModifier> attributeModifiers, LivingEntity entity, ItemStack stack, EquipmentSlot slot, int level) {
-
-        if(attributeModifiers.isEmpty() || stack.isEmpty()) return false;
-
-        for(Map.Entry<Attribute, AttributeModifier> attributeEntry : attributeModifiers.entrySet())
-        {
-            AttributeInstance entityAttributeInstance = entity.getAttributes().getInstance(attributeEntry.getKey());
-            if(entityAttributeInstance != null)
-            {
-                if (entity.getAttributes().hasModifier(attributeEntry.getKey(), getUUID(slot.toString()))) continue;
-                AttributeModifier mod = attributeEntry.getValue();
-                entityAttributeInstance.addTransientModifier(new AttributeModifier(getUUID(slot.toString()), enchantment.getDescriptionId() + " " + level, mod.getAmount() * (double) level, mod.getOperation()));
-
-            }
-        }
-        return true;
-    }
-
-    public static ItemStack convertEnchantmentsToScrap(Map<Enchantment, Integer> appliedEnchants) {
+    public static ItemStack convertEnchantmentsToScrap(ItemEnchantments appliedEnchants) {
         int runningTotal = 0;
-        for (Map.Entry<Enchantment, Integer> entry : appliedEnchants.entrySet()) {
+        if (appliedEnchants == null || appliedEnchants.isEmpty()) return ItemStack.EMPTY;
+        for (Object2IntMap.Entry<Holder<Enchantment>> entry : appliedEnchants.entrySet()) {
             int baseCount = 3;
-            if (entry.getKey() != null && !entry.getKey().isCurse()) {
-                baseCount = switch (entry.getKey().getRarity()) {
-                    case COMMON -> 1;
-                    case UNCOMMON -> 2;
-                    case RARE -> 3;
-                    case VERY_RARE -> 4;
-                };
-                if (entry.getKey().isTreasureOnly()) baseCount += 1;
+            if (entry.getKey() != null && !entry.getKey().is(EnchantmentTags.CURSE)) {
+                baseCount = Math.max(1, 10 - entry.getKey().value().getWeight());
+                if (entry.getKey().is(EnchantmentTags.TREASURE)) baseCount = Mth.ceil(baseCount * 1.5F);
             }
-            if (entry.getKey() != null && entry.getKey().isCurse()) baseCount = 1;
+            if (entry.getKey() != null && entry.getKey().is(EnchantmentTags.CURSE)) baseCount = 1;
             runningTotal += baseCount * entry.getValue();
         }
 
@@ -328,13 +282,35 @@ public class AArcanaEnchantmentHelper {
         return itemStack;
     }
 
+    public static int getCrossbowMaxArrows(ItemStack crossbowStack) {
+        if (!(crossbowStack.getItem() instanceof CrossbowItem)) return 0;
+        return Mth.floor(AArcanaEnchantmentHelper.processEffect(crossbowStack, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()));
+    }
+
+    public static void applyPpeRelicsAndEnchantments(AbstractArrow abstractArrow, ItemStack itemStack) {
+        double damageMultiplier = RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, itemStack);
+
+        damageMultiplier += AArcanaEnchantmentHelper.processEffect(itemStack, AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
+
+        int rejuvenatingShotLevel = AArcanaEnchantmentHelper.getItemEffect(itemStack, AArcanaEnchantmentEffects.REJUVENATING_SHOT.get()) != null ? 1 : 0;
+        int ricochetLevel = Mth.floor(AArcanaEnchantmentHelper.processEffect(itemStack, AArcanaEnchantmentEffects.RICOCHET.get()));
+        int guidingLevel = AArcanaEnchantmentHelper.getItemEffect(itemStack, AArcanaEnchantmentEffects.GUIDING.get()) != null ? 1 : 0;
+
+        abstractArrow.setBaseDamage(abstractArrow.getBaseDamage() * damageMultiplier);
+
+        EnchantedArrow enchantedArrow = (EnchantedArrow) abstractArrow;
+        enchantedArrow.ascendant_arcana$setRejuvenatingShotLevel(rejuvenatingShotLevel);
+        enchantedArrow.ascendant_arcana$setRicochetLevel(ricochetLevel);
+        enchantedArrow.ascendant_arcana$setGuidingLevel(guidingLevel);
+    }
+
     public static void joltTargets(LivingEntity victim, Entity attacker, int chainLength) {
         joltTargets(victim, attacker, null, chainLength);
     }
 
     public static void joltTargets(LivingEntity victim, Entity attacker, Entity indirectEntity, int chainLength) {
         if (victim.level().isClientSide()) {
-            NetworkManager.sendToServer(JoltTargetsPacket.Id, new JoltTargetsPacket(victim, attacker, indirectEntity, chainLength).write());
+            NetworkManager.sendToServer(new JoltTargetsPacket(victim.getId(), attacker.getId(), indirectEntity.getId(), chainLength));
             return;
         }
         ServerLevel serverLevel = (ServerLevel) victim.level();
@@ -374,15 +350,8 @@ public class AArcanaEnchantmentHelper {
         else return entity.getTeam() == null || entity.getTeam().isAllowFriendlyFire() || entity.getTeam() != potentialAlly.getTeam();
     }
 
-    public static UUID getUUID(String slotID) {
-        Random random = new Random(slotID.hashCode());
-
-        byte[] randomBytes = new byte[16];
-        random.nextBytes(randomBytes);
-        randomBytes[6] &= 0x0f;
-        randomBytes[6] |= 0x40;
-        randomBytes[8] &= 0x3f;
-        randomBytes[8] |= (byte) 0x80;
-        return UUID.nameUUIDFromBytes(randomBytes);
+    @FunctionalInterface
+    public interface ApplyEnchantmentEffect<In1, In2, In3, In4> {
+        void apply(In1 in1, In2 in2, In3 in3, In4 in4);
     }
 }

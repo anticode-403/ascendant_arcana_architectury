@@ -1,7 +1,11 @@
 package me.anticode.ascendant_arcana.recipe;
 
-import com.google.gson.JsonObject;
-import net.minecraft.network.FriendlyByteBuf;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -10,38 +14,19 @@ import net.minecraft.world.level.ItemLike;
 
 import java.util.function.Predicate;
 
-public class IngredientStack implements Predicate<ItemStack> {
-    private final Ingredient ingredient;
-    private final int count;
-
-    public IngredientStack(Ingredient ingredient, int count) {
-        this.ingredient = ingredient;
-        this.count = count;
-    }
-
-    public Ingredient getIngredient() {
-        return ingredient;
-    }
-
-    public int getCount() {
-        return count;
-    }
+public record IngredientStack(Ingredient ingredient, int count) implements Predicate<ItemStack> {
+    public static final MapCodec<IngredientStack> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(Ingredient.CODEC.fieldOf("ingredient").forGetter(IngredientStack::ingredient), Codec.INT.fieldOf("count").forGetter(IngredientStack::count)).apply(instance, IngredientStack::new));
+    public static final StreamCodec<RegistryFriendlyByteBuf, IngredientStack> STREAM_CODEC = StreamCodec.composite(
+            Ingredient.CONTENTS_STREAM_CODEC,
+            IngredientStack::ingredient,
+            ByteBufCodecs.INT,
+            IngredientStack::count,
+            IngredientStack::new
+    );
 
     @Override
     public boolean test(ItemStack itemStack) {
         return ingredient.test(itemStack) && count <= itemStack.getCount();
-    }
-
-    public void toNetwork(FriendlyByteBuf buf) {
-        ingredient.toNetwork(buf);
-        buf.writeInt(count);
-    }
-
-    public JsonObject toJson() {
-        JsonObject json = new JsonObject();
-        json.add("ingredient", ingredient.toJson());
-        json.addProperty("count", count);
-        return json;
     }
 
     public static IngredientStack of(ItemLike item) {
@@ -58,18 +43,5 @@ public class IngredientStack implements Predicate<ItemStack> {
 
     public static IngredientStack of(TagKey<Item> tag, int count) {
         return new IngredientStack(Ingredient.of(tag), count);
-    }
-
-    public static IngredientStack fromNetwork(FriendlyByteBuf buf) {
-        Ingredient ingredient = Ingredient.fromNetwork(buf);
-        int count = buf.readInt();
-        return new IngredientStack(ingredient, count);
-    }
-
-    public static IngredientStack fromJson (JsonObject json) {
-        if (json == null || json.isJsonNull()) return null;
-        Ingredient ingredient = Ingredient.fromJson(json.get("ingredient"));
-        int count = json.get("count").getAsInt();
-        return new IngredientStack(ingredient, count);
     }
 }

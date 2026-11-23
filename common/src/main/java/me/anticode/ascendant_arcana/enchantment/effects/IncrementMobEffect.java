@@ -16,6 +16,7 @@ import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 public record IncrementMobEffect(HolderSet<MobEffect> to_apply, LevelBasedValue duration_per_apply, LevelBasedValue max_duration, LevelBasedValue amplifier_per_apply, LevelBasedValue max_amplifier) implements EnchantmentEntityEffect {
     public static final MapCodec<IncrementMobEffect> CODEC = RecordCodecBuilder.mapCodec((instance) -> instance.group(RegistryCodecs.homogeneousList(Registries.MOB_EFFECT).fieldOf("to_apply").forGetter(IncrementMobEffect::to_apply), LevelBasedValue.CODEC.fieldOf("duration_per_apply").forGetter(IncrementMobEffect::duration_per_apply), LevelBasedValue.CODEC.fieldOf("max_duration").forGetter(IncrementMobEffect::max_duration), LevelBasedValue.CODEC.fieldOf("amplifier_per_apply").forGetter(IncrementMobEffect::amplifier_per_apply), LevelBasedValue.CODEC.fieldOf("max_amplifier").forGetter(IncrementMobEffect::max_amplifier)).apply(instance, IncrementMobEffect::new));
@@ -40,7 +41,7 @@ public record IncrementMobEffect(HolderSet<MobEffect> to_apply, LevelBasedValue 
 
     }
 
-    public MapCodec<IncrementMobEffect> codec() {
+    public @NotNull MapCodec<IncrementMobEffect> codec() {
         return CODEC;
     }
 }

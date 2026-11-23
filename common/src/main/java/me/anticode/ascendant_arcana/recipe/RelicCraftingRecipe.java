@@ -1,57 +1,56 @@
 package me.anticode.ascendant_arcana.recipe;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import me.anticode.ascendant_arcana.init.AArcanaDataComponents;
 import me.anticode.ascendant_arcana.init.AArcanaItems;
 import me.anticode.ascendant_arcana.init.AArcanaRecipes;
 import me.anticode.ascendant_arcana.item.RelicItem;
+import me.anticode.ascendant_arcana.relics.RelicContents;
 import me.anticode.ascendant_arcana.relics.RelicRegistry;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CustomRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class RelicCraftingRecipe extends CustomRecipe {
-    final String group;
-    final int strength;
-    final ResourceLocation relic;
-    final NonNullList<Ingredient> input;
+    public final String group;
+    public final int strength;
+    public final ResourceLocation relic;
+    public final NonNullList<Ingredient> input;
 
-    public RelicCraftingRecipe(ResourceLocation id, String group, CraftingBookCategory category, int strength, ResourceLocation relic, NonNullList<Ingredient> input) {
-        super(id, category);
+    public RelicCraftingRecipe(String group, CraftingBookCategory category, int strength, ResourceLocation relic, NonNullList<Ingredient> input) {
+        super(category);
         this.group = group;
         this.strength = strength;
         this.relic = relic;
         this.input = input;
-
     }
 
     @Override
     public @NotNull String getGroup() {
-        return group;
-    }
+        return this.group;
+    };
 
     @Override
-    public boolean matches(CraftingContainer inventory, Level level) {
+    public boolean matches(CraftingInput inventory, Level level) {
         int i = 0;
         Map<Item, Integer> inputs = new HashMap<>();
 
-        for (int j = 0; j < inventory.getContainerSize(); ++j) {
+        for (int j = 0; j < inventory.size(); ++j) {
             ItemStack itemStack = inventory.getItem(j);
             if (!itemStack.isEmpty()) {
                 ++i;
@@ -87,7 +86,7 @@ public class RelicCraftingRecipe extends CustomRecipe {
                 boolean matchesAny = false;
                 for (Map.Entry<Item, Integer> item : inputs.entrySet()) {
                     if (entry.getKey() == item.getKey()) {
-                        if (item.getValue() == entry.getValue()) {
+                        if (Objects.equals(item.getValue(), entry.getValue())) {
                             matchesAny = true;
                             break;
                         }
@@ -104,26 +103,25 @@ public class RelicCraftingRecipe extends CustomRecipe {
     }
 
     @Override
+    public @NotNull ItemStack assemble(CraftingInput recipeInput, HolderLookup.Provider provider) {
+        return getOutput();
+    }
+
+    @Override
+    public @NotNull ItemStack getResultItem(HolderLookup.Provider provider) {
+        return getOutput();
+    }
+
+    @Override
     public @NotNull NonNullList<Ingredient> getIngredients() {
         return input;
     }
 
     public ItemStack getOutput() {
         ItemStack itemStack = new ItemStack(AArcanaItems.RELIC.get());
-        CompoundTag nbt = itemStack.getOrCreateTag();
-        nbt.putInt(RelicItem.RELIC_STRENGTH_KEY, strength);
-        nbt.putString(RelicItem.RELIC_TYPE_KEY, relic.toString());
+        RelicContents relics = new RelicContents(List.of(new RelicContents.RelicInstance(RelicRegistry.get(relic), strength)));
+        itemStack.set(AArcanaDataComponents.STORED_RELICS.get(), relics);
         return itemStack;
-    }
-
-    @Override
-    public @NotNull ItemStack getResultItem(RegistryAccess registryManager) {
-        return getOutput();
-    }
-
-    @Override
-    public @NotNull ItemStack assemble(CraftingContainer inventory, RegistryAccess registryManager) {
-        return getOutput();
     }
 
     @Override
@@ -137,37 +135,27 @@ public class RelicCraftingRecipe extends CustomRecipe {
     }
 
     public static class Serializer implements RecipeSerializer<RelicCraftingRecipe> {
-        @Override
-        public @NotNull RelicCraftingRecipe fromJson(ResourceLocation id, JsonObject json) {
-            String group = GsonHelper.getAsString(json, "group", "");
-            int strength = GsonHelper.getAsInt(json, "strength", 0);
-            String relic = GsonHelper.getAsString(json, "relic", "");
-            CraftingBookCategory craftingRecipeCategory = CraftingBookCategory.CODEC.byName(GsonHelper.getAsString(json, "category", null), CraftingBookCategory.MISC);
-            NonNullList<Ingredient> defaultedList = getIngredients(GsonHelper.getAsJsonArray(json, "ingredients"));
-            if (defaultedList.isEmpty()) {
-                throw new JsonParseException("No ingredients for shapeless recipe");
-            } else if (defaultedList.size() > 9) {
-                throw new JsonParseException("Too many ingredients for shapeless recipe");
+        public static final MapCodec<RelicCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(Codec.STRING.fieldOf("group").forGetter(recipe -> recipe.group), CraftingBookCategory.CODEC.fieldOf("category").forGetter(RelicCraftingRecipe::category), Codec.INT.fieldOf("strength").forGetter(relic -> relic.strength), ResourceLocation.CODEC.fieldOf("relic").forGetter(recipe -> recipe.relic), Ingredient.CODEC_NONEMPTY.listOf().fieldOf("ingredients").flatXmap((list) -> {
+            Ingredient[] ingredients = list.stream().filter((ingredient) -> !ingredient.isEmpty()).toArray(Ingredient[]::new);
+            if (ingredients.length == 0) {
+                return DataResult.error(() -> "No ingredients for shapeless recipe");
             } else {
-                return new RelicCraftingRecipe(id, group, craftingRecipeCategory, strength, ResourceLocation.tryParse(relic), defaultedList);
+                return ingredients.length > 9 ? DataResult.error(() -> "Too many ingredients for shapeless recipe") : DataResult.success(NonNullList.of(Ingredient.EMPTY, ingredients));
             }
-        }
+        }, DataResult::success).forGetter(recipe -> recipe.input)).apply(instance, RelicCraftingRecipe::new));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RelicCraftingRecipe> STREAM_CODEC = StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
 
-        private static NonNullList<Ingredient> getIngredients(JsonArray json) {
-            NonNullList<Ingredient> defaultedList = NonNullList.create();
-
-            for(int i = 0; i < json.size(); ++i) {
-                Ingredient ingredient = Ingredient.fromJson(json.get(i), false);
-                if (!ingredient.isEmpty()) {
-                    defaultedList.add(ingredient);
-                }
-            }
-
-            return defaultedList;
+        @Override
+        public @NotNull MapCodec<RelicCraftingRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public @NotNull RelicCraftingRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
+        public @NotNull StreamCodec<RegistryFriendlyByteBuf, RelicCraftingRecipe> streamCodec() {
+            return STREAM_CODEC;
+        }
+
+        public static @NotNull RelicCraftingRecipe fromNetwork(RegistryFriendlyByteBuf buf) {
             String group = buf.readUtf();
             CraftingBookCategory category = buf.readEnum(CraftingBookCategory.class);
             int strength = buf.readInt();
@@ -175,13 +163,12 @@ public class RelicCraftingRecipe extends CustomRecipe {
             int i = buf.readVarInt();
 
             NonNullList<Ingredient> list = NonNullList.withSize(i, Ingredient.EMPTY);
-            list.replaceAll(ignored -> Ingredient.fromNetwork(buf));
+            list.replaceAll(ignored -> Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
 
-            return new RelicCraftingRecipe(id, group, category, strength, relic, list);
+            return new RelicCraftingRecipe(group, category, strength, relic, list);
         }
 
-        @Override
-        public void toNetwork(FriendlyByteBuf buf, RelicCraftingRecipe recipe) {
+        public static void toNetwork(RegistryFriendlyByteBuf buf, RelicCraftingRecipe recipe) {
             buf.writeUtf(recipe.group);
             buf.writeEnum(recipe.category());
             buf.writeInt(recipe.strength);
@@ -189,7 +176,7 @@ public class RelicCraftingRecipe extends CustomRecipe {
             buf.writeVarInt(recipe.input.size());
 
             for (Ingredient ingredient : recipe.input) {
-                ingredient.toNetwork(buf);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ingredient);
             }
         }
     }

@@ -1,0 +1,33 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.debilitating_chain"
+  },
+  "supported_items": "#minecraft:enchantable/sharp_weapon",
+  "primary_items": "#minecraft:enchantable/sword",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "ascendant_arcana:on_kill": [
+      {
+        "type": "ascendant_arcana:debilitating_chain",
+        "radius": {
+          "type": "minecraft:linear",
+          "base": 4,
+          "per_level_above_first": 2
+        }
+      }
+    ]
+  }
+}

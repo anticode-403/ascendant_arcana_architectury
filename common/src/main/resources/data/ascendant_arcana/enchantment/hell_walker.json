@@ -37,7 +37,7 @@
         }
       }
     ],
-    "minecraft:location_changes": [
+    "minecraft:location_changed": [
       {
         "effect": {
           "type": "minecraft:replace_disk",

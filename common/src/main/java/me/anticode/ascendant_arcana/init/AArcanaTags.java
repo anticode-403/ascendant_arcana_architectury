@@ -16,7 +16,7 @@ public class AArcanaTags {
         public static final TagKey<Item> HEARTS = createItemTag("heart_items");
 
         private static TagKey<Item> createItemTag(String name) {
-            return TagKey.create(Registries.ITEM, new ResourceLocation(AscendantArcana.MOD_ID, name));
+            return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, name));
         }
     }
 
@@ -24,7 +24,7 @@ public class AArcanaTags {
         public static final TagKey<Block> ENCHANTING_TABLES = createBlockTag("enchanting_tables");
 
         private static TagKey<Block> createBlockTag(String name) {
-            return TagKey.create(Registries.BLOCK, new ResourceLocation(AscendantArcana.MOD_ID, name));
+            return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, name));
         }
     }
 

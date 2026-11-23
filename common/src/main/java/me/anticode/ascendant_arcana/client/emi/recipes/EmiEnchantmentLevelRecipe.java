@@ -8,17 +8,18 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.client.emi.AscendantArcanaEmi;
-import me.anticode.ascendant_arcana.init.AArcanaItems;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.recipe.EnchantmentRecipe;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -29,29 +30,31 @@ public class EmiEnchantmentLevelRecipe implements EmiRecipe {
     private final boolean isFinal;
     private final int levelCost;
     private final int level;
+    private final int requiredPower;
     private final EmiIngredient scrapStack;
     private final EmiIngredient primaryStack;
     private final EmiIngredient secondaryStack;
-    private final Enchantment output;
+    private final Holder<Enchantment> output;
     private final EmiIngredient targets;
 
-    public EmiEnchantmentLevelRecipe(EnchantmentRecipe recipe, EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe, int level) {
-        this.id = recipe.getId().withPrefix("/").withSuffix("/" + level);
+    public EmiEnchantmentLevelRecipe(RecipeHolder<EnchantmentRecipe> recipe, EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe, int level) {
+        this.id = recipe.id().withPrefix("/").withSuffix("/" + level);
         this.level = level;
-        this.output = recipe.enchantment;
+        this.output = recipe.value().enchantment();
         this.levelCost = levelRecipe.levelCost();
+        this.requiredPower = recipe.value().requiredPower();
         if (levelRecipe.scrapStack() != null) {
-            this.scrapStack = EmiIngredient.of(levelRecipe.scrapStack().getIngredient(), levelRecipe.scrapStack().getCount());
+            this.scrapStack = EmiIngredient.of(levelRecipe.scrapStack().ingredient(), levelRecipe.scrapStack().count());
         } else scrapStack = null;
         if (levelRecipe.primaryIngredientStack() != null) {
-            this.primaryStack = EmiIngredient.of(levelRecipe.primaryIngredientStack().getIngredient(), (long)levelRecipe.primaryIngredientStack().getCount());
+            this.primaryStack = EmiIngredient.of(levelRecipe.primaryIngredientStack().ingredient(), (long)levelRecipe.primaryIngredientStack().count());
         } else primaryStack = null;
         if (levelRecipe.secondaryIngredientStack() != null) {
-            this.secondaryStack = EmiIngredient.of(levelRecipe.secondaryIngredientStack().getIngredient(), (long)levelRecipe.secondaryIngredientStack().getCount());
+            this.secondaryStack = EmiIngredient.of(levelRecipe.secondaryIngredientStack().ingredient(), (long)levelRecipe.secondaryIngredientStack().count());
         } else secondaryStack = null;
 
-        this.targets = EmiIngredient.of(BuiltInRegistries.ITEM.stream().filter((item) -> output.canEnchant(new ItemStack(item))).map((item) -> EmiStack.of(new ItemStack(item))).toList());
-        this.isFinal = recipe.getLevels().size() == level;
+        this.targets = EmiIngredient.of(BuiltInRegistries.ITEM.stream().filter((item) -> output.value().canEnchant(new ItemStack(item))).map((item) -> EmiStack.of(new ItemStack(item))).toList());
+        this.isFinal = recipe.value().levels().size() == level;
     }
 
     @Override
@@ -77,9 +80,11 @@ public class EmiEnchantmentLevelRecipe implements EmiRecipe {
     @Override
     public List<EmiStack> getOutputs() {
         List<EmiStack> outputs = new ArrayList<>();
-        for (int i = 0; i + level <= this.output.getMaxLevel(); i++) {
+        for (int i = 0; i + level <= this.output.value().getMaxLevel(); i++) {
             ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-            EnchantedBookItem.addEnchantment(book, new EnchantmentInstance(output, level + i));
+            ItemEnchantments.Mutable itemEnchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+            itemEnchantments.set(output, level + i);
+            book.set(DataComponents.STORED_ENCHANTMENTS, itemEnchantments.toImmutable());
             outputs.add(EmiStack.of(book));
             if (!isFinal) break;
         }
@@ -117,12 +122,6 @@ public class EmiEnchantmentLevelRecipe implements EmiRecipe {
 
         // Enchanting Power
         widgetHolder.addTexture(AscendantArcanaEmi.EMI_SPRITES, 0, 19, 7, 7, 7, 0);
-        int requiredPower = switch (output.getRarity()) {
-            case COMMON -> AscendantArcana.config.minimum_enchanting_power;
-            case UNCOMMON -> AscendantArcana.config.uncommon_enchanting_power;
-            case RARE -> AscendantArcana.config.rare_enchanting_power;
-            case VERY_RARE -> AscendantArcana.config.very_rare_enchanting_power;
-        };
         Component requiredPowerText = Component.literal(String.valueOf(requiredPower));
         widgetHolder.addText(requiredPowerText, 8, 19, 5592405, false);
         List<Component> enchantingPowerTooltip = List.of(

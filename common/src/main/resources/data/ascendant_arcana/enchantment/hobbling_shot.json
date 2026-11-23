@@ -3,7 +3,7 @@
     "translate": "enchantment.ascendant_arcana.hobbling_shot"
   },
   "supported_items": "#minecraft:enchantable/ranged_weapon",
-  "weight": 2,
+  "weight": 5,
   "max_level": 3,
   "min_cost": {
     "base": 20,
@@ -30,7 +30,7 @@
             "base": 60,
             "per_level_above_first": 60
           },
-          "max_duration": 60,
+          "max_duration": 120,
           "amplifier_per_apply": 1,
           "max_amplifier": 5
         },

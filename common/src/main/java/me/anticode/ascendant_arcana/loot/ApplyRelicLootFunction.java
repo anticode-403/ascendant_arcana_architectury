@@ -1,15 +1,13 @@
 package me.anticode.ascendant_arcana.loot;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.anticode.ascendant_arcana.init.AArcanaLootFunctionTypes;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicEntry;
 import me.anticode.ascendant_arcana.relics.RelicRegistry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -18,17 +16,28 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public class ApplyRelicLootFunction extends LootItemConditionalFunction {
+    public static final MapCodec<ApplyRelicLootFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> commonFields(instance).and(instance.group(NumberProviders.CODEC.fieldOf("count").forGetter(function -> function.count), NumberProviders.CODEC.fieldOf("strength").forGetter(function -> function.strength), ResourceLocation.CODEC.listOf().fieldOf("relics").flatXmap(resourceLocations -> {
+        List<RelicEntry> relics = new LinkedList<>();
+        for (ResourceLocation resourceLocation : resourceLocations) {
+            RelicEntry relic = RelicRegistry.get(resourceLocation);
+            if (relic == null) return DataResult.error(() -> "Unknown Relic " + resourceLocation);
+            relics.add(relic);
+        }
+        return DataResult.success(relics);
+    }, relicEntries -> DataResult.success(relicEntries.stream().map(RelicRegistry::getId).toList())).forGetter(function -> function.relicTypes))).apply(instance, ApplyRelicLootFunction::new));
     final NumberProvider count;
     final NumberProvider strength;
-    final RelicEntry[] relicTypes;
+    final List<RelicEntry> relicTypes;
 
-    protected ApplyRelicLootFunction(LootItemCondition[] conditions, NumberProvider count, NumberProvider strength, RelicEntry[] relicTypes) {
+    protected ApplyRelicLootFunction(List<LootItemCondition> conditions, NumberProvider count, NumberProvider strength, List<RelicEntry> relicTypes) {
         super(conditions);
         this.count = count;
         this.strength = strength;
@@ -57,16 +66,16 @@ public class ApplyRelicLootFunction extends LootItemConditionalFunction {
         return AArcanaLootFunctionTypes.APPLY_RELICS.get();
     }
 
-    public static Builder builder(NumberProvider count, NumberProvider strength, ResourceLocation[] relicTypes) {
+    public static Builder builder(NumberProvider count, NumberProvider strength, List<ResourceLocation> relicTypes) {
         return new Builder(count, strength, relicTypes);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
         final NumberProvider count;
         public final NumberProvider strength;
-        public final ResourceLocation[] relicTypes;
+        public final List<ResourceLocation> relicTypes;
 
-        public Builder(NumberProvider count, NumberProvider strength, ResourceLocation[] relicTypes) {
+        public Builder(NumberProvider count, NumberProvider strength, List<ResourceLocation> relicTypes) {
             this.count = count;
             this.strength = strength;
             this.relicTypes = relicTypes;
@@ -74,9 +83,9 @@ public class ApplyRelicLootFunction extends LootItemConditionalFunction {
 
         @Override
         public @NotNull LootItemFunction build() {
-            RelicEntry[] relicTypes = new RelicEntry[this.relicTypes.length];
-            for (int i = 0; i < this.relicTypes.length; i++) {
-                relicTypes[i] = RelicRegistry.get(this.relicTypes[i]);
+            List<RelicEntry> relicTypes = new LinkedList<>();
+            for (ResourceLocation relicType : this.relicTypes) {
+                relicTypes.add(RelicRegistry.get(relicType));
             }
             return new ApplyRelicLootFunction(this.getConditions(), this.count, this.strength, relicTypes);
         }
@@ -84,32 +93,6 @@ public class ApplyRelicLootFunction extends LootItemConditionalFunction {
         @Override
         protected @NotNull Builder getThis() {
             return this;
-        }
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<ApplyRelicLootFunction> {
-        @Override
-        public void serialize(JsonObject jsonObject, ApplyRelicLootFunction conditionalLootFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, conditionalLootFunction, jsonSerializationContext);
-            jsonObject.add("count", jsonSerializationContext.serialize(conditionalLootFunction.count));
-            jsonObject.add("strength", jsonSerializationContext.serialize(conditionalLootFunction.strength));
-            JsonArray serializedArray = new JsonArray();
-            for (RelicEntry value : conditionalLootFunction.relicTypes) {
-                serializedArray.add(value.getType().toString());
-            }
-            jsonObject.add("relics", serializedArray);
-        }
-
-        @Override
-        public @NotNull ApplyRelicLootFunction deserialize(JsonObject jsonObject, JsonDeserializationContext context, LootItemCondition[] conditions) {
-            NumberProvider count = GsonHelper.getAsObject(jsonObject, "count", context, NumberProvider.class);
-            NumberProvider strength = GsonHelper.getAsObject(jsonObject, "strength", context, NumberProvider.class);
-            JsonArray array = GsonHelper.getAsJsonArray(jsonObject, "relics");
-            RelicEntry[] relicTypes = new RelicEntry[array.size()];
-            for (int i = 0; i < array.size(); i++) {
-                relicTypes[i] = RelicRegistry.get(ResourceLocation.tryParse(array.get(i).getAsString()));
-            }
-            return new ApplyRelicLootFunction(conditions, count, strength, relicTypes);
         }
     }
 }

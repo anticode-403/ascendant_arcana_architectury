@@ -1,6 +1,6 @@
 {
   "description": {
-    "translation": "enchantment.ascendant_arcana.rocket_riding"
+    "translate": "enchantment.ascendant_arcana.rocket_riding"
   },
   "exclusive_set": "#ascendant_arcana:elytra_movement",
   "supported_items": "#ascendant_arcana:enchantable/elytra",

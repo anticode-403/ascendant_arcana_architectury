@@ -9,6 +9,7 @@ import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 public record GlacioclasmEffect(LevelBasedValue delay, LevelBasedValue strength) implements EnchantmentEntityEffect {
     public static final MapCodec<GlacioclasmEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(LevelBasedValue.CODEC.fieldOf("delay").forGetter(GlacioclasmEffect::delay), LevelBasedValue.CODEC.fieldOf("strength").forGetter(GlacioclasmEffect::strength)).apply(instance, GlacioclasmEffect::new));
@@ -21,7 +22,7 @@ public record GlacioclasmEffect(LevelBasedValue delay, LevelBasedValue strength)
     }
 
     @Override
-    public MapCodec<? extends EnchantmentEntityEffect> codec() {
+    public @NotNull MapCodec<? extends EnchantmentEntityEffect> codec() {
         return CODEC;
     }
 }

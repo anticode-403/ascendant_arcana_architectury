@@ -9,12 +9,12 @@ import me.anticode.ascendant_arcana.api.AArcanaHorse;
 import me.anticode.ascendant_arcana.api.AArcanaPlayer;
 import me.anticode.ascendant_arcana.client.model.entity.GlacioclasmModel;
 import me.anticode.ascendant_arcana.client.model.entity.LightningTurretModel;
-import me.anticode.ascendant_arcana.client.model.entity.SingularityModel;
+import me.anticode.ascendant_arcana.client.model.entity.WhirlpoolModel;
 import me.anticode.ascendant_arcana.client.particle.ChainingLightningParticle;
 import me.anticode.ascendant_arcana.client.render.entity.BlazeboltEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.GlacioclasmEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.LightningTurretEntityRenderer;
-import me.anticode.ascendant_arcana.client.render.entity.SingularityEntityRenderer;
+import me.anticode.ascendant_arcana.client.render.entity.WhirlpoolEntityRenderer;
 import me.anticode.ascendant_arcana.init.AArcanaEntities;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.api.EnchantedTrident;
@@ -27,6 +27,7 @@ import me.anticode.ascendant_arcana.relics.RelicTypes;
 import me.anticode.ascendant_arcana.screenhandler.AArcanaEnchantingMenu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ChargedProjectiles;
 
 @Environment(EnvType.CLIENT)
 public class AscendantArcanaClient {
@@ -96,20 +98,28 @@ public class AscendantArcanaClient {
         ParticleProviderRegistry.register(AArcanaParticles.CHAINING_LIGHTNING.get(), ChainingLightningParticle.Provider::new);
 
         EntityRendererRegistry.register(AArcanaEntities.BLAZEBOLT_ENTITY, BlazeboltEntityRenderer::new);
-        EntityModelLayerRegistry.register(SingularityModel.LAYER_LOCATION, SingularityModel::createBodyLayer);
-        EntityRendererRegistry.register(AArcanaEntities.SINGULARITY_ENTITY, SingularityEntityRenderer::new);
+        EntityModelLayerRegistry.register(WhirlpoolModel.LAYER_LOCATION, WhirlpoolModel::createBodyLayer);
+        EntityRendererRegistry.register(AArcanaEntities.WHIRLPOOL_ENTITY, WhirlpoolEntityRenderer::new);
         EntityModelLayerRegistry.register(LightningTurretModel.LAYER_LOCATION, LightningTurretModel::createBodyLayer);
         EntityRendererRegistry.register(AArcanaEntities.LIGHTNING_TURRET_ENTITY, LightningTurretEntityRenderer::new);
         EntityModelLayerRegistry.register(GlacioclasmModel.LAYER_LOCATION, GlacioclasmModel::createBodyLayer);
         EntityRendererRegistry.register(AArcanaEntities.GLACIOCLASM_ENTITY, GlacioclasmEntityRenderer::new);
 
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "damage_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).getType().equals(RelicTypes.DAMAGE) ? 1 : 0));
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "durability_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).getType().equals(RelicTypes.DURABILITY) ? 1 : 0));
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "protection_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).getType().equals(RelicTypes.PROTECTION) ? 1 : 0));
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "haste_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).getType().equals(RelicTypes.HASTE) ? 1 : 0));
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "enchantment_capacity_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).getType().equals(RelicTypes.ENCHANTMENT_CAPACITY) ? 1 : 0));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "damage_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.DAMAGE) ? 1 : 0));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "durability_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.DURABILITY) ? 1 : 0));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "protection_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.PROTECTION) ? 1 : 0));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "haste_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.HASTE) ? 1 : 0));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "enchantment_capacity_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.ENCHANTMENT_CAPACITY) ? 1 : 0));
         ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "relic_strength"), (itemStack, clientWorld, livingEntity, seed) -> RelicItem.getRelicStrength(itemStack) / 5F);
-        ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "amethyst_shard"), (stack, level, livingEntity, seed) -> CrossbowItem.containsChargedProjectile(stack, Items.AMETHYST_SHARD) ? 1 : 0);
-        ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "blaze_rod"), (stack, level, livingEntity, seed) -> CrossbowItem.containsChargedProjectile(stack, Items.BLAZE_ROD) ? 1 : 0);
+        ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "amethyst_shard"), (stack, level, livingEntity, seed) -> {
+            ChargedProjectiles projectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
+            if (projectiles != null && !projectiles.isEmpty() && projectiles.getItems().get(0).is(Items.AMETHYST_SHARD)) return 1;
+            return 0;
+        });
+        ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "blaze_rod"), (stack, level, livingEntity, seed) -> {
+            ChargedProjectiles projectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
+            if (projectiles != null && !projectiles.isEmpty() && projectiles.getItems().get(0).is(Items.BLAZE_ROD)) return 1;
+            return 0;
+        });
     }
 }

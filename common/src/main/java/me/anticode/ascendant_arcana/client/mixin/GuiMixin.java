@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.api.AArcanaPlayer;
 import me.anticode.ascendant_arcana.api.CrossbowAccess;
-import me.anticode.ascendant_arcana.logic.ItemHelper;
+import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -82,7 +82,7 @@ public abstract class GuiMixin {
             crossbowItem = minecraft.player.getOffhandItem();
         }
         if (!crossbowItem.isEmpty()) {
-            int maxProjectiles = ItemHelper.getCrossbowMaxArrows(crossbowItem);
+            int maxProjectiles = AArcanaEnchantmentHelper.getCrossbowMaxArrows(crossbowItem);
             int loadedProjectiles = ((CrossbowAccess) crossbowItem.getItem()).ascendant_arcana$getChargedProjectilesCount(crossbowItem);
             int x = (minecraft.screen.width / 2) - (3 * maxProjectiles);
             int y = (minecraft.screen.height / 2) + 16;

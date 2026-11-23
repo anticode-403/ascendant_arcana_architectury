@@ -1,27 +1,22 @@
 package me.anticode.ascendant_arcana.item;
 
+import me.anticode.ascendant_arcana.init.AArcanaDataComponents;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
+import me.anticode.ascendant_arcana.relics.RelicContents;
 import me.anticode.ascendant_arcana.relics.RelicEntry;
-import me.anticode.ascendant_arcana.relics.RelicRegistry;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.IntTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class RelicItem extends Item {
-    public static final String RELIC_STRENGTH_KEY = "RelicStrength";
-    public static final String RELIC_TYPE_KEY = "RelicType";
-
     public RelicItem(Properties settings) {
         super(settings.stacksTo(1).rarity(Rarity.UNCOMMON));
     }
@@ -43,24 +38,19 @@ public class RelicItem extends Item {
     }
 
     @Override
-    public @NotNull Rarity getRarity(ItemStack stack) {
-        return Rarity.UNCOMMON;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag context) {
-        super.appendHoverText(stack, level, tooltip, context);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flags) {
+        super.appendHoverText(stack, context, tooltip, flags);
         if (getRelicStrength(stack) == 0) return;
         RelicEntry relicEntry = getRelicType(stack);
         int visualStrength = RelicHelper.getTooltipStrength(relicEntry, getRelicStrength(stack));
         Component relicName = RelicHelper.getRelicTypeText(relicEntry);
-        String hasPercent = (relicEntry.getOperation() == RelicEntry.Operation.multiply_total) ? "%" : "";
+        String hasPercent = (relicEntry.operation() == AttributeModifier.Operation.ADD_VALUE) ? "" : "%";
         Component line = Component.translatable("item.relics.tooltip", visualStrength, relicName, hasPercent).withStyle(ChatFormatting.BLUE);
         String appliedToTooltip = "item.relics.tooltip.applied_any";
-        if (relicEntry.getTarget() == RelicEntry.Target.armor) {
+        if (relicEntry.slots().contains(EquipmentSlotGroup.ARMOR) || relicEntry.slots().contains(EquipmentSlotGroup.HEAD) || relicEntry.slots().contains(EquipmentSlotGroup.CHEST) || relicEntry.slots().contains(EquipmentSlotGroup.LEGS) || relicEntry.slots().contains(EquipmentSlotGroup.FEET)) {
             appliedToTooltip = "item.relics.tooltip.applied_armor";
         }
-        else if (relicEntry.getTarget() == RelicEntry.Target.tool) {
+        else if (relicEntry.slots().contains(EquipmentSlotGroup.HAND) || relicEntry.slots().contains(EquipmentSlotGroup.MAINHAND) || relicEntry.slots().contains(EquipmentSlotGroup.OFFHAND)) {
             appliedToTooltip = "item.relics.tooltip.applied_tool";
         }
         tooltip.add(Component.empty());
@@ -69,25 +59,14 @@ public class RelicItem extends Item {
     }
 
     public static RelicEntry getRelicType(ItemStack stack) {
-        CompoundTag tag = stack.getOrCreateTag();
-        if (tag.get(RELIC_TYPE_KEY) != null) {
-            if (tag.get(RELIC_TYPE_KEY) instanceof IntTag || tag.getString(RELIC_TYPE_KEY).startsWith("minecraft:")) {
-                int oldId;
-                if (tag.get(RELIC_TYPE_KEY) instanceof IntTag) oldId = tag.getInt(RELIC_TYPE_KEY);
-                else oldId = Integer.parseInt(tag.getString(RELIC_TYPE_KEY).replace("minecraft:", ""));
-                tag.putString(RELIC_TYPE_KEY, RelicHelper.convertFromOldRelicIds(oldId).toString());
-            }
-        }
-        return RelicRegistry.get(ResourceLocation.tryParse(tag.getString(RELIC_TYPE_KEY)));
+        return stack.get(AArcanaDataComponents.STORED_RELICS.get()).relics().get(0).relicType();
     }
 
     public static int getRelicStrength(ItemStack stack) {
-        return stack.getOrCreateTag().getInt(RELIC_STRENGTH_KEY);
+        return stack.get(AArcanaDataComponents.STORED_RELICS.get()).relics().get(0).strength();
     }
 
     public static void writeRelicData(ItemStack stack, RelicEntry relicEntry, int strength) {
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.putString(RELIC_TYPE_KEY, relicEntry.getType().toString());
-        tag.putInt(RELIC_STRENGTH_KEY, strength);
+        stack.set(AArcanaDataComponents.STORED_RELICS.get(), new RelicContents(List.of(new RelicContents.RelicInstance(relicEntry, strength))));
     }
 }

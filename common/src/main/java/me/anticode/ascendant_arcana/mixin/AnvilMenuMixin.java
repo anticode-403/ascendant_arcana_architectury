@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -39,8 +40,8 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     private boolean applyRestorineRepairs(Item instance, ItemStack stack, ItemStack ingredient, Operation<Boolean> original) {
         if (stack.is(AArcanaTags.Items.RESTORINE_BLACKLIST)) return original.call(instance, stack, ingredient);
         List<Ingredient> validIngredients = new ArrayList<>();
-        for (UniversalRepairRecipe recipe : player.level().getRecipeManager().getAllRecipesFor(AArcanaRecipes.REPAIR_RECIPE_TYPE.get())) {
-            validIngredients.add(recipe.getIngredient());
+        for (RecipeHolder<UniversalRepairRecipe> recipe : player.level().getRecipeManager().getAllRecipesFor(AArcanaRecipes.REPAIR_RECIPE_TYPE.get())) {
+            validIngredients.add(recipe.value().ingredient());
         }
         if (validIngredients.stream().anyMatch(ingr -> ingr.test(ingredient))) return true;
         return original.call(instance, stack, ingredient);
@@ -50,12 +51,12 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     private int restorineRepairsPartially(int a, int b, Operation<Integer> original) {
         int maxDamage = this.inputSlots.getItem(0).getMaxDamage();
         ItemStack repairIngredient = this.inputSlots.getItem(1);
-        List<UniversalRepairRecipe> validIngredients = player.level().getRecipeManager().getAllRecipesFor(AArcanaRecipes.REPAIR_RECIPE_TYPE.get());
-        Optional<UniversalRepairRecipe> matchedRecipe = validIngredients.stream().filter(ingr -> ingr.getIngredient().test(repairIngredient)).findFirst();
+        List<RecipeHolder<UniversalRepairRecipe>> validIngredients = player.level().getRecipeManager().getAllRecipesFor(AArcanaRecipes.REPAIR_RECIPE_TYPE.get());
+        Optional<RecipeHolder<UniversalRepairRecipe>> matchedRecipe = validIngredients.stream().filter(ingr -> ingr.value().ingredient().test(repairIngredient)).findFirst();
         if (matchedRecipe.isPresent()) {
-            UniversalRepairRecipe recipe = matchedRecipe.get();
-            if (recipe.getAddition()) return Math.min(a, Mth.floor(recipe.getRepairAmount()));
-            else return Math.min(a, Mth.floor(maxDamage * recipe.getRepairAmount()));
+            UniversalRepairRecipe recipe = matchedRecipe.get().value();
+            if (recipe.addition()) return Math.min(a, Mth.floor(recipe.repairAmount()));
+            else return Math.min(a, Mth.floor(maxDamage * recipe.repairAmount()));
         }
         if (!repairIngredient.is(AArcanaItems.RESTORINE.get())) return Math.min(a, b*2); // Base material repairs 50% instead of 25%
         return original.call(a, b/2); // Restorine repairs 12.5%

@@ -22,12 +22,12 @@ public record RelicRegistrySync(Map<ResourceLocation, RelicEntry> registrations)
     );
 
     public FriendlyByteBuf write(FriendlyByteBuf buf) {
-        buf.writeMap(registrations, FriendlyByteBuf::writeResourceLocation, RelicEntry::toNetwork);
+        buf.writeMap(registrations, FriendlyByteBuf::writeResourceLocation, RelicEntry.STREAM_CODEC);
         return buf;
     }
 
     public static RelicRegistrySync read(FriendlyByteBuf buf) {
-        return new RelicRegistrySync(buf.readMap(FriendlyByteBuf::readResourceLocation, RelicEntry::fromNetwork));
+        return new RelicRegistrySync(buf.readMap(FriendlyByteBuf::readResourceLocation, RelicEntry.STREAM_CODEC));
     }
 
     @Override

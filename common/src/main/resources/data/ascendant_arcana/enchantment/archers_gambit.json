@@ -43,6 +43,17 @@
           }
         }
       }
+    ],
+    "ascendant_arcana:projectile_block_hit": [
+      {
+        "miss_only": true,
+        "allow_ricochet": false,
+        "target": "attacker",
+        "effect": {
+          "type": "ascendant_arcana:cleanse_mob_effect",
+          "to_cleanse": "ascendant_arcana:archers_gambit"
+        }
+      }
     ]
   }
 }

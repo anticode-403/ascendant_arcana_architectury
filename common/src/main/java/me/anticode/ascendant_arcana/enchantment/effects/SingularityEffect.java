@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 public record SingularityEffect() implements EnchantmentEntityEffect {
     public static final MapCodec<SingularityEffect> CODEC = MapCodec.unit(new SingularityEffect());
@@ -16,7 +17,7 @@ public record SingularityEffect() implements EnchantmentEntityEffect {
     }
 
     @Override
-    public MapCodec<? extends EnchantmentEntityEffect> codec() {
+    public @NotNull MapCodec<? extends EnchantmentEntityEffect> codec() {
         return CODEC;
     }
 }

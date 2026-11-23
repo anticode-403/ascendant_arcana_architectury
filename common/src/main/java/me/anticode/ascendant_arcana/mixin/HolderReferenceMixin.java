@@ -1,11 +1,13 @@
 package me.anticode.ascendant_arcana.mixin;
 
-import me.anticode.ascendant_arcana.logic.RemovedRegistryEntry;
+import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.HolderSet;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,14 +21,19 @@ public abstract class HolderReferenceMixin<T> {
     private ResourceKey<T> key;
 
     @Shadow
-    public abstract boolean canSerializeIn(HolderOwner<T> owner);
+    @Final
+    private HolderOwner<T> owner;
 
-    @Inject(method = "value", at = @At("HEAD"), cancellable = true)
+    @Shadow
+    @Nullable
+    private T value;
+
+    @Inject(method = {"value", "key", "isBound"}, at = @At("HEAD"), cancellable = true)
     private void disableEnchantments(CallbackInfoReturnable<T> cir) {
-        if (key != null && canSerializeIn((HolderOwner<T>) BuiltInRegistries.ENCHANTMENT.holderOwner())) {
-            RemovedRegistryEntry removedEntry = RemovedRegistryEntry.getFromId(key.location());
-            if (removedEntry != null) {
-                cir.setReturnValue((T) removedEntry.enchantment());
+        if (owner.equals(AArcanaEnchantmentHelper.HOLDER_OWNER)) {
+            if (key == null || value == null) {
+                key = (ResourceKey<T>) AArcanaEnchantmentHelper.EMPTY_ENCHANTMENT;
+                value = (T) new Enchantment.Builder(Enchantment.definition(HolderSet.empty(), 1, 1, Enchantment.constantCost(0), Enchantment.constantCost(0), 0)).build(AArcanaEnchantmentHelper.EMPTY_ENCHANTMENT.location());
             }
         }
     }

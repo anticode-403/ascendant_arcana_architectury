@@ -13,6 +13,6 @@ public class LivingEntityMixin {
     @Inject(method = "createLivingAttributes", at = @At("RETURN"))
     private static void createLivingAttributes(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
         if (!AArcanaAttributes.DAMAGE_TAKEN.isPresent()) AArcanaAttributes.initialize();
-        cir.getReturnValue().add(AArcanaAttributes.PROTECTION.get()).add(AArcanaAttributes.DAMAGE_TAKEN.get()).add(AArcanaAttributes.DRAW_SPEED.get());
+        cir.getReturnValue().add(AArcanaAttributes.PROTECTION).add(AArcanaAttributes.DAMAGE_TAKEN).add(AArcanaAttributes.DRAW_SPEED);
     }
 }

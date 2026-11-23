@@ -14,7 +14,6 @@ import me.anticode.ascendant_arcana.client.emi.recipes.*;
 import me.anticode.ascendant_arcana.init.AArcanaBlocks;
 import me.anticode.ascendant_arcana.init.AArcanaItems;
 import me.anticode.ascendant_arcana.init.AArcanaRecipes;
-import me.anticode.ascendant_arcana.init.AArcanaTags;
 import me.anticode.ascendant_arcana.item.RelicItem;
 import me.anticode.ascendant_arcana.recipe.EnchantmentRecipe;
 import me.anticode.ascendant_arcana.recipe.InfusionRecipe;
@@ -22,14 +21,13 @@ import me.anticode.ascendant_arcana.recipe.RelicCraftingRecipe;
 import me.anticode.ascendant_arcana.recipe.UniversalRepairRecipe;
 import me.anticode.ascendant_arcana.relics.RelicEntry;
 import me.anticode.ascendant_arcana.relics.RelicRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Blocks;
 
@@ -39,32 +37,32 @@ import java.util.Map;
 
 @EmiEntrypoint
 public class AscendantArcanaEmi implements EmiPlugin {
-    public static final ResourceLocation EMI_SPRITES = new ResourceLocation(AscendantArcana.MOD_ID, "textures/gui/emi_elements.png");
+    public static final ResourceLocation EMI_SPRITES = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/emi_elements.png");
     public static final EmiStack ENCHANTING_TABLE = EmiStack.of(Blocks.ENCHANTING_TABLE);
     public static final EmiStack COPPER_ENCHANTING_TABLE = EmiStack.of(AArcanaBlocks.COPPER_ENCHANTING_TABLE.get());
-    public static final EmiRecipeCategory ENCHANTING = new EmiRecipeCategory(new ResourceLocation(AscendantArcana.MOD_ID, "enchanting"), COPPER_ENCHANTING_TABLE, new EmiTexture(EMI_SPRITES, 0, 0, 16, 16));
+    public static final EmiRecipeCategory ENCHANTING = new EmiRecipeCategory(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "enchanting"), COPPER_ENCHANTING_TABLE, new EmiTexture(EMI_SPRITES, 0, 0, 16, 16));
 
     @Override
     public void register(EmiRegistry emiRegistry) {
-        emiRegistry.setDefaultComparison(AArcanaItems.RELIC.get(), Comparison.compareNbt());
+        emiRegistry.setDefaultComparison(AArcanaItems.RELIC.get(), Comparison.compareComponents());
 
         emiRegistry.addCategory(ENCHANTING);
         emiRegistry.addWorkstation(ENCHANTING, COPPER_ENCHANTING_TABLE);
         emiRegistry.addWorkstation(ENCHANTING, ENCHANTING_TABLE);
 
         RecipeManager manager = emiRegistry.getRecipeManager();
-        for (EnchantmentRecipe recipe : manager.getAllRecipesFor(AArcanaRecipes.ENCHANTMENT_RECIPE_TYPE.get())) {
+        for (RecipeHolder<EnchantmentRecipe> recipe : manager.getAllRecipesFor(AArcanaRecipes.ENCHANTMENT_RECIPE_TYPE.get())) {
             int i = 1;
-            for (EnchantmentRecipe.EnchantmentLevelRecipe level : recipe.getLevels()) {
+            for (EnchantmentRecipe.EnchantmentLevelRecipe level : recipe.value().levels()) {
                 emiRegistry.addRecipe(new EmiEnchantmentLevelRecipe(recipe, level, i));
                 i++;
             }
         }
-        for (UniversalRepairRecipe repairRecipe : manager.getAllRecipesFor(AArcanaRecipes.REPAIR_RECIPE_TYPE.get())) {
+        for (RecipeHolder<UniversalRepairRecipe> repairRecipe : manager.getAllRecipesFor(AArcanaRecipes.REPAIR_RECIPE_TYPE.get())) {
             emiRegistry.addRecipe(new EmiUniversalRepairRecipe(repairRecipe, emiRegistry));
         }
-        for (CraftingRecipe recipe : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
-            if (recipe instanceof RelicCraftingRecipe relicRecipe) {
+        for (RecipeHolder<CraftingRecipe> recipe : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
+            if (recipe.value() instanceof RelicCraftingRecipe relicRecipe) {
                 List<EmiIngredient> ingredients = relicRecipe.getIngredients().stream().map((ingredient) -> {
                     if (ingredient.test(new ItemStack(AArcanaItems.RELIC.get()))) {
                         ItemStack stack = relicRecipe.getOutput().copy();
@@ -75,25 +73,25 @@ public class AscendantArcanaEmi implements EmiPlugin {
                 }).toList();
                 ItemStack outputStack = relicRecipe.getOutput().copy();
                 RelicItem.writeRelicData(outputStack, RelicItem.getRelicType(outputStack), RelicItem.getRelicStrength(outputStack));
-                emiRegistry.addRecipe(new EmiCraftingRecipe(ingredients, EmiStack.of(outputStack), relicRecipe.getId(), true));
+                emiRegistry.addRecipe(new EmiCraftingRecipe(ingredients, EmiStack.of(outputStack), recipe.id(), true));
             }
         }
-        for (SmithingRecipe recipe : manager.getAllRecipesFor(RecipeType.SMITHING)) {
-            if (recipe instanceof InfusionRecipe infusionRecipe) {
+        for (RecipeHolder<SmithingRecipe> recipe : manager.getAllRecipesFor(RecipeType.SMITHING)) {
+            if (recipe.value() instanceof InfusionRecipe infusionRecipe) {
                 Map<ResourceLocation, RelicEntry> relicEntryMap = RelicRegistry.getAll();
                 List<RelicEntry> relicEntries = relicEntryMap.values().stream().toList();
                 for (int i = 0; i < relicEntryMap.size(); i++) {
                     RelicEntry relicType = relicEntries.get(i);
                     ItemStack stack = new ItemStack(AArcanaItems.RELIC.get());
                     RelicItem.writeRelicData(stack, relicType, 1);
-                    emiRegistry.addRecipe(new EmiInfusionRecipe(infusionRecipe, stack));
+                    emiRegistry.addRecipe(new EmiInfusionRecipe(infusionRecipe, recipe.id(), stack));
                 }
             }
         }
         for (Item item : BuiltInRegistries.ITEM) {
             List<Enchantment> targetedEnchantments = new ArrayList<>();
             List<Enchantment> universalEnchantments = new ArrayList<>();
-            for (Enchantment enchantment : BuiltInRegistries.ENCHANTMENT.stream().toList()) {
+            for (Enchantment enchantment : Minecraft.getInstance().level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).stream().toList()) {
                 try {
                     if (enchantment.canEnchant(ItemStack.EMPTY)) {
                         universalEnchantments.add(enchantment);
@@ -119,7 +117,7 @@ public class AscendantArcanaEmi implements EmiPlugin {
                         acceptableEnchantments++;
                     }
                 }
-                emiRegistry.addRecipe(new EmiGrindstoneScrapRecipe(item, new ResourceLocation(AscendantArcana.MOD_ID, "/grindstone/scrap/").withSuffix(BuiltInRegistries.ITEM.getKey(item).getPath())));
+                emiRegistry.addRecipe(new EmiGrindstoneScrapRecipe(item, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "/grindstone/scrap/").withSuffix(BuiltInRegistries.ITEM.getKey(item).getPath())));
             }
         }
 

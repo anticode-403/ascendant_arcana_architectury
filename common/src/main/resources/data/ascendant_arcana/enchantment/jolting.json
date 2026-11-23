@@ -1,6 +1,6 @@
 {
   "description": {
-    "translation": "enchantment.ascendant_arcana.jolting"
+    "translate": "enchantment.ascendant_arcana.jolting"
   },
   "supported_items": "#minecraft:enchantable/sword",
   "exclusive_set": "#ascendant_arcana:sword_elemental",

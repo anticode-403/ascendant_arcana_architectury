@@ -1,7 +1,8 @@
 package me.anticode.ascendant_arcana.mixin;
 
-import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
+import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
 import me.anticode.ascendant_arcana.init.AArcanaMobEffects;
+import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -34,11 +34,11 @@ public class ItemMixin {
         if (!(user instanceof Player player)) return;
         int usageTicks = 72000 - remainingUseTicks;
         if ((Object) this instanceof ShieldItem) {
-            if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.CLEANSE.get(), stack) > 0) {
+            if (AArcanaEnchantmentHelper.getItemEffect(stack, AArcanaEnchantmentEffects.CLEANSE.get()) != null) {
                 if (usageTicks >= 20 && !user.getActiveEffects().isEmpty()) {
                     boolean cleanse = false;
                     for (MobEffectInstance statusEffect : user.getActiveEffects()) {
-                        if (!statusEffect.getEffect().isBeneficial()) cleanse = true;
+                        if (!statusEffect.getEffect().value().isBeneficial()) cleanse = true;
                     }
                     if (!cleanse) return;
                     user.removeAllEffects();
@@ -46,7 +46,7 @@ public class ItemMixin {
                     player.getCooldowns().addCooldown(stack.getItem(), 200);
                     level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, player.getSoundSource(), 0.7F, 2);
                 }
-            } else if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SONIC_BLAST.get(), stack) > 0) {
+            } else if (AArcanaEnchantmentHelper.getItemEffect(stack, AArcanaEnchantmentEffects.SONIC_BLAST.get()) != null) {
                 if (usageTicks == 20) {
                     level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, player.getSoundSource(), 2F, 0.8F);
                 } else if (usageTicks >= 54) {
@@ -68,10 +68,10 @@ public class ItemMixin {
                     player.getCooldowns().addCooldown(stack.getItem(), 600);
                 }
             }
-        } else if (stack.getItem() instanceof BowItem bowItem) {
-            if (EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.PREPARED_SHOT.get(), stack) > 0) {
-                if (!user.hasEffect(AArcanaMobEffects.PREPARED.get()) && bowItem.getPowerForTime(usageTicks - 20) >= 1F) { // 1 full second over draw time
-                    user.addEffect(new MobEffectInstance(AArcanaMobEffects.PREPARED.get(), 40, 0, false, false, true));
+        } else if (stack.getItem() instanceof BowItem) {
+            if (AArcanaEnchantmentHelper.getItemEffect(stack, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) != null) {
+                if (!user.hasEffect(AArcanaMobEffects.PREPARED) && BowItem.getPowerForTime(usageTicks - 20) >= 1F) { // 1 full second over draw time
+                    user.addEffect(new MobEffectInstance(AArcanaMobEffects.PREPARED, 40, 0, false, false, true));
                 }
             }
         }
@@ -79,13 +79,13 @@ public class ItemMixin {
 
     @Inject(method = "getBarWidth", at = @At("HEAD"), cancellable = true)
     private void fixItemBarWithDurabilityRelic(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        if (!RelicHelper.containsAnyOfType(RelicTypes.DURABILITY, stack.getTag())) return;
+        if (!RelicHelper.containsAnyOfType(RelicTypes.DURABILITY, stack)) return;
         cir.setReturnValue(Math.round(13.0F - (float)stack.getDamageValue() * 13.0F / (float)stack.getMaxDamage()));
     }
 
     @Inject(method = "getBarColor", at = @At("HEAD"), cancellable = true)
     private void fixItemBarColorWithDurabilityRelic(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        if (!RelicHelper.containsAnyOfType(RelicTypes.DURABILITY, stack.getTag())) return;
+        if (!RelicHelper.containsAnyOfType(RelicTypes.DURABILITY, stack)) return;
         float f = Math.max(0.0F, ((float)stack.getMaxDamage() - (float)stack.getDamageValue()) / (float)stack.getMaxDamage());
         cir.setReturnValue(Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F));
     }

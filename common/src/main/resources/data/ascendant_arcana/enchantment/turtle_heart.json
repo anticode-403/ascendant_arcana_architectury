@@ -1,0 +1,32 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.turtle_heart"
+  },
+  "supported_items": "#minecraft:enchantable/chest_armor",
+  "primary_items": "#minecraft:enchantable/chest_armor",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 8,
+  "slots": [
+    "chest"
+  ],
+  "effects": {
+    "ascendant_arcana:turtle_heart": {},
+    "minecraft:attributes": [
+      {
+        "attribute": "ascendant_arcana:damage_taken",
+        "id": "ascendant_arcana:damage_taken",
+        "amount": -0.25,
+        "operation": "add_multiplied_total"
+      }
+    ]
+  }
+}

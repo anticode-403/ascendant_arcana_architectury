@@ -3,84 +3,65 @@ package me.anticode.ascendant_arcana.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
-import me.anticode.ascendant_arcana.logic.RelicHelper;
-import me.anticode.ascendant_arcana.logic.RemovedRegistryEntry;
-import me.anticode.ascendant_arcana.relics.RelicTypes;
-import net.minecraft.util.Mth;
+import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Stream;
 
 @Mixin(EnchantmentHelper.class)
 public class EnchantmentHelperMixin {
-    @Unique
-    private static ItemStack cachedStack = null;
-
-    @ModifyVariable(method = "setEnchantments", at = @At(value = "HEAD"), argsOnly = true)
-    private static Map<Enchantment, Integer> disableEnchantments(Map<Enchantment, Integer> value, Map<Enchantment, Integer> map, ItemStack stack) {
-        Map<Enchantment, Integer> newMap = new LinkedHashMap<>();
-        for (Enchantment enchantment : value.keySet()) {
-            if (AArcanaEnchantmentHelper.isEnchantmentEnabled(enchantment)) {
-                newMap.put(enchantment, value.get(enchantment));
-            } else {
-                Enchantment replacement = AArcanaEnchantmentHelper.getReplacement(enchantment, stack);
-                if (replacement != null) {
-                    newMap.put(replacement, Math.min(replacement.getMaxLevel(), value.get(enchantment)));
-                }
-            }
-        }
-        return newMap;
-    }
-
     @ModifyReturnValue(method = "getItemEnchantmentLevel", at = @At("RETURN"))
-    private static int disableDisabledEnchantmentFunctionality(int original, @Local(argsOnly = true) Enchantment enchantment) {
-        if (RemovedRegistryEntry.getFromEnchantment(enchantment) != null) {
+    private static int disableDisabledEnchantmentFunctionality(int original, @Local(argsOnly = true) Holder<Enchantment> holder) {
+        if (!AArcanaEnchantmentHelper.isEnchantmentEnabled(holder)) {
             return 0;
         }
         return original;
     }
 
     @Inject(method = "selectEnchantment", at = @At(value = "RETURN", ordinal = 1))
-    private static void enchantmentCapacity(RandomSource random, ItemStack stack, int level, boolean treasureAllowed, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
+    private static void enchantmentCapacity(RandomSource randomSource, ItemStack itemStack, int level, Stream<Holder<Enchantment>> stream, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
         for (int i = cir.getReturnValue().size() - 1; i >= 0; i--) {
             EnchantmentInstance entry = cir.getReturnValue().get(i);
-            if (AArcanaEnchantmentHelper.getEnchantmentUsage(stack) + (AArcanaEnchantmentHelper.getEnchantmentCost(entry.enchantment) * entry.level) > AArcanaEnchantmentHelper.getEnchantmentCapacity(stack)) {
+            if (AArcanaEnchantmentHelper.getEnchantmentUsage(itemStack) + (AArcanaEnchantmentHelper.getEnchantmentCost(entry.enchantment) * entry.level) > AArcanaEnchantmentHelper.getEnchantmentCapacity(itemStack)) {
                 cir.getReturnValue().remove(i);
             }
         }
     }
 
-    @Inject(method = "setEnchantments", at = @At("HEAD"))
-    private static void enchantmentCapacity(Map<Enchantment, Integer> enchantments, ItemStack stack, CallbackInfo ci) {
-        cachedStack = stack;
-    }
-
     @ModifyVariable(method = "setEnchantments", at = @At("HEAD"), argsOnly = true)
-    private static Map<Enchantment, Integer> enchantmentCapacity(Map<Enchantment, Integer> value) {
-        Map<Enchantment, Integer> newMap = new LinkedHashMap<>();
+    private static ItemEnchantments enchantmentCapacity(ItemEnchantments itemEnchantments, @Local(argsOnly = true) ItemStack itemStack) {
+        ItemEnchantments.Mutable newEnchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        for (Holder<Enchantment> enchantment : itemEnchantments.keySet()) {
+            if (AArcanaEnchantmentHelper.isEnchantmentEnabled(enchantment)) {
+                newEnchantments.set(enchantment, itemEnchantments.getLevel(enchantment));
+            } else {
+                Holder<Enchantment> replacement = AArcanaEnchantmentHelper.getReplacement(enchantment, itemStack);
+                if (replacement != null) {
+                    newEnchantments.set(replacement, Math.min(replacement.value().getMaxLevel(), itemEnchantments.getLevel(enchantment)));
+                }
+
+            }
+        }
         int runningTotal = 0;
-        for (Enchantment enchantment : value.keySet()) {
-            int enchantCost = AArcanaEnchantmentHelper.getEnchantmentCost(enchantment) * value.get(enchantment);
-            if (runningTotal + enchantCost <= AArcanaEnchantmentHelper.getEnchantmentCapacity(cachedStack)) {
-                newMap.put(enchantment, value.get(enchantment));
+        ItemEnchantments replaced = newEnchantments.toImmutable();
+        for (Holder<Enchantment> enchantment : replaced.keySet()) {
+            int enchantCost = AArcanaEnchantmentHelper.getEnchantmentCost(enchantment) * replaced.getLevel(enchantment);
+            if (runningTotal + enchantCost <= AArcanaEnchantmentHelper.getEnchantmentCapacity(itemStack)) {
+                newEnchantments.set(enchantment, replaced.getLevel(enchantment));
                 runningTotal += enchantCost;
             }
         }
-        cachedStack = null;
-        return newMap;
+        return newEnchantments.toImmutable();
     }
 }

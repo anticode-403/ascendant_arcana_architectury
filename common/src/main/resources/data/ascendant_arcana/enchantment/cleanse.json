@@ -1,0 +1,24 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.cleanse"
+  },
+  "supported_items": "#ascendant_arcana:enchantable/shield",
+  "primary_items": "#ascendant_arcana:enchantable/shield",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "hand"
+  ],
+  "effects": {
+    "ascendant_arcana:cleanse": {}
+  }
+}

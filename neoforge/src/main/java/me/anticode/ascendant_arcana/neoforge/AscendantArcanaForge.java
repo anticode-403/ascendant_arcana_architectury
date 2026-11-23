@@ -2,20 +2,17 @@ package me.anticode.ascendant_arcana.neoforge;
 
 import dev.architectury.networking.NetworkManager;
 import me.anticode.ascendant_arcana.AscendantArcana;
-import dev.architectury.platform.forge.EventBuses;
 import me.anticode.ascendant_arcana.api.ItemEntryAccess;
 import me.anticode.ascendant_arcana.api.LeafEntryAccess;
 import me.anticode.ascendant_arcana.client.AscendantArcanaClient;
 import me.anticode.ascendant_arcana.client.model.entity.GlacioclasmModel;
 import me.anticode.ascendant_arcana.client.model.entity.LightningTurretModel;
-import me.anticode.ascendant_arcana.client.model.entity.SingularityModel;
+import me.anticode.ascendant_arcana.client.model.entity.WhirlpoolModel;
 import me.anticode.ascendant_arcana.client.render.entity.BlazeboltEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.GlacioclasmEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.LightningTurretEntityRenderer;
-import me.anticode.ascendant_arcana.client.render.entity.SingularityEntityRenderer;
+import me.anticode.ascendant_arcana.client.render.entity.WhirlpoolEntityRenderer;
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
-import me.anticode.ascendant_arcana.neoforge.api.LootPoolAccess;
-import me.anticode.ascendant_arcana.neoforge.api.LootTableAccess;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.loot.PopulateRelicLootFunction;
 import me.anticode.ascendant_arcana.networking.RelicRegistrySync;
@@ -44,19 +41,7 @@ import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunctio
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AddPackFindersEvent;
-import net.minecraftforge.event.LootTableLoadEvent;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.fml.common.Mod;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -195,14 +180,14 @@ public final class AscendantArcanaForge {
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(AArcanaBlocks.COPPER_ENCHANTING_TABLE_BLOCK_ENTITY.get(), EnchantTableRenderer::new);
             event.registerEntityRenderer(AArcanaEntities.BLAZEBOLT_ENTITY.get(), BlazeboltEntityRenderer::new);
-            event.registerEntityRenderer(AArcanaEntities.SINGULARITY_ENTITY.get(), SingularityEntityRenderer::new);
+            event.registerEntityRenderer(AArcanaEntities.WHIRLPOOL_ENTITY.get(), WhirlpoolEntityRenderer::new);
             event.registerEntityRenderer(AArcanaEntities.LIGHTNING_TURRET_ENTITY.get(), LightningTurretEntityRenderer::new);
             event.registerEntityRenderer(AArcanaEntities.GLACIOCLASM_ENTITY.get(), GlacioclasmEntityRenderer::new);
         }
 
         @SubscribeEvent
         public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-            event.registerLayerDefinition(SingularityModel.LAYER_LOCATION, SingularityModel::createBodyLayer);
+            event.registerLayerDefinition(WhirlpoolModel.LAYER_LOCATION, WhirlpoolModel::createBodyLayer);
             event.registerLayerDefinition(LightningTurretModel.LAYER_LOCATION, LightningTurretModel::createBodyLayer);
             event.registerLayerDefinition(GlacioclasmModel.LAYER_LOCATION, GlacioclasmModel::createBodyLayer);
         }

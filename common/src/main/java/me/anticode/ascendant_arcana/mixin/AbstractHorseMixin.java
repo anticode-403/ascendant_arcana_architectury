@@ -24,26 +24,26 @@ public class AbstractHorseMixin implements AArcanaHorse {
     protected SimpleContainer inventory;
 
     @Unique
-    private boolean chargingMaxSpeed = false;
+    private boolean ascendant_arcana$chargingMaxSpeed = false;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void ascendant_arcana$clearCharging(CallbackInfo ci) {
         if (!(((Object) this) instanceof Horse horse) || horse.level().isClientSide()) return;
-        if (!chargingMaxSpeed && !horse.getAttributes().hasModifier(Attributes.MOVEMENT_SPEED, ChargingEffect.CHARGING_ID)) return;
+        if (!ascendant_arcana$chargingMaxSpeed && !horse.getAttributes().hasModifier(Attributes.MOVEMENT_SPEED, ChargingEffect.CHARGING_ID)) return;
         if (AArcanaEnchantmentHelper.getItemEffect(inventory.getItem(1), AArcanaEnchantmentEffects.PRESERVE_CHARGING.get()) != null) return;
 
         horse.getAttributes().getInstance(Attributes.MOVEMENT_SPEED).removeModifier(ChargingEffect.CHARGING_ID);
-        chargingMaxSpeed = false;
+        ascendant_arcana$chargingMaxSpeed = false;
         NetworkManager.sendToPlayers(((ServerLevel) horse.level()).players(), new ChargingSync(horse.getId(), false));
     }
 
     @Override
     public void ascendant_arcana$setCharging(boolean status) {
-        chargingMaxSpeed = status;
+        ascendant_arcana$chargingMaxSpeed = status;
     }
 
     @Override
     public boolean ascendant_arcana$getCharging() {
-        return chargingMaxSpeed;
+        return ascendant_arcana$chargingMaxSpeed;
     }
 }

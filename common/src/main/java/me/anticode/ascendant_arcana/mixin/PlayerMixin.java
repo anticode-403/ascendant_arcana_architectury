@@ -1,15 +1,12 @@
 package me.anticode.ascendant_arcana.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import dev.architectury.event.EventResult;
 import dev.architectury.networking.NetworkManager;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.api.AArcanaPlayer;
-import me.anticode.ascendant_arcana.enchantment.effects.DamageTakenConditionalEffect;
-import me.anticode.ascendant_arcana.entity.GlacioclasmEntity;
+import me.anticode.ascendant_arcana.init.AArcanaDataComponents;
 import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
-import me.anticode.ascendant_arcana.init.AArcanaEnchantments;
 import me.anticode.ascendant_arcana.init.AArcanaMobEffects;
 import me.anticode.ascendant_arcana.init.AArcanaSoundEvents;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
@@ -22,12 +19,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Inventory;
@@ -36,10 +30,6 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
@@ -49,11 +39,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Predicate;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer {
@@ -107,15 +92,15 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
 
     @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
     private float applyHasteBonus(float original) {
-        return (float) RelicHelper.applyAllRelicsOfType(RelicTypes.HASTE, original, ((Player)(Object)this).getMainHandItem().getTag());
+        return (float) RelicHelper.applyAllRelicsOfType(RelicTypes.HASTE, original, ((Player)(Object)this).getMainHandItem());
     }
 
     @ModifyReturnValue(method = "getAttackStrengthScale", at = @At("RETURN"))
     private float modifyAttackCooldownProgress(float original) {
         ItemStack mainStack = getMainHandItem();
-        if (mainStack.getItem() instanceof TieredItem && mainStack.hasTag()) {
-            if (RelicHelper.containsAnyOfType(RelicTypes.HASTE, mainStack.getTag())) {
-                float hasteMultiplier = 1 + ((float) RelicHelper.getAllRawBonusesOfType(RelicTypes.HASTE, mainStack.getTag()) / 2);
+        if (mainStack.getItem() instanceof TieredItem && mainStack.has(AArcanaDataComponents.RELICS.get())) {
+            if (RelicHelper.containsAnyOfType(RelicTypes.HASTE, mainStack)) {
+                float hasteMultiplier = 1 + ((float) RelicHelper.getAllRawBonusesOfType(RelicTypes.HASTE, mainStack) / 2);
                 if (original * hasteMultiplier > 1) return 1;
                 return original * hasteMultiplier;
             }

@@ -1,6 +1,6 @@
 {
   "description": {
-    "translation": "enchantment.ascendant_arcana.allegro"
+    "translate": "enchantment.ascendant_arcana.allegro"
   },
   "supported_items": "#minecraft:enchantable/sword",
   "weight": 4,

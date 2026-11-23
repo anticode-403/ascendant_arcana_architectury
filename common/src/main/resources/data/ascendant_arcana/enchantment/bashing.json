@@ -1,0 +1,33 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.bashing"
+  },
+  "supported_items": "#ascendant_arcana:enchantable/shield",
+  "primary_items": "#ascendant_arcana:enchantable/shield",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "hand"
+  ],
+  "effects": {
+    "ascendant_arcana:bashing_distance": {
+      "type": "minecraft:linear",
+      "base": 3,
+      "per_level_above_first": 2
+    },
+    "ascendant_arcana:bashing_knockback": {
+      "type": "minecraft:linear",
+      "base": 0.8,
+      "per_level_above_first": 0.6
+    }
+  }
+}

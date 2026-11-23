@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class TridentItemMixin {
     @ModifyVariable(method = "releaseUsing", at = @At("HEAD"), argsOnly = true)
     private int modifyUseTime(int i, @Local(argsOnly = true) ItemStack itemStack) {
-        float hasteMultiplier = (float) RelicHelper.applyAllRelicsOfType(RelicTypes.HASTE, 1, itemStack.getTag())/2;
+        float hasteMultiplier = (float) RelicHelper.applyAllRelicsOfType(RelicTypes.HASTE, 1, itemStack)/2;
         int useDuration = 72000 - i;
         return 72000 - Mth.ceil(useDuration * hasteMultiplier);
     }

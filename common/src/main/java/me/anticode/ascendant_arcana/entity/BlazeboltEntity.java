@@ -1,7 +1,12 @@
 package me.anticode.ascendant_arcana.entity;
 
 import me.anticode.ascendant_arcana.init.AArcanaDamage;
+import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
 import me.anticode.ascendant_arcana.init.AArcanaEntities;
+import me.anticode.ascendant_arcana.init.AArcanaSoundEvents;
+import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
+import me.anticode.ascendant_arcana.logic.RelicHelper;
+import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -9,12 +14,15 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -29,10 +37,10 @@ public class BlazeboltEntity extends AbstractArrow {
     public final int maxLife = 10;
     public int life;
     public Vec3 directionVec;
-    public static EntityDataAccessor<Float> x = SynchedEntityData.defineId(BlazeboltEntity.class, EntityDataSerializers.FLOAT);
-    public static EntityDataAccessor<Float> y = SynchedEntityData.defineId(BlazeboltEntity.class, EntityDataSerializers.FLOAT);
-    public static EntityDataAccessor<Integer> length = SynchedEntityData.defineId(BlazeboltEntity.class, EntityDataSerializers.INT);
-    public static EntityDataAccessor<Integer> maxLength = SynchedEntityData.defineId(BlazeboltEntity.class, EntityDataSerializers.INT);
+    public static EntityDataAccessor<Float> X = SynchedEntityData.defineId(BlazeboltEntity.class, EntityDataSerializers.FLOAT);
+    public static EntityDataAccessor<Float> Y = SynchedEntityData.defineId(BlazeboltEntity.class, EntityDataSerializers.FLOAT);
+    public static EntityDataAccessor<Integer> LENGTH = SynchedEntityData.defineId(BlazeboltEntity.class, EntityDataSerializers.INT);
+    public static EntityDataAccessor<Integer> MAX_LENGTH = SynchedEntityData.defineId(BlazeboltEntity.class, EntityDataSerializers.INT);
 
     private final Set<Entity> hitEntities = new HashSet<>(), killedEntities = new HashSet<>();
 
@@ -42,30 +50,55 @@ public class BlazeboltEntity extends AbstractArrow {
         noCulling = true;
     }
 
-    public BlazeboltEntity(Level level, LivingEntity owner, int length, float damage, float pitch, float yaw) {
+    public BlazeboltEntity(LivingEntity owner, Level level, ItemStack weaponStack) {
         super(AArcanaEntities.BLAZEBOLT_ENTITY.get(), owner, level, ItemStack.EMPTY, ItemStack.EMPTY);
-        life = maxLife;
-        noCulling = true;
-        setPos(owner.getX(), owner.getEyeY() - 0.3, owner.getZ());
-        setBaseDamage(damage);
-        entityData.set(x, pitch);
-        entityData.set(y, yaw);
-        directionVec = Vec3.directionFromRotation(entityData.get(x), entityData.get(y));
-        entityData.set(maxLength, length);
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(x, 0F);
-        builder.define(y, 0F);
-        builder.define(length, 0);
-        builder.define(maxLength, 256);
+        builder.define(X, 0F);
+        builder.define(Y, 0F);
+        builder.define(LENGTH, 0);
+        builder.define(MAX_LENGTH, 256);
     }
 
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {
         return ItemStack.EMPTY;
+    }
+
+    @Override
+    public void shoot(double d, double e, double f, float g, float h) {
+        Vec3 direction = new Vec3(d, e, f);
+        LivingEntity owner = (LivingEntity) getOwner();
+        Level level = owner.level();
+        RandomSource random = owner.getRandom();
+        int maxLength = Mth.floor(AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.BLAZEBOLT_LENGTH.get()));
+        int damage = 8;
+
+        float damageMultiplier = AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
+        damageMultiplier += (float) RelicHelper.getAllRawBonusesOfType(RelicTypes.DAMAGE, getWeaponItem());
+        if (AArcanaEnchantmentHelper.getCrossbowMaxArrows(getWeaponItem()) > 0) {
+            maxLength /= 4;
+        } else if (!AArcanaEnchantmentHelper.getItemEffects(getWeaponItem(), EnchantmentEffectComponents.PROJECTILE_SPREAD).isEmpty()) {
+            maxLength /= 4;
+        }
+
+        float pitch = (float)(Mth.atan2(direction.x, direction.z) * (double)(180F / (float)Math.PI));
+        float yaw = (float)(Mth.atan2(direction.x, direction.z) * (double)(180F / (float)Math.PI));
+
+        life = maxLife;
+        noCulling = true;
+        setPos(owner.getX(), owner.getEyeY() - 0.3, owner.getZ());
+        setBaseDamage(damage * damageMultiplier);
+        entityData.set(X, pitch);
+        entityData.set(Y, yaw);
+        directionVec = Vec3.directionFromRotation(entityData.get(X), entityData.get(Y));
+        entityData.set(MAX_LENGTH, maxLength);
+
+        level.playSound(null, owner.getX(), owner.getY(), owner.getZ(),
+                AArcanaSoundEvents.BLAZEBOLT_SHOT.get(), owner.getSoundSource(), 1.0F, random.nextFloat() * 0.2F + 0.9F);
     }
 
     @Override
@@ -80,11 +113,11 @@ public class BlazeboltEntity extends AbstractArrow {
             return;
         }
         if (directionVec == null && life == maxLife) {
-            directionVec = Vec3.directionFromRotation(entityData.get(x), entityData.get(y));
+            directionVec = Vec3.directionFromRotation(entityData.get(X), entityData.get(Y));
         }
         if (life == maxLife) {
             Vec3 start = position(), end = start.add(directionVec);
-            while (step < entityData.get(maxLength)) {
+            while (step < entityData.get(MAX_LENGTH)) {
                 step++;
                 BlockHitResult hitResult = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.WATER, this));
                 Entity owner = getOwner();
@@ -107,7 +140,7 @@ public class BlazeboltEntity extends AbstractArrow {
                 start = end;
                 end = start.add(directionVec);
             }
-            entityData.set(length, step);
+            entityData.set(LENGTH, step);
             if (!level().isClientSide) {
                 level().gameEvent(GameEvent.PROJECTILE_LAND, end, GameEvent.Context.of(this));
             }
@@ -135,16 +168,16 @@ public class BlazeboltEntity extends AbstractArrow {
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
         life = nbt.getInt("Life");
-        entityData.set(x, nbt.getFloat("X"));
-        entityData.set(y, nbt.getFloat("Y"));
+        entityData.set(X, nbt.getFloat("X"));
+        entityData.set(Y, nbt.getFloat("Y"));
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putInt("Life", life);
-        nbt.putFloat("X", entityData.get(x));
-        nbt.putFloat("Y", entityData.get(y));
+        nbt.putFloat("X", entityData.get(X));
+        nbt.putFloat("Y", entityData.get(Y));
     }
 
     private boolean canEntityBeHit(Entity owner, Entity entity) {

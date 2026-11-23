@@ -19,22 +19,10 @@
     "mainhand"
   ],
   "effects": {
-    "minecraft:hit_block": [
+    "ascendant_arcana:projectile_block_hit": [
       {
         "effect": {
-          "type": "ascendant_arcana:evokers_wrath_effect"
-        },
-        "requirements": {
-          "condition": "minecraft:all_of",
-          "terms": [
-            {
-              "condition": "minecraft:entity_properties",
-              "entity": "this",
-              "predicate": {
-                "type": "minecraft:arrow"
-              }
-            }
-          ]
+          "type": "ascendant_arcana:evokers_wrath"
         }
       }
     ],
@@ -42,7 +30,7 @@
       {
         "affected": "victim",
         "effect": {
-          "type": "ascendant_arcana:evokers_wrath_effect"
+          "type": "ascendant_arcana:evokers_wrath"
         },
         "enchanted": "attacker",
         "requirements": {

@@ -111,7 +111,7 @@ public class ChainingLightningParticle extends Particle {
     }
 
     private static void drawVertex(PoseStack.Pose entry, VertexConsumer vertices, float x, float y, float z) {
-        vertices.vertex(entry.pose(), x, y, z).color(0.45F, 0.45F, 0.5F, 0.3F).endVertex();
+        vertices.addVertex(entry.pose(), x, y, z).setColor(0.45F, 0.45F, 0.5F, 0.3F);
     }
 
     public static class Provider implements ParticleProvider<ChainingLightningParticleOption> {

@@ -8,7 +8,6 @@ import dev.emi.emi.api.render.EmiTooltipComponents;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-import me.anticode.ascendant_arcana.init.AArcanaItems;
 import me.anticode.ascendant_arcana.init.AArcanaTags;
 import me.anticode.ascendant_arcana.item.RelicItem;
 import me.anticode.ascendant_arcana.recipe.InfusionRecipe;
@@ -30,15 +29,15 @@ public class EmiInfusionRecipe implements EmiRecipe {
     protected final List<EmiStack> addition;
     private final int uniq = new Random().nextInt();
 
-    public EmiInfusionRecipe(InfusionRecipe recipe, ItemStack relic) {
+    public EmiInfusionRecipe(InfusionRecipe recipe, ResourceLocation id, ItemStack relic) {
         // this is incredibly cursed
         this.recipe = recipe;
-        this.id = recipe.getId().withPrefix("/").withSuffix("/" + RelicRegistry.getId(RelicItem.getRelicType(relic)).getNamespace() + "/" + RelicRegistry.getId(RelicItem.getRelicType(relic)).getPath().toLowerCase());
-        this.template = EmiStack.of(BuiltInRegistries.ITEM.get(recipe.templateId));
+        this.id = id.withPrefix("/").withSuffix("/" + RelicRegistry.getId(RelicItem.getRelicType(relic)).getNamespace() + "/" + RelicRegistry.getId(RelicItem.getRelicType(relic)).getPath().toLowerCase());
+        this.template = EmiStack.of(recipe.template().value());
         this.input = EmiIngredient.of(Ingredient.of(BuiltInRegistries.ITEM.stream().filter((item) -> recipe.isBaseIngredient(new ItemStack(item)) && recipe.matches(new ItemStack(item), relic) && !item.getDefaultInstance().is(AArcanaTags.Items.INFUSION_BLACKLIST)).map(ItemStack::new)));
         List<EmiStack> relics = new ArrayList<>();
         relics.add(EmiStack.of(relic));
-        for (int i = 0; i < recipe.maxTier - 1; i++) {
+        for (int i = 0; i < recipe.maxTier() - 1; i++) {
             ItemStack newRelic = relic.copy();
             RelicItem.writeRelicData(newRelic, RelicItem.getRelicType(newRelic), i + 2);
             relics.add(EmiStack.of(newRelic));

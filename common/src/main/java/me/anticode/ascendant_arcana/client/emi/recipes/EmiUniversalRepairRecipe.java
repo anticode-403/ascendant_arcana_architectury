@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,12 +28,12 @@ public class EmiUniversalRepairRecipe implements EmiRecipe {
     private final float repairAmount;
     private final boolean addition;
 
-    public EmiUniversalRepairRecipe(UniversalRepairRecipe repairRecipe, EmiRegistry emiRegistry) {
-        this.resource = EmiIngredient.of(repairRecipe.getIngredient());
-        this.tools = BuiltInRegistries.ITEM.stream().filter(item -> item.getMaxDamage() > 0 && !item.getDefaultInstance().is(AArcanaTags.Items.RESTORINE_BLACKLIST) && !emiRegistry.isStackDisabled(EmiStack.of(item))).map(EmiStack::of).toList();
-        this.id = repairRecipe.getId();
-        this.repairAmount = repairRecipe.getRepairAmount();
-        this.addition = repairRecipe.getAddition();
+    public EmiUniversalRepairRecipe(RecipeHolder<UniversalRepairRecipe> repairRecipe, EmiRegistry emiRegistry) {
+        this.resource = EmiIngredient.of(repairRecipe.value().ingredient());
+        this.tools = BuiltInRegistries.ITEM.stream().filter(item -> item.getDefaultInstance().getMaxDamage() > 0 && !item.getDefaultInstance().is(AArcanaTags.Items.RESTORINE_BLACKLIST) && !emiRegistry.isStackDisabled(EmiStack.of(item))).map(EmiStack::of).toList();
+        this.id = repairRecipe.id();
+        this.repairAmount = repairRecipe.value().repairAmount();
+        this.addition = repairRecipe.value().addition();
     }
 
     @Override

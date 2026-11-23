@@ -17,6 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -30,11 +31,11 @@ public class LightningTurretEntity extends OwnedEntity {
         this.noPhysics = true;
     }
 
-    public LightningTurretEntity(Level level, LivingEntity livingEntity, Direction attachDir) {
+    public LightningTurretEntity(Level level, @Nullable LivingEntity livingEntity, Direction attachDir) {
         super(AArcanaEntities.LIGHTNING_TURRET_ENTITY.get(), level);
         life = 300;
         entityData.set(direction, attachDir);
-        setOwner(livingEntity);
+        if (livingEntity != null) setOwner(livingEntity);
         this.noPhysics = true;
     }
 
