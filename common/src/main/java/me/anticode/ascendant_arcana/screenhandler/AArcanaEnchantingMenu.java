@@ -115,7 +115,9 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
                         assert chiseledBookshelf != null;
                         for (int j = 0; j < chiseledBookshelf.getContainerSize(); j++) {
                             ItemStack itemStack1 = chiseledBookshelf.getItem(j);
-                            for (Object2IntMap.Entry<Holder<Enchantment>> enchantInstance : itemStack1.get(DataComponents.STORED_ENCHANTMENTS).entrySet()) {
+                            ItemEnchantments itemEnchantments = itemStack1.getEnchantments();
+                            if (itemEnchantments.isEmpty()) continue;
+                            for (Object2IntMap.Entry<Holder<Enchantment>> enchantInstance : itemEnchantments.entrySet()) {
                                 int base = AArcanaEnchantmentHelper.getEnchantmentCost(enchantInstance.getKey(), enchantInstance.getIntValue());
                                 if ((enchantInstance.getKey().is(EnchantmentTags.TREASURE) || AscendantArcana.config.books_remove_scrap_cost || AscendantArcana.config.books_tier_bypass != 0) && !unlockedTreasures.contains(enchantInstance.getKey())) {
                                     unlockedTreasures.add(enchantInstance.getKey());
