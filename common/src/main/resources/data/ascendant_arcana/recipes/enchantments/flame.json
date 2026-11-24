@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "minecraft:flame",
+  "required_power": 15,
   "levels": [
     {
       "level_cost": 2,

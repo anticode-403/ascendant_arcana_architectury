@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:stopping_power",
+  "required_power": 0,
   "levels": [
     {
       "level_cost": 3,

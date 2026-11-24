@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "minecraft:feather_falling",
+  "required_power": 10,
   "levels": [
     {
       "level_cost": 3,

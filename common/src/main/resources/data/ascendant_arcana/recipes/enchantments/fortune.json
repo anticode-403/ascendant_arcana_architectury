@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "minecraft:fortune",
+  "required_power": 50,
   "levels": [
     {
       "level_cost": 3,

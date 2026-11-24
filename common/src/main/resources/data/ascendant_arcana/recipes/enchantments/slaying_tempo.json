@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:slaying_tempo",
+  "required_power": 30,
   "levels": [
     {
       "level_cost": 6,

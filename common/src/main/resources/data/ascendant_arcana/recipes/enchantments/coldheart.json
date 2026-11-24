@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:coldheart",
+  "required_power": 100,
   "levels": [
     {
       "level_cost": 6,

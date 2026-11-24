@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:glacioclasm",
+  "required_power": 10,
   "levels": [
     {
       "level_cost": 3,

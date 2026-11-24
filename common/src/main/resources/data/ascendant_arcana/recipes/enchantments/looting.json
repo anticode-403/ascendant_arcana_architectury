@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "minecraft:looting",
+  "required_power": 75,
   "levels": [
     {
       "level_cost": 3,

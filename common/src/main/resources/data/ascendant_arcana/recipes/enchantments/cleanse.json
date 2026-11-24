@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:cleanse",
+  "required_power": 90,
   "levels": [
     {
       "level_cost": 3,

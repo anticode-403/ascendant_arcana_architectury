@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:surefoot",
+  "required_power": 30,
   "levels": [
     {
       "level_cost": 6,

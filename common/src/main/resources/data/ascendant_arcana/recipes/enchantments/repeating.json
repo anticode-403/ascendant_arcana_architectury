@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:repeating",
+  "required_power": 50,
   "levels": [
     {
       "level_cost": 4,

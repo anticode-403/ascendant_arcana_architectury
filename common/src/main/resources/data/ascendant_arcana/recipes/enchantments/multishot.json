@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "minecraft:multishot",
+  "required_power": 40,
   "levels": [
     {
       "level_cost": 2,

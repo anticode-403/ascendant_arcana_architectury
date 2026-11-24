@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:charging",
+  "required_power": 75,
   "levels": [
     {
       "level_cost": 6,

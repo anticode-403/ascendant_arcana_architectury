@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "minecraft:frost_walker",
+  "required_power": 0,
   "levels": [
     {
       "level_cost": 3,

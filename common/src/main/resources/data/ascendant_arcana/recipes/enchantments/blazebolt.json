@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "ascendant_arcana:blazebolt",
+  "required_power": 25,
   "levels": [
     {
       "level_cost": 6,

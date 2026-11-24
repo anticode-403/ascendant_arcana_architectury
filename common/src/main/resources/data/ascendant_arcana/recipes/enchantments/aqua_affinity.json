@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "minecraft:aqua_affinity",
+  "required_power": 10,
   "levels": [
     {
       "level_cost": 6,
