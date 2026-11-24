@@ -1,7 +1,9 @@
 {
   "type": "ascendant_arcana:haste",
-  "operation": "multiply_total",
-  "target": "tool",
+  "operation": "add_multiplied_total",
+  "slots": [
+    "hand"
+  ],
   "strengths": [
     0.1,
     0.2,

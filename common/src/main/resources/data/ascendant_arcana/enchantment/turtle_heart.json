@@ -22,7 +22,7 @@
     "ascendant_arcana:turtle_heart": {},
     "minecraft:attributes": [
       {
-        "attribute": "ascendant_arcana:damage_taken",
+        "attribute": "ascendant_arcana:generic.damage_taken",
         "id": "ascendant_arcana:damage_taken",
         "amount": -0.25,
         "operation": "add_multiplied_total"

@@ -1,7 +1,9 @@
 {
   "type": "ascendant_arcana:protection",
-  "target": "armor",
-  "operation": "multiply_total",
+  "slots": [
+    "armor"
+  ],
+  "operation": "add_multiplied_base",
   "strengths": [
     0.03,
     0.06,

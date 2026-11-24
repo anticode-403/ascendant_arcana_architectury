@@ -1,7 +1,9 @@
 {
   "type": "ascendant_arcana:damage",
-  "operation": "multiply_total",
-  "target": "tool",
+  "operation": "add_multiplied_total",
+  "slots": [
+    "mainhand"
+  ],
   "strengths": [
     0.10,
     0.16,

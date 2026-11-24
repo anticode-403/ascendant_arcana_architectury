@@ -1,6 +1,8 @@
 package me.anticode.ascendant_arcana.relics;
 
+import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
+import com.mojang.serialization.JsonOps;
 import dev.architectury.registry.CreativeTabRegistry;
 import io.netty.buffer.Unpooled;
 import me.anticode.ascendant_arcana.AscendantArcana;
@@ -34,7 +36,7 @@ public class RelicRegistry {
     }
 
     public static ResourceLocation getId(RelicEntry relicEntry) {
-        Optional<Map.Entry<ResourceLocation, RelicEntry>> entry = registrations.entrySet().stream().filter(e -> e.getValue() == relicEntry).findFirst();
+        Optional<Map.Entry<ResourceLocation, RelicEntry>> entry = registrations.entrySet().stream().filter(e -> e.getValue().equals(relicEntry)).findFirst();
         return entry.map(Map.Entry::getKey).orElse(null);
     }
 
@@ -60,7 +62,7 @@ public class RelicRegistry {
                 JsonReader reader = new JsonReader(new InputStreamReader(entry.getValue().open()));
                 String id = entry.getKey().toString().replace("relics/", "");
                 id = id.substring(0, id.lastIndexOf('.'));
-                registrations.put(ResourceLocation.tryParse(id), RelicEntry.fromJson(reader));
+                registrations.put(ResourceLocation.tryParse(id), RelicEntry.CODEC.codec().parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)).resultOrPartial().get());
                 createCreativeTab();
             } catch (Exception e) {
                 System.err.println("Failed to parse: " + entry.getKey());

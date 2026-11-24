@@ -1,7 +1,5 @@
 package me.anticode.ascendant_arcana.relics;
 
-import com.google.gson.Gson;
-import com.google.gson.stream.JsonReader;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -29,9 +27,5 @@ public record RelicEntry(ResourceLocation type, AttributeModifier.Operation oper
 
     public double applyOperation(double input, int strength) {
         return (operation == AttributeModifier.Operation.ADD_VALUE) ? input + strengths.get(strength - 1) : input * (1 + strengths.get(strength - 1));
-    }
-
-    public static RelicEntry fromJson(JsonReader reader) {
-        return new Gson().fromJson(reader, RelicEntry.class);
     }
 }

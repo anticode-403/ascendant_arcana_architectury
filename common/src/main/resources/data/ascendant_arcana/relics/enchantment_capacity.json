@@ -1,7 +1,9 @@
 {
   "type": "ascendant_arcana:enchantment_capacity",
-  "operation": "addition",
-  "target": "enchantable",
+  "operation": "add_value",
+  "slots": [
+    "any"
+  ],
   "strengths": [
     5,
     10,

@@ -11,6 +11,10 @@
           "predicate": {
             "items": "minecraft:blaze_rod"
           }
+        },
+        "effect": {
+          "type": "minecraft:set",
+          "value": 1
         }
       }
     ]

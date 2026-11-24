@@ -11,6 +11,10 @@
           "predicate": {
             "items": "minecraft:amethyst_shard"
           }
+        },
+        "effect": {
+          "type": "minecraft:set",
+          "value": 1
         }
       }
     ]

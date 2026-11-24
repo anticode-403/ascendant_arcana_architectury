@@ -1,7 +1,9 @@
 {
   "type": "ascendant_arcana:durability",
-  "target": "durability",
-  "operation": "addition",
+  "slots": [
+    "any"
+  ],
+  "operation": "add_value",
   "strengths": [
     600,
     1200,
