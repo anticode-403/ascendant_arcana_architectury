@@ -1,6 +1,7 @@
 package me.anticode.ascendant_arcana.effect;
 
 
+import me.anticode.ascendant_arcana.init.AArcanaDamage;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,7 +13,7 @@ public class EchoingDamageEffect extends MobEffect {
 
     @Override
     public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        return livingEntity.hurt(livingEntity.damageSources().magic(), 1 + amplifier);
+        return livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.ECHOING), 1 + amplifier);
     }
 
     @Override
