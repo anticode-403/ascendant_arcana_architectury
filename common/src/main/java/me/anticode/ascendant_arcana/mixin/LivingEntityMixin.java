@@ -10,7 +10,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -35,17 +34,12 @@ import java.util.*;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-    @Shadow
-    public abstract ItemStack getItemBySlot(EquipmentSlot slot);
 
     @Shadow
     public abstract AttributeMap getAttributes();
 
     @Shadow
     public abstract boolean hurt(DamageSource source, float amount);
-
-    @Shadow
-    public abstract void forceAddEffect(MobEffectInstance effect, @Nullable Entity source);
 
     @Shadow
     public abstract int getTicksUsingItem();
@@ -80,9 +74,6 @@ public abstract class LivingEntityMixin {
 
     @Unique
     private Map<TagKey<DamageType>, Integer> heartAttackers = new HashMap<>();
-
-    @Unique
-    private final Collection<Tuple<EquipmentSlot, ItemStack>> attributeStacks = new ArrayList<>();
 
     @Inject(method = "setLastHurtMob", at = @At("HEAD"))
     private void removeCrossCounterOnAttack(Entity entity, CallbackInfo ci) {
@@ -236,29 +227,11 @@ public abstract class LivingEntityMixin {
             } else {
                 heartAttackers = new HashMap<>();
             }
-            if (livingEntity.level().getGameTime() % 20 == 0 && getEffect(AArcanaMobEffects.ECHOING_DAMAGE) != null) {
-                MobEffectInstance instance = getEffect(AArcanaMobEffects.ECHOING_DAMAGE);
-                int damage = instance.getAmplifier();
-                hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.ECHOING), damage);
-            }
         }
     }
 
     @ModifyConstant(method = "isBlocking", constant = @Constant(intValue = 5))
     private int noShieldDelay(int value) {
         return 0;
-    }
-
-    @Unique
-    private boolean ascendant_arcana$hasStackEquipInSlot(ItemStack stack, EquipmentSlot slot) {
-        return getItemBySlot(slot).equals(stack);
-    }
-
-    @Unique
-    public boolean ascendant_arcana$missingAttributeStack(ItemStack stack) {
-        for(Tuple<EquipmentSlot, ItemStack> pair : attributeStacks) {
-            if(pair.getA().equals(stack)) return false;
-        }
-        return true;
     }
 }
