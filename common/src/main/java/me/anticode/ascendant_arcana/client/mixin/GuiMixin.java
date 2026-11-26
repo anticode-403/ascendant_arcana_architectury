@@ -84,8 +84,8 @@ public abstract class GuiMixin {
         if (!crossbowItem.isEmpty()) {
             int maxProjectiles = AArcanaEnchantmentHelper.getCrossbowMaxArrows(crossbowItem);
             int loadedProjectiles = ((CrossbowAccess) crossbowItem.getItem()).ascendant_arcana$getChargedProjectilesCount(crossbowItem);
-            int x = (minecraft.screen.width / 2) - (3 * maxProjectiles);
-            int y = (minecraft.screen.height / 2) + 16;
+            int x = (guiGraphics.guiWidth() / 2) - (3 * maxProjectiles);
+            int y = (guiGraphics.guiHeight() / 2) + 16;
             for (int i = 0; i < maxProjectiles; i++) {
                 boolean projectileLoaded = i < loadedProjectiles;
                 guiGraphics.blit(CROSSHAIR_INDICATORS, x + (i * 6), y, 0, projectileLoaded ? 4 : 0, 0, 4, 4, 16, 16);
@@ -105,16 +105,16 @@ public abstract class GuiMixin {
             progress = 0;
         }
         if (isChargingMovement) {
-            int x = (minecraft.screen.width / 2) - 20;
-            int y = (minecraft.screen.height / 2) - 9;
+            int x = (guiGraphics.guiWidth() / 2) - 20;
+            int y = (guiGraphics.guiHeight() / 2) - 9;
             for (int i = 0; i < 3; i++) {
                 guiGraphics.blit(CROSSHAIR_INDICATORS, x, y + (i * 7), 0, progress > (2 - i) ? 6 : 0, 4, 6, 5, 16, 16);
             }
         }
         float whirlwindCooldown = aPlayer.ascendant_arcana$getWhirlwindCooldown();
         if (whirlwindCooldown > 0) {
-            int x = (minecraft.screen.width / 2) + 13;
-            int y = (minecraft.screen.height / 2) - 2;
+            int x = (guiGraphics.guiWidth() / 2) + 13;
+            int y = (guiGraphics.guiHeight() / 2) - 2;
             int pixelCooldown = Mth.floor(whirlwindCooldown * 5);
             guiGraphics.blit(CROSSHAIR_INDICATORS, x, y, 0, 0, 9, 5, pixelCooldown, 16, 16);
             guiGraphics.blit(CROSSHAIR_INDICATORS, x, y + pixelCooldown, 0, 5, 9 + pixelCooldown, 5, 5 - pixelCooldown, 16, 16);
