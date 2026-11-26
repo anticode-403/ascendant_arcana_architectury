@@ -32,8 +32,8 @@ public record ProtectiveEchoEffect() implements DamageScalingEnchantmentEntityEf
         if (entity instanceof LivingEntity livingEntity) {
             if (livingEntity.hasEffect(AArcanaMobEffects.ECHOING_DAMAGE)) return false;
             int duration = 100 * Math.max((int)amount / 10, 1);
-            int strength = Math.max((int)amount / (duration / 20), 1);
-            livingEntity.forceAddEffect(new MobEffectInstance(AArcanaMobEffects.ECHOING_DAMAGE, duration + 20, strength), source.getEntity());
+            int amplifier = (int)amount / (duration / 20) - 1;
+            livingEntity.forceAddEffect(new MobEffectInstance(AArcanaMobEffects.ECHOING_DAMAGE, duration + 20, amplifier), source.getEntity());
             return true;
         }
         return false;
