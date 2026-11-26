@@ -72,9 +72,10 @@ public final class AscendantArcana {
             NetworkManager.registerS2CPayloadType(EnchantingScreenSync.TYPE, EnchantingScreenSync.CODEC);
             NetworkManager.registerS2CPayloadType(TridentSync.TYPE, TridentSync.CODEC);
             NetworkManager.registerS2CPayloadType(AddParticlesPacket.TYPE, AddParticlesPacket.CODEC);
+            NetworkManager.registerS2CPayloadType(ClientboundShieldBashPacket.TYPE, ClientboundShieldBashPacket.CODEC);
+            NetworkManager.registerS2CPayloadType(RelicRegistrySync.TYPE, RelicRegistrySync.CODEC);
             NetworkManager.registerS2CPayloadType(ChargingSync.TYPE, ChargingSync.CODEC);
             NetworkManager.registerS2CPayloadType(ClientboundWhirlwindSync.TYPE, ClientboundWhirlwindSync.CODEC);
-            NetworkManager.registerS2CPayloadType(ClientboundShieldBashPacket.TYPE, ClientboundShieldBashPacket.CODEC);
         }
 
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, EnchantingScreenRemoveRecipe.TYPE, EnchantingScreenRemoveRecipe.CODEC, (packet, packetContext) -> {

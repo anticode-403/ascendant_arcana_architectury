@@ -4,21 +4,19 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
+import me.anticode.ascendant_arcana.api.EnchantedArrow;
 import me.anticode.ascendant_arcana.api.EnchantedTrident;
 import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
-import me.anticode.ascendant_arcana.init.AArcanaMobEffects;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.networking.TridentSync;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -26,6 +24,7 @@ import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
@@ -41,9 +40,6 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
     @Shadow
     @Final
     private static EntityDataAccessor<Byte> ID_LOYALTY;
-
-    @Shadow
-    public abstract ItemStack getWeaponItem();
 
     @Unique
     private boolean ascendant_arcana$canStick = false;
@@ -133,8 +129,9 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
 
     @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
     private void readCustomDataFromNbt(CompoundTag nbt, CallbackInfo ci) {
-        if (AArcanaEnchantmentHelper.getItemEffect(getWeaponItem(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get()) != null) this.ascendant_arcana$canStick = true;
-        else if (AArcanaEnchantmentHelper.getItemEffect(getWeaponItem(), AArcanaEnchantmentEffects.TRIDENT_STICK_ON_HIT.get()) != null) {
+        ThrownTrident trident = (ThrownTrident) (Object)this;
+        if (AArcanaEnchantmentHelper.getItemEffect(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get()) != null) this.ascendant_arcana$canStick = true;
+        else if (AArcanaEnchantmentHelper.getItemEffect(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_ON_HIT.get()) != null) {
             this.ascendant_arcana$canStick = true;
             this.ascendant_arcana$stickOnHit = true;
         }
@@ -147,20 +144,22 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
 
     @Inject(method = "onHitEntity", at = @At("HEAD"), cancellable = true)
     private void onEntityHitHead(EntityHitResult entityHitResult, CallbackInfo ci) {
-        AbstractArrow projectile = (AbstractArrow)((Object)this);
-        if (ascendant_arcana$canStick) {
+        AbstractArrow projectile = (AbstractArrow)(Object)this;
+        ThrownTrident trident = (ThrownTrident)(Object)this;
+        if (ascendant_arcana$stickOnHit) {
             if (entityHitResult.getEntity() instanceof LivingEntity livingEntity && ascendant_arcana$stuckEntity == null && !ascendant_arcana$wasStuck) {
                 ascendant_arcana$stickEntity(livingEntity);
+                ascendant_arcana$wasStuck = true;
                 SoundSource soundCategory = SoundSource.PLAYERS;
                 if (projectile.getOwner() != null) soundCategory = projectile.getOwner().getSoundSource();
                 projectile.level().playSound(null, projectile.blockPosition(), SoundEvents.TRIDENT_HIT, soundCategory);
-                AArcanaEnchantmentHelper.processEffectType(getWeaponItem(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
+                AArcanaEnchantmentHelper.processEffectType(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
                     Entity affected = switch (conditional.affected()) {
                         case ATTACKER -> projectile.getOwner();
                         case DAMAGING_ENTITY -> projectile;
                         case VICTIM -> livingEntity;
                     };
-                    conditional.effect().apply((ServerLevel) projectile.level(), enchantmentLevel, new EnchantedItemInUse(getWeaponItem(), EquipmentSlot.MAINHAND, (LivingEntity) projectile.getOwner()), affected, projectile.position());
+                    conditional.effect().apply((ServerLevel) projectile.level(), enchantmentLevel, new EnchantedItemInUse(trident.getPickupItemStackOrigin(), EquipmentSlot.MAINHAND, (LivingEntity) projectile.getOwner()), affected, projectile.position());
                 });
 //                if (ascendant_arcana$lifetideLevel >= 1) {
 //                    ascendant_arcana$stuckParticleSpray((ThrownTrident) projectile, livingEntity, true);
@@ -174,6 +173,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
 //                    livingEntity.hurt(projectile.damageSources().trident(projectile, projectile.getOwner()), 2);
 //                }
             }
+
             ci.cancel();
         }
     }
@@ -183,10 +183,22 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
         return original.call(instance, damageSource, f * ascendant_arcana$relicDamageMultiplier);
     }
 
+    @Inject(method = "hitBlockEnchantmentEffects", at = @At(value = "TAIL"))
+    private void onHitBlockEnchantmentEffects(ServerLevel serverLevel, BlockHitResult blockHitResult, ItemStack itemStack, CallbackInfo ci) {
+        EnchantedArrow enchantedArrow = (EnchantedArrow)(Object)this;
+        boolean hitEntity = enchantedArrow.ascendant_arcana$didHitEntity();
+        int bounces = enchantedArrow.ascendant_arcana$ricochetBounces();
+        int ricochetLevels = enchantedArrow.ascendant_arcana$ricochetLevel();
+        ThrownTrident trident = (ThrownTrident)(Object)this;
+        if (!ascendant_arcana$wasStuck) {
+            AArcanaEnchantmentHelper.processEffectType(itemStack, AArcanaEnchantmentEffects.PROJECTILE_BLOCK_HIT.get(), (effect, enchantmentLevel) ->
+                    effect.process(ricochetLevels, bounces, hitEntity, serverLevel, enchantmentLevel, itemStack, (LivingEntity) trident.getOwner(), trident, blockHitResult));
+        }
+    }
+
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void stuckTridentEnchants(CallbackInfo ci) {
-        if (Platform.isFabric() && !ascendant_arcana$canStick) return;
-//        else if (Platform.isForge() && (ascendant_arcana$stuckEntityId == -1)) return;
+        if (ascendant_arcana$stuckEntityId == -1) return;
         ThrownTrident trident = (ThrownTrident)(Object)this;
         if (ascendant_arcana$stuckEntityId == -2) {
             ascendant_arcana$stuckEntity = null;
@@ -223,13 +235,13 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
                 if (trident.getOwner() instanceof LivingEntity living && living.isAlive()) {
                     trident.teleportTo(ascendant_arcana$stuckEntity.getX(), ascendant_arcana$stuckEntity.getEyeY(), ascendant_arcana$stuckEntity.getZ());
                     if (ascendant_arcana$ticksStuck % 20 == 0) {
-                        AArcanaEnchantmentHelper.processEffectType(getWeaponItem(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
+                        AArcanaEnchantmentHelper.processEffectType(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
                             Entity affected = switch (conditional.affected()) {
                                 case ATTACKER -> trident.getOwner();
                                 case DAMAGING_ENTITY -> trident;
                                 case VICTIM -> living;
                             };
-                            conditional.effect().apply((ServerLevel) trident.level(), enchantmentLevel, new EnchantedItemInUse(getWeaponItem(), EquipmentSlot.MAINHAND, (LivingEntity) trident.getOwner()), affected, trident.position());
+                            conditional.effect().apply((ServerLevel) trident.level(), enchantmentLevel, new EnchantedItemInUse(trident.getPickupItemStackOrigin(), EquipmentSlot.MAINHAND, (LivingEntity) trident.getOwner()), affected, trident.position());
                         });
 //                        if (ascendant_arcana$lifetideLevel >= 1) {
 //                            LivingEntity stuckEntity = (LivingEntity)ascendant_arcana$stuckEntity;

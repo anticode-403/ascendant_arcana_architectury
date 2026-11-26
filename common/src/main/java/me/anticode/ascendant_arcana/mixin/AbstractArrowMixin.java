@@ -106,6 +106,21 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
         this.ascendant_arcana$preparedLevel = value;
     }
 
+    @Override
+    public boolean ascendant_arcana$didHitEntity() {
+        return ascendant_arcana$didHitEntity;
+    }
+
+    @Override
+    public int ascendant_arcana$ricochetLevel() {
+        return ascendant_arcana$ricochetLevel;
+    }
+
+    @Override
+    public int ascendant_arcana$ricochetBounces() {
+        return ascendant_arcana$ricochetBounces;
+    }
+
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void writeCustomAttributes(CompoundTag nbt, CallbackInfo ci) {
         nbt.putInt("rejuvenatingShotLevel", ascendant_arcana$rejuvenatingShotLevel);
