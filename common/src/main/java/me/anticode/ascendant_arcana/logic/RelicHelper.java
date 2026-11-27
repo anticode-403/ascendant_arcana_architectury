@@ -60,6 +60,7 @@ public class RelicHelper {
         RelicContents baseRelicContents = fromStack(relicStack);
 
         RelicEntry relicType = RelicItem.getRelicType(relicStack);
+        if (!(baseStack.getItem() instanceof Equipable)) return false;
         Equipable equipable = (Equipable) baseStack.getItem();
         if ((baseRelicContents == null && getRelicCapacity(baseStack) > 0) || (baseRelicContents != null && baseRelicContents.size() < getRelicCapacity(baseStack))) {
             if (relicType.slots().contains(EquipmentSlotGroup.ANY) && relicType.type() == RelicTypes.DURABILITY && baseStack.isDamageableItem()) return true;
