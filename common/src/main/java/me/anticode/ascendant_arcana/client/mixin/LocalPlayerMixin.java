@@ -31,7 +31,7 @@ public abstract class LocalPlayerMixin {
     @ModifyConstant(method = "aiStep", constant = @Constant(floatValue = 0.2F))
     private float modifyUseMovementPenalty(float value) {
         if (((AArcanaPlayer)(Object)this).ascendant_arcana$getShieldBashStatus()) return 1F;
-        float multiplier = Mth.clamp(1 - AArcanaEnchantmentHelper.processEffect((LocalPlayer)(Object)this, AArcanaEnchantmentEffects.USE_ITEM_MOVEMENT_SPEED_PENALTY_RESISTANCE.get()), 0, 1);
+        float multiplier = Mth.clamp(1 - AArcanaEnchantmentHelper.processEffect((LocalPlayer)(Object)this, AArcanaEnchantmentEffects.USE_ITEM_MOVEMENT_SPEED_PENALTY_RESISTANCE.get()), 0, 100);
         return value * multiplier;
     }
 
