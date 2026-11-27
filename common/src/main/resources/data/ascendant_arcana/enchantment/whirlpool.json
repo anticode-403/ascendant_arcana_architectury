@@ -1,0 +1,34 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.whirlpool"
+  },
+  "max_level": 3,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "hand"
+  ],
+  "supported_items": "#minecraft:enchantable/trident",
+  "weight": 2,
+  "effects": {
+    "ascendant_arcana:projectile_block_hit": [
+      {
+        "miss_only": false,
+        "allow_ricochet": false,
+        "target": "damaging_entity",
+        "effect": {
+          "type": "ascendant_arcana:whirlpool",
+          "stick": true
+        }
+      }
+    ],
+    "ascendant_arcana:trident_stick_tick": []
+  },
+  "anvil_cost": 4
+}

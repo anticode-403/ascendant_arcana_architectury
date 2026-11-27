@@ -2,8 +2,8 @@
   "description": {
     "translate": "enchantment.ascendant_arcana.archers_gambit"
   },
-  "supported_items": "#minecraft:enchantable/bow",
-  "primary_items": "#minecraft:enchantable/bow",
+  "supported_items": "#ascendant_arcana:enchantable/ranged_weapon",
+  "primary_items": "#ascendant_arcana:enchantable/ranged_weapon",
   "weight": 2,
   "max_level": 3,
   "min_cost": {

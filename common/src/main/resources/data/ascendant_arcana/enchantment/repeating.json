@@ -1,0 +1,28 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.repeating"
+  },
+  "max_level": 3,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "hand"
+  ],
+  "supported_items": "#minecraft:enchantable/crossbow",
+  "weight": 2,
+  "effects": {
+    "ascendant_arcana:max_projectile_count": {
+      "type": "minecraft:linear",
+      "base": 2,
+      "per_level_above_first": 2
+    },
+    "ascendant_arcana:projectiles_per_shot": 1
+  },
+  "anvil_cost": 4
+}

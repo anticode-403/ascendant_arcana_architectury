@@ -1,0 +1,24 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.strafe"
+  },
+  "max_level": 1,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "legs"
+  ],
+  "supported_items": "#minecraft:enchantable/leg_armor",
+  "weight": 5,
+  "effects": {
+    "ascendant_arcana:strafe": {},
+    "ascendant_arcana:use_item_movement_speed_penalty_resistance": 3
+  },
+  "anvil_cost": 4
+}

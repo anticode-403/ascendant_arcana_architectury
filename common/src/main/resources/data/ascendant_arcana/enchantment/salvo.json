@@ -1,0 +1,29 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.salvo"
+  },
+  "max_level": 3,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "hand"
+  ],
+  "supported_items": "#minecraft:enchantable/crossbow",
+  "weight": 1,
+  "effects": {
+    "ascendant_arcana:max_projectile_count": {
+      "type": "minecraft:linear",
+      "base": 4,
+      "per_level_above_first": 2
+    },
+    "ascendant_arcana:projectile_inaccuracy": 4,
+    "ascendant_arcana:projectile_damage_multiplier": 0.8
+  },
+  "anvil_cost": 4
+}

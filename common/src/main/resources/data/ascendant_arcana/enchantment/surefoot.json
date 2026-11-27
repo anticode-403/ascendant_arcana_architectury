@@ -1,0 +1,31 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.surefoot"
+  },
+  "max_level": 1,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "legs"
+  ],
+  "supported_items": "#minecraft:enchantable/leg_armor",
+  "weight": 5,
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "attribute": "minecraft:generic.knockback_resistance",
+        "id": "ascendant_arcana:knockback_resistance",
+        "amount": 0.5,
+        "operation": "add_value"
+      }
+    ],
+    "ascendant_arcana:movement_penalty_resistance": 0.5
+  },
+  "anvil_cost": 4
+}

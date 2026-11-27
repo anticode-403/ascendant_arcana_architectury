@@ -1,0 +1,48 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.miasma"
+  },
+  "max_level": 3,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "hand"
+  ],
+  "supported_items": "#ascendant_arcana:enchantable/ranged_weapon",
+  "weight": 2,
+  "effects": {
+    "ascendant_arcana:projectile_block_hit": [
+      {
+        "miss_only": true,
+        "allow_ricochet": false,
+        "target": "damaging_entity",
+        "effect": {
+          "type": "ascendant_arcana:miasma",
+          "radius": {
+            "type": "minecraft:linear",
+            "base": 1.5,
+            "per_level_above_first": 1.5
+          },
+          "radius_on_use": {
+            "type": "minecraft:linear",
+            "base": -0.75,
+            "per_level_above_first": 0.25
+          },
+          "radius_per_tick": {
+            "type": "minecraft:linear",
+            "base": 2,
+            "per_level_above_first": 2
+          },
+          "discard": true
+        }
+      }
+    ]
+  },
+  "anvil_cost": 4
+}

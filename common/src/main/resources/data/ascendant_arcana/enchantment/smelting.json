@@ -1,0 +1,23 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.smelting"
+  },
+  "max_level": 1,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "hand"
+  ],
+  "supported_items": "#minecraft:enchantable/mining",
+  "weight": 2,
+  "effects": {
+    "ascendant_arcana:smelt_blocks": {}
+  },
+  "anvil_cost": 4
+}

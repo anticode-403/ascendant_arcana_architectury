@@ -1,0 +1,32 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.soul_burst"
+  },
+  "max_level": 3,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "hand"
+  ],
+  "supported_items": "#minecraft:enchantable/sharp_weapon",
+  "weight": 5,
+  "effects": {
+    "ascendant_arcana:on_kill": [
+      {
+        "type": "ascendant_arcana:soul_burst",
+        "radius_multiplier": {
+          "type": "minecraft:linear",
+          "base": 0.2,
+          "per_level_above_first": 0.2
+        }
+      }
+    ]
+  },
+  "anvil_cost": 4
+}

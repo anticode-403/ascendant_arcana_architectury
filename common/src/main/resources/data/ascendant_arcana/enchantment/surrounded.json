@@ -1,0 +1,23 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.surrounded"
+  },
+  "max_level": 1,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "chest"
+  ],
+  "supported_items": "#minecraft:enchantable/chest_armor",
+  "weight": 2,
+  "effects": {
+    "ascendant_arcana:surrounded": {}
+  },
+  "anvil_cost": 4
+}
