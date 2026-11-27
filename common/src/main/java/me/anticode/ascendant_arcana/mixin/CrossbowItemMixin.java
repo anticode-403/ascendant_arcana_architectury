@@ -94,13 +94,17 @@ public class CrossbowItemMixin implements CrossbowAccess {
         }
         RandomSource random = livingEntity.getRandom();
 
-        float spread = AArcanaEnchantmentHelper.processEffect(livingEntity, AArcanaEnchantmentEffects.PROJECTILE_INACCURACY.get());
-        if (spread > 0) {
-            float pitchOffset = random.nextFloat() * spread * 2f * (random.nextBoolean() ? 1 : -1);
-            float yawOffset = random.nextFloat() * spread * 2f * (random.nextBoolean() ? 1 : -1);
-            Vec3 direction = projectile.getDeltaMovement();
-            Vec3 rotated = direction.xRot(pitchOffset * Mth.DEG_TO_RAD).yRot(yawOffset * Mth.DEG_TO_RAD);
-            projectile.shoot(rotated.x, rotated.y, rotated.z, (float) direction.length(), 0.0F);
+        float inaccuracy = AArcanaEnchantmentHelper.processEffect(livingEntity, AArcanaEnchantmentEffects.PROJECTILE_INACCURACY.get());
+        if (inaccuracy > 0) {
+            float rand_pitch = random.nextFloat();
+            float rand_yaw = random.nextFloat();
+            float total = Math.abs(rand_pitch) + Math.abs(rand_yaw);
+            float target = random.nextFloat() * inaccuracy * 2F;
+            rand_pitch = (rand_pitch / total) * target;
+            rand_yaw = (rand_yaw / total) * target;
+            float pitch = livingEntity.getXRot() + (random.nextBoolean() ? rand_pitch : -rand_pitch);
+            float yaw = livingEntity.getYRot() + (random.nextBoolean() ? rand_yaw : -rand_yaw);
+            projectile.shootFromRotation(livingEntity, pitch, yaw, f, g + 2.2F, h);
         }
 
         if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.ROCKETRY.get()) != null && projectile instanceof FireworkRocketEntity rocket) {
