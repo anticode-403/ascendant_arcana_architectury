@@ -47,6 +47,7 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> MOVEMENT_PENALTY_RESISTANCE = register("movement_penalty_resistance", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> PROJECTILE_INACCURACY = register("projectile_inaccuracy", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> MAX_PROJECTILE_COUNT = register("max_projectile_count", (builder) -> builder.persistent(LevelBasedValue.CODEC));
+    public static final RegistrySupplier<DataComponentType<LevelBasedValue>> PROJECTILES_PER_SHOT = register("projectiles_per_shot", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> PROJECTILE_DAMAGE_MULTIPLIER = register("projectile_damage_multiplier", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> LAUNCHING_CHARGE = register("launching_charge", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> BASHING_KNOCKBACK = register("bashing_knockback", (builder) -> builder.persistent(LevelBasedValue.CODEC));

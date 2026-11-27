@@ -70,10 +70,14 @@ public class CrossbowItemMixin implements CrossbowAccess {
             @Local(argsOnly = true) ItemStack weapon) {
         List<ItemStack> items = original.call(instance);
         if (items.size() <= 1) return items;
-        if (AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()) > 0) return items;
+        if (AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()) > 0) {
+            int projectilesPerShot = Mth.floor(AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()));
+            if (projectilesPerShot == 0) return items;
 
-        weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(List.copyOf(items.subList(1, items.size()))));
-        return List.of(items.get(0));
+            weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(List.copyOf(items.subList(projectilesPerShot, items.size()))));
+            return List.copyOf(items.subList(0, projectilesPerShot));
+        }
+        return items;
     }
 
     @WrapOperation(method = "getShootingPower", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ChargedProjectiles;contains(Lnet/minecraft/world/item/Item;)Z"))
