@@ -112,8 +112,6 @@ public class CrossbowItemMixin implements CrossbowAccess {
         if (!itemStack2.is(Items.BLAZE_ROD) && !itemStack2.is(Items.AMETHYST_SHARD)) return;
         if (livingEntity.level().isClientSide) return;
 
-        float damageMultiplier = (float) RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, itemStack);
-
         if (itemStack2.is(Items.BLAZE_ROD)) {
             cir.setReturnValue(new BlazeboltEntity(livingEntity, livingEntity.level(), itemStack));
         }
