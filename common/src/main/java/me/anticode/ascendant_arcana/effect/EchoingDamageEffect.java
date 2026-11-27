@@ -13,16 +13,12 @@ public class EchoingDamageEffect extends MobEffect {
 
     @Override
     public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        return livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.ECHOING), 1 + amplifier);
+        livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.ECHOING), 1 + amplifier);
+        return true;
     }
 
     @Override
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-        int k = 20 >> amplifier;
-        if (k > 0) {
-            return duration % k == 0;
-        } else {
-            return true;
-        }
+        return duration % 20 == 0;
     }
 }

@@ -58,8 +58,8 @@ public final class AscendantArcana {
         AArcanaTags.initialize();
         AArcanaRecipes.initialize();
         AArcanaDataComponents.initialize();
-        AArcanaEnchantmentEffects.initialize();
         AArcanaMobEffects.initialize();
+        AArcanaEnchantmentEffects.initialize();
         AArcanaMenus.initialize();
         AArcanaLootFunctionTypes.initialize();
         AArcanaFeatures.initialize();
