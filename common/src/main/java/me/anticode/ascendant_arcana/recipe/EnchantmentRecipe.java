@@ -94,7 +94,7 @@ public record EnchantmentRecipe(List<EnchantmentLevelRecipe> levels,
 
         @Override
         public @NotNull StreamCodec<RegistryFriendlyByteBuf, EnchantmentRecipe> streamCodec() {
-            return null;
+            return STREAM_CODEC;
         }
     }
 }

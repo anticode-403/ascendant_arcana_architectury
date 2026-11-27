@@ -42,7 +42,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 public class AArcanaEnchantingMenu extends AbstractContainerMenu {
@@ -106,6 +105,9 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
 
     private void updatePower() {
         context.execute((level, pos) -> {
+            for (var recipe : level.getRecipeManager().getRecipes()) {
+                AscendantArcana.LOGGER.warn(recipe.id().toString() + " -> " + recipe.value().getType());
+            }
             int i = 0;
 
             for (BlockPos blockPos : getOffsetsForTable(level, pos)) {
