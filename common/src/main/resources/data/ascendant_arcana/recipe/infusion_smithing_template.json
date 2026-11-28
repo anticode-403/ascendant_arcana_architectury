@@ -15,7 +15,7 @@
     "ccc"
   ],
   "result": {
-    "item": "ascendant_arcana:infusion_smithing_template"
+    "id": "ascendant_arcana:infusion_smithing_template"
   },
   "show_notification": true
 }

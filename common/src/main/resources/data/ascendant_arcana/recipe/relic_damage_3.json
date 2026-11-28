@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:relic_crafting_recipe",
   "category": "equipment",
+  "group": "ascendant_arcana:relics",
   "ingredients": [
     {
       "item": "minecraft:deepslate"
