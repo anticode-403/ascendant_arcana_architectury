@@ -61,7 +61,7 @@ public class WhirlpoolEntity extends OwnedEntity {
                 level().getEntities(getOwner(), AABB.unitCubeFromLowerCorner(position().subtract(0.5F, 0.5F, 0.5F)).inflate(0.05F), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(this::notOwnerAlly)).forEach(entity -> {
                     LivingEntity livingEntity = (LivingEntity) entity;
                     livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.HOBBLED, 40, 2, false, false, true));
-                    livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.SINGULARITY), 1F);
+                    livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.WHIRLPOOL), 1F);
                 });
             }
         }

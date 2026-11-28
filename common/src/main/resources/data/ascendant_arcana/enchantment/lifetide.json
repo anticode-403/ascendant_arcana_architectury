@@ -43,7 +43,8 @@
                 "scale": 1.25
               },
               "vertical_position": {
-                "type": "in_bounding_box"
+                "type": "in_bounding_box",
+                "offset": -1
               },
               "horizontal_velocity": {
                 "base": 0.25
@@ -51,8 +52,22 @@
               "vertical_velocity": {
                 "base": 0
               }
+            },
+            {
+              "type": "ascendant_arcana:heal",
+              "amount": 2,
+              "undead_inverted": true
             }
           ]
+        }
+      },
+      {
+        "affected": "attacker",
+        "enchanted": "attacker",
+        "effect": {
+          "type": "ascendant_arcana:heal",
+          "amount": 1,
+          "undead_inverted": true
         }
       }
     ]

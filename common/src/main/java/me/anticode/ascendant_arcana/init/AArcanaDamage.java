@@ -16,7 +16,8 @@ public class AArcanaDamage {
     public static final ResourceKey<DamageType> GLACIOCLASM = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.tryBuild(AscendantArcana.MOD_ID, "glacioclasm"));
     public static final ResourceKey<DamageType> JOLTED = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.tryBuild(AscendantArcana.MOD_ID, "jolted"));
     public static final ResourceKey<DamageType> SHATTERSHOT = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.tryBuild(AscendantArcana.MOD_ID, "shattershot"));
-    public static final ResourceKey<DamageType> SINGULARITY = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.tryBuild(AscendantArcana.MOD_ID, "singularity"));
+    public static final ResourceKey<DamageType> WHIRLPOOL = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.tryBuild(AscendantArcana.MOD_ID, "whirlpool"));
+    public static final ResourceKey<DamageType> SUNDERING = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.tryBuild(AscendantArcana.MOD_ID, "sundering"));
 
     public static DamageSource source(Level level, ResourceKey<DamageType> key, @Nullable Entity source, @Nullable Entity attacker) {
         return new DamageSource(level.registryAccess().registry(Registries.DAMAGE_TYPE).get().getHolder(key).get(), source, attacker);

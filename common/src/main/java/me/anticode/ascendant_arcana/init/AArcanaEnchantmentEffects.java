@@ -36,6 +36,7 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<MapCodec<StormAnchorEffect>> STORM_ANCHOR_EFFECT = register("storm_anchor", StormAnchorEffect.CODEC);
     public static final RegistrySupplier<MapCodec<WhirlpoolEffect>> WHIRLPOOL_EFFECT = register("whirlpool", WhirlpoolEffect.CODEC);
     public static final RegistrySupplier<MapCodec<TeleportToTargetEffect>> TELEPORT_EFFECT = register("teleport_to_target", TeleportToTargetEffect.CODEC);
+    public static final RegistrySupplier<MapCodec<HealEffect>> HEAL_EFFECT = register("heal", HealEffect.CODEC);
 
     public static final RegistrySupplier<DataComponentType<List<DamageTakenConditionalEffect<EnchantmentEntityEffect>>>> DAMAGE_TAKEN = register("damage_taken", (builder) -> builder.persistent(DamageTakenConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     public static final RegistrySupplier<DataComponentType<List<TargetedConditionalEffect<EnchantmentEntityEffect>>>> PERFECT_HIT = register("perfect_hit", (builder) -> builder.persistent(TargetedConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
@@ -91,7 +92,6 @@ public class AArcanaEnchantmentEffects {
     }
 
     public static void initialize() {
-
         TYPES.register();
         EFFECTS.register();
     }

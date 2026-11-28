@@ -153,14 +153,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
                 SoundSource soundCategory = SoundSource.PLAYERS;
                 if (projectile.getOwner() != null) soundCategory = projectile.getOwner().getSoundSource();
                 projectile.level().playSound(null, projectile.blockPosition(), SoundEvents.TRIDENT_HIT, soundCategory);
-                AArcanaEnchantmentHelper.processEffectType(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
-                    Entity affected = switch (conditional.affected()) {
-                        case ATTACKER -> projectile.getOwner();
-                        case DAMAGING_ENTITY -> projectile;
-                        case VICTIM -> livingEntity;
-                    };
-                    conditional.effect().apply((ServerLevel) projectile.level(), enchantmentLevel, new EnchantedItemInUse(trident.getPickupItemStackOrigin(), EquipmentSlot.MAINHAND, (LivingEntity) projectile.getOwner()), affected, projectile.position());
-                });
+                ascendant_arcana$processStickTicks(projectile, trident, livingEntity);
 //                if (ascendant_arcana$lifetideLevel >= 1) {
 //                    ascendant_arcana$stuckParticleSpray((ThrownTrident) projectile, livingEntity, true);
 //                    projectile.level().playSound(null, projectile.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, soundCategory, 1, 2);
@@ -235,14 +228,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
                 if (trident.getOwner() instanceof LivingEntity living && living.isAlive()) {
                     trident.teleportTo(ascendant_arcana$stuckEntity.getX(), ascendant_arcana$stuckEntity.getEyeY(), ascendant_arcana$stuckEntity.getZ());
                     if (ascendant_arcana$ticksStuck % 20 == 0) {
-                        AArcanaEnchantmentHelper.processEffectType(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
-                            Entity affected = switch (conditional.affected()) {
-                                case ATTACKER -> trident.getOwner();
-                                case DAMAGING_ENTITY -> trident;
-                                case VICTIM -> living;
-                            };
-                            conditional.effect().apply((ServerLevel) trident.level(), enchantmentLevel, new EnchantedItemInUse(trident.getPickupItemStackOrigin(), EquipmentSlot.MAINHAND, (LivingEntity) trident.getOwner()), affected, trident.position());
-                        });
+                        ascendant_arcana$processStickTicks(trident, trident, (LivingEntity) ascendant_arcana$stuckEntity);
 //                        if (ascendant_arcana$lifetideLevel >= 1) {
 //                            LivingEntity stuckEntity = (LivingEntity)ascendant_arcana$stuckEntity;
 //                            ascendant_arcana$stuckParticleSpray(trident, stuckEntity, true);
@@ -271,6 +257,18 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
     @WrapOperation(method = "playerTouch", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;playerTouch(Lnet/minecraft/world/entity/player/Player;)V"))
     private void cannotPickupWhileStuck(ThrownTrident instance, Player arg, Operation<Void> original) {
         if (ascendant_arcana$stuckEntityId < 0) original.call(instance, arg);
+    }
+
+    @Unique
+    private void ascendant_arcana$processStickTicks(AbstractArrow projectile, ThrownTrident trident, LivingEntity livingEntity) {
+        AArcanaEnchantmentHelper.processEffectType(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
+            Entity affected = switch (conditional.affected()) {
+                case ATTACKER -> projectile.getOwner();
+                case DAMAGING_ENTITY -> projectile;
+                case VICTIM -> livingEntity;
+            };
+            conditional.effect().apply((ServerLevel) projectile.level(), enchantmentLevel, new EnchantedItemInUse(trident.getPickupItemStackOrigin(), EquipmentSlot.MAINHAND, (LivingEntity) projectile.getOwner()), affected, projectile.position());
+        });
     }
 
 //    @Unique
