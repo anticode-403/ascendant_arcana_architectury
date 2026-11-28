@@ -228,7 +228,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
                 if (trident.getOwner() instanceof LivingEntity living && living.isAlive()) {
                     trident.teleportTo(ascendant_arcana$stuckEntity.getX(), ascendant_arcana$stuckEntity.getEyeY(), ascendant_arcana$stuckEntity.getZ());
                     if (ascendant_arcana$ticksStuck % 20 == 0) {
-                        ascendant_arcana$processStickTicks(trident, trident, (LivingEntity) ascendant_arcana$stuckEntity);
+                        ascendant_arcana$processStickTicks(trident, trident, ascendant_arcana$stuckEntity);
 //                        if (ascendant_arcana$lifetideLevel >= 1) {
 //                            LivingEntity stuckEntity = (LivingEntity)ascendant_arcana$stuckEntity;
 //                            ascendant_arcana$stuckParticleSpray(trident, stuckEntity, true);
@@ -260,7 +260,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
     }
 
     @Unique
-    private void ascendant_arcana$processStickTicks(AbstractArrow projectile, ThrownTrident trident, LivingEntity livingEntity) {
+    private void ascendant_arcana$processStickTicks(AbstractArrow projectile, ThrownTrident trident, Entity livingEntity) {
         AArcanaEnchantmentHelper.processEffectType(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
             Entity affected = switch (conditional.affected()) {
                 case ATTACKER -> projectile.getOwner();
