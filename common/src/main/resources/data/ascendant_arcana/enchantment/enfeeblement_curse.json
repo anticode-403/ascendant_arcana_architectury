@@ -1,0 +1,34 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.enfeeblement_curse"
+  },
+  "anvil_cost": 4,
+  "max_level": 1,
+  "max_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "any"
+  ],
+  "supported_items": "#minecraft:enchantable/vanishing",
+  "weight": 1,
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "attribute": "minecraft:generic.max_health",
+        "id": "ascendant_arcana:enfeeblement",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": -1,
+          "per_level_above_first": -1
+        },
+        "operation": "add_value"
+      }
+    ]
+  }
+}
