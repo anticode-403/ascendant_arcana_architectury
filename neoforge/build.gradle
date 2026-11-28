@@ -3,7 +3,7 @@ plugins {
 }
 
 loom {
-//    accessWidenerPath = file("src/main/resources/ascendant_arcana_forge.accesswidener")
+    accessWidenerPath = file("src/main/resources/ascendant_arcana_forge.accesswidener")
 }
 
 architectury {

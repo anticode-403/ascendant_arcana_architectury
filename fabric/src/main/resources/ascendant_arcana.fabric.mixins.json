@@ -6,7 +6,9 @@
   "client": [
   ],
   "mixins": [
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "MonsterMixin",
+    "PlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

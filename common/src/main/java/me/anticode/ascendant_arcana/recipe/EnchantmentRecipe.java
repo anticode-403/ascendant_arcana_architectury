@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Optional;
 
 public record EnchantmentRecipe(List<EnchantmentLevelRecipe> levels,
                                 Holder<Enchantment> enchantment, int requiredPower) implements Recipe<EnchantingTableInput> {
@@ -61,17 +62,17 @@ public record EnchantmentRecipe(List<EnchantmentLevelRecipe> levels,
     public record EnchantmentLevelRecipe(IngredientStack scrapStack, IngredientStack primaryIngredientStack,
                                          IngredientStack secondaryIngredientStack, int levelCost) {
 
-        public static final MapCodec<EnchantmentLevelRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(IngredientStack.CODEC.fieldOf("scrap_stack").forGetter(EnchantmentLevelRecipe::scrapStack), IngredientStack.CODEC.fieldOf("primary_ingredient").forGetter(EnchantmentLevelRecipe::primaryIngredientStack), IngredientStack.CODEC.fieldOf("secondary_ingredient").forGetter(EnchantmentLevelRecipe::secondaryIngredientStack), Codec.INT.fieldOf("level_cost").forGetter(EnchantmentLevelRecipe::levelCost)).apply(instance, EnchantmentLevelRecipe::new));
+        public static final MapCodec<EnchantmentLevelRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(IngredientStack.CODEC.codec().optionalFieldOf("scrap_stack").forGetter(recipe -> Optional.ofNullable(recipe.scrapStack())), IngredientStack.CODEC.codec().optionalFieldOf("primary_ingredient").forGetter(recipe -> Optional.ofNullable(recipe.primaryIngredientStack())), IngredientStack.CODEC.codec().optionalFieldOf("secondary_ingredient").forGetter(recipe -> Optional.ofNullable(recipe.secondaryIngredientStack())), Codec.INT.optionalFieldOf("level_cost", 0).forGetter(EnchantmentLevelRecipe::levelCost)).apply(instance, (scrap, primary, secondary, cost) -> new EnchantmentLevelRecipe(scrap.orElse(null), primary.orElse(null), secondary.orElse(null), cost)));
         public static final StreamCodec<RegistryFriendlyByteBuf, EnchantmentLevelRecipe> STREAM_CODEC = StreamCodec.composite(
-                IngredientStack.STREAM_CODEC,
-                EnchantmentLevelRecipe::scrapStack,
-                IngredientStack.STREAM_CODEC,
-                EnchantmentLevelRecipe::primaryIngredientStack,
-                IngredientStack.STREAM_CODEC,
-                EnchantmentLevelRecipe::secondaryIngredientStack,
+                ByteBufCodecs.optional(IngredientStack.STREAM_CODEC),
+                recipe -> Optional.ofNullable(recipe.scrapStack()),
+                ByteBufCodecs.optional(IngredientStack.STREAM_CODEC),
+                recipe -> Optional.ofNullable(recipe.primaryIngredientStack()),
+                ByteBufCodecs.optional(IngredientStack.STREAM_CODEC),
+                recipe -> Optional.ofNullable(recipe.secondaryIngredientStack()),
                 ByteBufCodecs.INT,
                 EnchantmentLevelRecipe::levelCost,
-                EnchantmentLevelRecipe::new
+                (scrap, primary, secondary, cost) -> new EnchantmentLevelRecipe(scrap.orElse(null), primary.orElse(null), secondary.orElse(null), cost)
         );
     }
 

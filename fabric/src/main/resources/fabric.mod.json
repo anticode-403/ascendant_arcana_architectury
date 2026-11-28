@@ -37,6 +37,10 @@
     {
       "config": "ascendant_arcana.client.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "ascendant_arcana.fabric.client.mixins.json",
+      "environment": "client"
     }
   ],
   "depends": {

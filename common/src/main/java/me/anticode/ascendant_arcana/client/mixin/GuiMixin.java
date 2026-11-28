@@ -55,22 +55,6 @@ public abstract class GuiMixin {
         if (AscendantArcana.config.disable_xp) ci.cancel();
     }
 
-    @WrapOperation(method = "renderHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHeart(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Gui$HeartType;IIZZZ)V"))
-    private void moveHealthBarDown(Gui instance, GuiGraphics context, Gui.HeartType type, int x, int y, boolean v, boolean blinking, boolean halfHeart, Operation<Void> original) {
-        if (!AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) {
-            original.call(instance, context, type, x, y, v, blinking, halfHeart);
-            return;
-        }
-
-        original.call(instance, context, type, x, y + 6, v, blinking, halfHeart);
-    }
-
-    @ModifyArg(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"), index = 2)
-    private int moveHungerBarDown(int i) {
-        if (!AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) return i;
-        return i + 6;
-    }
-
     @Inject(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V", ordinal = 0, shift = At.Shift.AFTER))
     void renderCrossbowAmmoIndicator(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         ItemStack crossbowItem = ItemStack.EMPTY;

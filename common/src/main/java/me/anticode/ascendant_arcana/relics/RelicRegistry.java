@@ -41,19 +41,15 @@ public class RelicRegistry {
     }
 
     public static void createCreativeTab() {
-        List<Supplier<ItemStack>> relicEntries = new ArrayList<>();
         List<Map.Entry<ResourceLocation, RelicEntry>> relicEntrySet = registrations.entrySet().stream().toList();
         for (int i = 0; i < relicEntrySet.size() * 5; i++) {
             int index = Mth.floor((double) i / 5);
             int strength = i + 1 - (index * 5);
             RelicEntry relicType = relicEntrySet.get(index).getValue();
-            relicEntries.add(() -> {
-                ItemStack relic = new ItemStack(AArcanaItems.RELIC.get());
-                RelicItem.writeRelicData(relic, relicType, strength);
-                return relic;
-            });
+            ItemStack relic = new ItemStack(AArcanaItems.RELIC.get());
+            RelicItem.writeRelicData(relic, relicType, strength);
+            CreativeTabRegistry.appendStack(AscendantArcana.ASCENDANT_ARCANA_TAB, relic);
         }
-        CreativeTabRegistry.appendStack(AscendantArcana.ASCENDANT_ARCANA_TAB, relicEntries.stream());
     }
 
     public static void loadRelics(ResourceManager resourceManager) {
@@ -63,7 +59,6 @@ public class RelicRegistry {
                 String id = entry.getKey().toString().replace("relics/", "");
                 id = id.substring(0, id.lastIndexOf('.'));
                 registrations.put(ResourceLocation.tryParse(id), RelicEntry.CODEC.codec().parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)).resultOrPartial().get());
-                createCreativeTab();
             } catch (Exception e) {
                 System.err.println("Failed to parse: " + entry.getKey());
                 e.printStackTrace();

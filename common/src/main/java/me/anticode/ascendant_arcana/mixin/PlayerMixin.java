@@ -140,16 +140,6 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
         }
     }
 
-    @WrapOperation(method = "getProjectile", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ProjectileWeaponItem;getAllSupportedProjectiles()Ljava/util/function/Predicate;"))
-    private Predicate<ItemStack> getProjectileType(ProjectileWeaponItem instance, Operation<Predicate<ItemStack>> original, @Local(argsOnly = true) ItemStack itemStack) {
-        return AArcanaEnchantmentHelper.getAmmoItems(itemStack);
-    }
-
-    @WrapOperation(method = "getProjectile", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ProjectileWeaponItem;getSupportedHeldProjectiles()Ljava/util/function/Predicate;"))
-    private Predicate<ItemStack> getHeldProjectileType(ProjectileWeaponItem instance, Operation<Predicate<ItemStack>> original, @Local(argsOnly = true) ItemStack itemStack) {
-        return AArcanaEnchantmentHelper.getAmmoItems(itemStack);
-    }
-
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;tick()V"))
     private void shieldBash(CallbackInfo ci) {
         Player player = (Player)(Object)this;

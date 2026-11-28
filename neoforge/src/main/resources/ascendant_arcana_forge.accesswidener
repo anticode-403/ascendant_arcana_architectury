@@ -1,4 +1,2 @@
 accessWidener v2 named
-accessible class net/minecraft/world/item/CreativeModeTab$ItemDisplayBuilder
-accessible class net/minecraft/client/gui/Gui$HeartType
-accessible class net/minecraftforge/registries/NamespacedWrapper
+accessible field net/minecraft/tags/TagEntry id Lnet/minecraft/resources/ResourceLocation;

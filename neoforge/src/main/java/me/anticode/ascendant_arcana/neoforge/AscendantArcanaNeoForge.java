@@ -12,10 +12,13 @@ import me.anticode.ascendant_arcana.client.render.entity.LightningTurretEntityRe
 import me.anticode.ascendant_arcana.client.render.entity.WhirlpoolEntityRenderer;
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
 import me.anticode.ascendant_arcana.init.*;
+import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.relics.RelicRegistry;
-import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
@@ -24,6 +27,10 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -32,19 +39,28 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 @Mod(AscendantArcana.MOD_ID)
 public final class AscendantArcanaNeoForge {
     public AscendantArcanaNeoForge() {
         // Run our common setup.
+        // For some reason on Forge and NeoForge we need to initialize your attributes twice.
+        AArcanaAttributes.initialize();
+
         AscendantArcana.initialize();
     }
 
@@ -69,6 +85,38 @@ public final class AscendantArcanaNeoForge {
                     PackType.CLIENT_RESOURCES,
                     new PackSelectionConfig(false, Pack.Position.BOTTOM, false)
             )));
+        }
+
+        @SubscribeEvent
+        public static void replaceAmmo(LivingGetProjectileEvent event) {
+            ItemStack weaponStack = event.getProjectileWeaponItemStack();
+            Predicate<ItemStack> predicate = AArcanaEnchantmentHelper.getAmmoItems(weaponStack);
+            if (predicate == ((ProjectileWeaponItem)weaponStack.getItem()).getAllSupportedProjectiles(weaponStack)) return;
+            else if (predicate instanceof Ingredient ingredient) {
+                ItemStack replacement = ItemStack.EMPTY;
+                if (event.getEntity() instanceof Player player) {
+                    ItemStack itemstack = ProjectileWeaponItem.getHeldProjectile(player, predicate);
+                    if (!itemstack.isEmpty()) {
+                        replacement = itemstack;
+                    } else {
+                        for(int i = 0; i < player.getInventory().getContainerSize(); ++i) {
+                            ItemStack itemStack2 = player.getInventory().getItem(i);
+                            if (predicate.test(itemStack2)) {
+                                replacement = itemStack2;
+                            }
+                        }
+
+                        if (replacement == ItemStack.EMPTY) replacement = player.getAbilities().instabuild ? ingredient.getItems()[0] : ItemStack.EMPTY;
+                    }
+                } else {
+                    ItemStack itemstack = ProjectileWeaponItem.getHeldProjectile(event.getEntity(), predicate);
+                    if (itemstack != ItemStack.EMPTY) replacement = itemstack;
+                    else {
+                        replacement = ingredient.getItems()[0];
+                    }
+                }
+                event.setProjectileItemStack(replacement);
+            }
         }
     }
 
@@ -174,6 +222,26 @@ public final class AscendantArcanaNeoForge {
             event.registerLayerDefinition(WhirlpoolModel.LAYER_LOCATION, WhirlpoolModel::createBodyLayer);
             event.registerLayerDefinition(LightningTurretModel.LAYER_LOCATION, LightningTurretModel::createBodyLayer);
             event.registerLayerDefinition(GlacioclasmModel.LAYER_LOCATION, GlacioclasmModel::createBodyLayer);
+        }
+
+        @SubscribeEvent
+        public static void lowerHealthBar(RenderGuiLayerEvent.Pre event) {
+            List<ResourceLocation> layersToMove = List.of(
+                    VanillaGuiLayers.PLAYER_HEALTH,
+                    VanillaGuiLayers.AIR_LEVEL,
+                    VanillaGuiLayers.FOOD_LEVEL,
+                    VanillaGuiLayers.ARMOR_LEVEL
+            );
+            if (layersToMove.contains(event.getName())) {
+                if (AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.jumpableVehicle() != null)) {
+                    GuiGraphics graphics = event.getGuiGraphics();
+                    event.setCanceled(true);
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0, 6, 0);
+                    event.getLayer().render(graphics, event.getPartialTick());
+                    graphics.pose().popPose();
+                }
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-package me.anticode.ascendant_arcana.mixin;
+package me.anticode.ascendant_arcana.fabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
