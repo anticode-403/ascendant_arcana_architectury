@@ -109,7 +109,7 @@ public class CrossbowItemMixin implements CrossbowAccess {
         if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.ROCKETRY.get()) != null && projectile instanceof FireworkRocketEntity rocket) {
             EnchantedRocket enchantedRocket = (EnchantedRocket) rocket;
             enchantedRocket.ascendant_arcana$setRocketryStatus(true);
-            double damageMultiplier = RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, projectile.getWeaponItem());
+            double damageMultiplier = RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, enchantedRocket.ascendant_arcana$getWeaponItem());
             enchantedRocket.asecndant_arcana$setDamageMultiplier((float) damageMultiplier);
         }
     }
@@ -125,6 +125,13 @@ public class CrossbowItemMixin implements CrossbowAccess {
 //        else if (itemStack2.is(Items.AMETHYST_SHARD)) {
 //            ascendant_arcana$fireShattershot(livingEntity, damageMultiplier);
 //        }
+    }
+
+    @Inject(method = "createProjectile", at = @At("RETURN"))
+    private void ascendant_arcana$setWeaponItem(Level level, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, boolean bl, CallbackInfoReturnable<Projectile> cir) {
+        if (cir.getReturnValue() instanceof EnchantedRocket enchantedRocket) {
+            enchantedRocket.ascendant_arcana$setWeaponItem(itemStack);
+        }
     }
 
     @WrapOperation(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;getPowerForTime(ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)F"))
