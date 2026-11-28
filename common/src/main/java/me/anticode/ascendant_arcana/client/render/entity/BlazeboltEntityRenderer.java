@@ -36,7 +36,7 @@ public class BlazeboltEntityRenderer extends ArrowRenderer<BlazeboltEntity> {
         matrices.pushPose();
         matrices.mulPose(Axis.YP.rotationDegrees(-entity.getEntityData().get(BlazeboltEntity.Y) + 90));
         matrices.mulPose(Axis.ZP.rotationDegrees((float)entity.getEntityData().get(BlazeboltEntity.X) + 90));
-        matrices.mulPose(Axis.YP.rotationDegrees((Minecraft.getInstance().getFrameTimeNs() - entity.life) * 30));
+        matrices.mulPose(Axis.YP.rotationDegrees((entity.life + tickDelta) * 30));
         matrices.scale(scale, 1, scale);
         PoseStack.Pose entry = matrices.last();
         for (int j = 0; j < entity.getEntityData().get(BlazeboltEntity.LENGTH); j++) {

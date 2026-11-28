@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class WhirlpoolEntityRenderer extends EntityRenderer<WhirlpoolEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.tryBuild(AscendantArcana.MOD_ID, "textures/entity/whirlpool.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/entity/whirlpool.png");
     private final WhirlpoolModel singularity;
 
     public WhirlpoolEntityRenderer(EntityRendererProvider.Context context) {
@@ -53,12 +53,12 @@ public class WhirlpoolEntityRenderer extends EntityRenderer<WhirlpoolEntity> {
             scale = ringScale;
         }
         poseStack.scale(ringScale, 1, ringScale);
-        poseStack.mulPose(Axis.YP.rotation((Minecraft.getInstance().getFrameTimeNs() - entity.getEntityData().get(WhirlpoolEntity.life)) * 0.2F));
+        poseStack.mulPose(Axis.YP.rotation((entity.tickCount + g) * 0.2F));
         singularity.ring.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         poseStack.pushPose();
         poseStack.scale(scale, scale, scale);
-        poseStack.mulPose(Axis.YP.rotation((Minecraft.getInstance().getFrameTimeNs() - entity.getEntityData().get(WhirlpoolEntity.life)) * -0.1F));
+        poseStack.mulPose(Axis.YP.rotation((entity.tickCount + g) * -0.1F));
         singularity.outline.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissiveBackfaceCull(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
         singularity.singularity.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
