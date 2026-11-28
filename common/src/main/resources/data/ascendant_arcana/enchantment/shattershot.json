@@ -4,20 +4,9 @@
     "translate": "enchantment.ascendant_arcana.shattershot"
   },
   "effects": {
-    "minecraft:ammo_use": [
-      {
-        "requirements": {
-          "condition": "minecraft:match_tool",
-          "predicate": {
-            "items": "minecraft:amethyst_shard"
-          }
-        },
-        "effect": {
-          "type": "minecraft:set",
-          "value": 1
-        }
-      }
-    ]
+    "ascendant_arcana:replace_ammo_type": {
+      "item": "minecraft:amethyst_shard"
+    }
   },
   "exclusive_set": "#minecraft:exclusive_set/crossbow_ammo_types",
   "max_cost": {

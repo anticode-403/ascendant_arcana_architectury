@@ -4,20 +4,22 @@
     "translate": "enchantment.ascendant_arcana.blazebolt"
   },
   "effects": {
-    "minecraft:ammo_use": [
-      {
-        "requirements": {
-          "condition": "minecraft:match_tool",
-          "predicate": {
-            "items": "minecraft:blaze_rod"
-          }
-        },
-        "effect": {
-          "type": "minecraft:set",
-          "value": 1
-        }
+    "ascendant_arcana:replace_ammo_type": {
+      "item": "minecraft:blaze_rod"
+    },
+    "ascendant_arcana:blazebolt_length": {
+      "type": "minecraft:lookup",
+      "values": [
+        32,
+        64,
+        128
+      ],
+      "fallback": {
+        "type": "minecraft:linear",
+        "base": 32,
+        "per_level_above_first": 32
       }
-    ]
+    }
   },
   "exclusive_set": "#minecraft:exclusive_set/crossbow_ammo_types",
   "max_cost": {

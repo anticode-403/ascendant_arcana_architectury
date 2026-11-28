@@ -1,5 +1,6 @@
 package me.anticode.ascendant_arcana.logic;
 
+import com.google.common.base.Predicates;
 import dev.architectury.networking.NetworkManager;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
@@ -25,12 +26,14 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 
 import java.util.*;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 public class AArcanaEnchantmentHelper {
     public static final List<Holder<Enchantment>> ENCHANTMENTS = new ArrayList<>();
@@ -348,6 +351,12 @@ public class AArcanaEnchantmentHelper {
         else if (entity instanceof OwnableEntity ownableEntity && ownableEntity.getOwner() == potentialAlly) return false;
         else if (potentialAlly instanceof OwnableEntity ownableEntity && ownableEntity.getOwner() == entity) return false;
         else return entity.getTeam() == null || entity.getTeam().isAllowFriendlyFire() || entity.getTeam() != potentialAlly.getTeam();
+    }
+
+    public static Predicate<ItemStack> getAmmoItems(ItemStack weapon) {
+        Ingredient ammo = getItemEffect(weapon, AArcanaEnchantmentEffects.REPLACE_AMMO_TYPE.get());
+        if (ammo == null) return ((ProjectileWeaponItem) weapon.getItem()).getAllSupportedProjectiles();
+        return ammo;
     }
 
     @FunctionalInterface

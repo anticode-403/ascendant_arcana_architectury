@@ -10,6 +10,7 @@ import me.anticode.ascendant_arcana.enchantment.conditional.ProjectileHitConditi
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.TargetedConditionalEffect;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
@@ -58,6 +59,7 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> STOPPING_POWER = register("stopping_power", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> CROSS_COUNTER = register("cross_counter", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> EXCAVATING = register("excavating", (builder) -> builder.persistent(LevelBasedValue.CODEC));
+    public static final RegistrySupplier<DataComponentType<Ingredient>> REPLACE_AMMO_TYPE = register("replace_ammo_type", (builder) -> builder.persistent(Ingredient.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> GUIDING = register("guiding", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> PRESERVE_CHARGING = register("preserve_charging", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> WHIRLWIND = register("whirlwind", (builder) -> builder.persistent(Unit.CODEC));

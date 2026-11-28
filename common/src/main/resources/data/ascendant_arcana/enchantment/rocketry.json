@@ -17,7 +17,10 @@
   "supported_items": "#minecraft:enchantable/crossbow",
   "weight": 2,
   "effects": {
-    "ascendant_arcana:rocketry": {}
+    "ascendant_arcana:rocketry": {},
+    "ascendant_arcana:replace_ammo_type": {
+      "item": "minecraft:firework_rocket"
+    }
   },
   "anvil_cost": 4
 }

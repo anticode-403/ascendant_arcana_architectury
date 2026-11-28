@@ -51,7 +51,7 @@ public class BlazeboltEntity extends AbstractArrow {
     }
 
     public BlazeboltEntity(LivingEntity owner, Level level, ItemStack weaponStack) {
-        super(AArcanaEntities.BLAZEBOLT_ENTITY.get(), owner, level, ItemStack.EMPTY, ItemStack.EMPTY);
+        super(AArcanaEntities.BLAZEBOLT_ENTITY.get(), owner, level, ItemStack.EMPTY, weaponStack);
     }
 
     @Override

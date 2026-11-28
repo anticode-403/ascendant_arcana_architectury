@@ -1,6 +1,9 @@
 package me.anticode.ascendant_arcana.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.architectury.networking.NetworkManager;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.level.Level;
@@ -38,7 +42,11 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.function.Predicate;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer {
@@ -132,56 +140,15 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
         }
     }
 
-//    @Inject(method = "getProjectile", at = @At("HEAD"), cancellable = true)
-//    private void getProjectileType(ItemStack itemStack, CallbackInfoReturnable<ItemStack> cir) {
-//        if (itemStack.getItem() instanceof ProjectileWeaponItem weapon) {
-//            int infinityLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY, itemStack);
-//            if (infinityLevel > 0) {
-//                ItemStack arrowStack = Items.ARROW.getDefaultInstance();
-//                if (weapon.getAllSupportedProjectiles().test(arrowStack) || weapon.getSupportedHeldProjectiles().test(arrowStack)) {
-//                    cir.setReturnValue(arrowStack);
-//                    return;
-//                }
-//            }
-//            if (itemStack.getItem() instanceof CrossbowItem) {
-//                Predicate<ItemStack> predicate = (item) -> item.is(ItemTags.ARROWS);
-//                ItemStack creativeItemStack = new ItemStack(Items.ARROW);
-//
-//                int rocketryLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.ROCKETRY.get(), itemStack);
-//                if (rocketryLevel > 0) {
-//                    predicate = (item) -> item.is(Items.FIREWORK_ROCKET);
-//                    creativeItemStack = new ItemStack(Items.FIREWORK_ROCKET);
-//                }
-//
-//                int blazeboltLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.BLAZEBOLT.get(), itemStack);
-//                if (blazeboltLevel > 0) {
-//                    predicate = (item) -> item.is(Items.BLAZE_ROD);
-//                    creativeItemStack = new ItemStack(Items.BLAZE_ROD);
-//                }
-//
-//                int shattershotLevel = EnchantmentHelper.getItemEnchantmentLevel(AArcanaEnchantments.SHATTERSHOT.get(), itemStack);
-//                if (shattershotLevel > 0) {
-//                    predicate = (item) -> item.is(Items.AMETHYST_SHARD);
-//                    creativeItemStack = new ItemStack(Items.AMETHYST_SHARD);
-//                }
-//
-//                ItemStack heldStack = ProjectileWeaponItem.getHeldProjectile((LivingEntity) (Object) this, predicate);
-//                if (!heldStack.isEmpty()) {
-//                    cir.setReturnValue(heldStack);
-//                } else {
-//                    for(int i = 0; i < inventory.getContainerSize(); ++i) {
-//                        ItemStack inventoryItem = inventory.getItem(i);
-//                        if (predicate.test(inventoryItem)) {
-//                            cir.setReturnValue(inventoryItem);
-//                            return;
-//                        }
-//                    }
-//
-//                    cir.setReturnValue(abilities.instabuild ? creativeItemStack : ItemStack.EMPTY);
-//                }
-//            }
-//        }
-//    }
+    @WrapOperation(method = "getProjectile", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ProjectileWeaponItem;getAllSupportedProjectiles()Ljava/util/function/Predicate;"))
+    private Predicate<ItemStack> getProjectileType(ProjectileWeaponItem instance, Operation<Predicate<ItemStack>> original, @Local(argsOnly = true) ItemStack itemStack) {
+        return AArcanaEnchantmentHelper.getAmmoItems(itemStack);
+    }
+
+    @WrapOperation(method = "getProjectile", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ProjectileWeaponItem;getSupportedHeldProjectiles()Ljava/util/function/Predicate;"))
+    private Predicate<ItemStack> getHeldProjectileType(ProjectileWeaponItem instance, Operation<Predicate<ItemStack>> original, @Local(argsOnly = true) ItemStack itemStack) {
+        return AArcanaEnchantmentHelper.getAmmoItems(itemStack);
+    }
 
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;tick()V"))
     private void shieldBash(CallbackInfo ci) {

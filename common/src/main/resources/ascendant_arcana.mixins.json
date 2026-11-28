@@ -34,6 +34,7 @@
     "LargeFireballMixin",
     "LivingEntityMixin",
     "MappedRegistryMixin",
+    "MonsterMixin",
     "PlayerMixin",
     "ProjectileMixin",
     "RegistryFileCodecMixin",
