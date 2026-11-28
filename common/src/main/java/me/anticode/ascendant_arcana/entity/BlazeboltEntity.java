@@ -72,21 +72,19 @@ public class BlazeboltEntity extends AbstractArrow {
     public void shoot(double d, double e, double f, float g, float h) {
         Vec3 direction = new Vec3(d, e, f);
         LivingEntity owner = (LivingEntity) getOwner();
-        Level level = owner.level();
-        RandomSource random = owner.getRandom();
         int maxLength = Mth.floor(AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.BLAZEBOLT_LENGTH.get()));
         int damage = 8;
 
         float damageMultiplier = AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
         damageMultiplier += (float) RelicHelper.getAllRawBonusesOfType(RelicTypes.DAMAGE, getWeaponItem());
-        if (AArcanaEnchantmentHelper.getCrossbowMaxArrows(getWeaponItem()) > 0) {
+        if (AArcanaEnchantmentHelper.getCrossbowMaxArrows(getWeaponItem()) > 0 && AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()) != 1) {
             maxLength /= 4;
         } else if (!AArcanaEnchantmentHelper.getItemEffects(getWeaponItem(), EnchantmentEffectComponents.PROJECTILE_SPREAD).isEmpty()) {
             maxLength /= 4;
         }
 
-        float pitch = (float)(Mth.atan2(direction.x, direction.z) * (double)(180F / (float)Math.PI));
-        float yaw = (float)(Mth.atan2(direction.x, direction.z) * (double)(180F / (float)Math.PI));
+        float yaw = (float)(-Mth.atan2(direction.x, direction.z) * (180.0 / Math.PI));
+        float pitch = (float)(-Mth.atan2(direction.y, Math.sqrt(direction.x * direction.x + direction.z * direction.z)) * (180F / Math.PI));
 
         life = maxLife;
         noCulling = true;
@@ -94,10 +92,44 @@ public class BlazeboltEntity extends AbstractArrow {
         setBaseDamage(damage * damageMultiplier);
         entityData.set(X, pitch);
         entityData.set(Y, yaw);
-        directionVec = Vec3.directionFromRotation(entityData.get(X), entityData.get(Y));
+        directionVec = direction.normalize();
         entityData.set(MAX_LENGTH, maxLength);
 
-        level.playSound(null, owner.getX(), owner.getY(), owner.getZ(),
+        level().playSound(null, owner.getX(), owner.getY(), owner.getZ(),
+                AArcanaSoundEvents.BLAZEBOLT_SHOT.get(), owner.getSoundSource(), 1.0F, random.nextFloat() * 0.2F + 0.9F);
+    }
+
+    @Override
+    public void shootFromRotation(Entity entity, float x, float y, float z, float velocity, float inaccuracy) {
+        LivingEntity owner = (LivingEntity) entity;
+        setOwner(owner);
+        RandomSource random = owner.getRandom();
+
+        int maxLength = Mth.floor(AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.BLAZEBOLT_LENGTH.get()));
+        int damage = 8;
+        float damageMultiplier = AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
+
+        damageMultiplier += (float) RelicHelper.getAllRawBonusesOfType(RelicTypes.DAMAGE, getWeaponItem());
+
+        if (AArcanaEnchantmentHelper.getCrossbowMaxArrows(getWeaponItem()) > 0 && AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()) != 1) {
+            maxLength /= 4;
+        } else if (!AArcanaEnchantmentHelper.getItemEffects(getWeaponItem(), EnchantmentEffectComponents.PROJECTILE_SPREAD).isEmpty()) {
+            maxLength /= 4;
+        }
+
+        directionVec = Vec3.directionFromRotation(x, y).normalize();
+
+        life = maxLife;
+        noCulling = true;
+
+        setPos(owner.getX(), owner.getEyeY() - 0.3, owner.getZ());
+        setBaseDamage(damage * damageMultiplier);
+
+        entityData.set(X, x);
+        entityData.set(Y, y);
+        entityData.set(MAX_LENGTH, maxLength);
+
+        level().playSound(null, owner.getX(), owner.getY(), owner.getZ(),
                 AArcanaSoundEvents.BLAZEBOLT_SHOT.get(), owner.getSoundSource(), 1.0F, random.nextFloat() * 0.2F + 0.9F);
     }
 
