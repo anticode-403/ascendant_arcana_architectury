@@ -1,7 +1,7 @@
 package me.anticode.ascendant_arcana.neoforge;
 
 import me.anticode.ascendant_arcana.AscendantArcana;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import squeek.appleskin.api.event.HUDOverlayEvent;
 
 public class AArcanaAppleskinHandler {

@@ -54,6 +54,3 @@ config = "ascendant_arcana.mixins.json"
 
 [[mixins]]
 config = "ascendant_arcana.client.mixins.json"
-
-[[mixins]]
-config = "ascendant_arcana.forge.mixins.json"
