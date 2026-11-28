@@ -8,7 +8,7 @@
       "primary_ingredient": {
         "count": 2,
         "ingredient": {
-          "item": "minecraft:scute"
+          "item": "minecraft:turtle_scute"
         }
       },
       "scrap_stack": {
