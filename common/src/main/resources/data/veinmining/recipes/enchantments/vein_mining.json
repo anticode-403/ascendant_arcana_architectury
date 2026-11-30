@@ -1,6 +1,7 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
   "enchantment": "veinmining:vein_mining",
+  "required_power": 20,
   "levels": [
     {
       "level_cost": 3,
