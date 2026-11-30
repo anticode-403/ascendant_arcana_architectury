@@ -77,8 +77,8 @@ public class AArcanaBlocks {
             () -> BlockEntityType.Builder.of(CopperEnchantingTableBlockEntity::new, COPPER_ENCHANTING_TABLE.get()).build(Util.fetchChoiceType(References.BLOCK_ENTITY, "enchanting_table"))
     );
 
-    public static final RegistrySupplier<CrystalizedLavaBlock> CRYSTALIZED_LAVAL_BLOCK = register(
-            () -> new CrystalizedLavaBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FROSTED_ICE).lightLevel((state) -> 13).friction(0.6F).isValidSpawn((a, b, c, d) -> false)),
+    public static final RegistrySupplier<CrystallizedLavaBlock> CRYSTALLIZED_LAVA_BLOCK = register(
+            () -> new CrystallizedLavaBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.FROSTED_ICE).lightLevel((state) -> 13).friction(0.6F).isValidSpawn((a, b, c, d) -> false)),
             "crystallized_lava",
             false
     );

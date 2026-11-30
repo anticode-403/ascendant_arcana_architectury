@@ -13,9 +13,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 
-public class CrystalizedLavaBlock extends FrostedIceBlock {
+public class CrystallizedLavaBlock extends FrostedIceBlock {
 
-    public CrystalizedLavaBlock(BlockBehaviour.Properties settings) {
+    public CrystallizedLavaBlock(BlockBehaviour.Properties settings) {
         super(settings);
     }
 
