@@ -8,6 +8,8 @@ import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.annotation.N
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,7 +31,7 @@ public class MinecraftMixin {
     private void injectShieldBashAction(CallbackInfo ci) {
         assert player != null;
         if (!player.isUsingItem()) return;
-        boolean canShieldBash = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_DISTANCE.get()) > 0 || AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_KNOCKBACK.get()) > 0;
+        boolean canShieldBash = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, AArcanaEnchantmentEffects.BASHING_DISTANCE.get()) > 0 || AArcanaEnchantmentHelper.processEffect(player.getUseItem(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, AArcanaEnchantmentEffects.BASHING_KNOCKBACK.get()) > 0;
         if (canShieldBash && !player.isFallFlying()) {
             while (options.keyAttack.consumeClick()) {
                 NetworkManager.sendToServer(new ServerboundShieldBashPacket(true));

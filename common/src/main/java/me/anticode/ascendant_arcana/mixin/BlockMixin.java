@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -34,7 +35,7 @@ public class BlockMixin {
     )
     private static void smeltingMod(BlockState state, ServerLevel level, BlockPos pos, BlockEntity blockEntity,
                                     Entity entity, ItemStack stack, CallbackInfoReturnable<List<ItemStack>> cir) {
-        if (AArcanaEnchantmentHelper.getItemEffect(stack, AArcanaEnchantmentEffects.SMELT_BLOCKS.get()) != null) {
+        if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.SMELT_BLOCKS.get()) != null) {
             List<ItemStack> drops = cir.getReturnValue();
             if (!drops.isEmpty()) {
                 drops = new ArrayList<>(drops);

@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
@@ -167,7 +168,7 @@ public abstract class ServerPlayerGameModeMixin {
     private List<BlockPos> ascendant_arcana$getExtractingBlockPositions(BlockPos originalPos, Direction direction) {
         if (direction == null) return null;
         if (player.isCrouching()) return null;
-        int excavatingLevel = Mth.floor(AArcanaEnchantmentHelper.processEffect(player.getMainHandItem(), AArcanaEnchantmentEffects.EXCAVATING.get()));
+        int excavatingLevel = Mth.floor(AArcanaEnchantmentHelper.processEffect(player.getMainHandItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.EXCAVATING.get()));
         if (excavatingLevel <= 0) return null;
 
         // There is a cleaner way to do this algorithmically but this is faster.

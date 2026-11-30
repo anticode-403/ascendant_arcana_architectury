@@ -144,8 +144,8 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     private void shieldBash(CallbackInfo ci) {
         Player player = (Player)(Object)this;
         if (ascendant_arcana$shieldBashing) {
-            float shieldBashKnockback = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_KNOCKBACK.get());
-            float shieldBashDistance = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_DISTANCE.get());
+            float shieldBashKnockback = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.BASHING_KNOCKBACK.get());
+            float shieldBashDistance = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.BASHING_DISTANCE.get());
             if (shieldBashDistance <= 0) {
                 if (player.level() instanceof ServerLevel serverLevel) {
                     NetworkManager.sendToPlayers(serverLevel.players(), new ClientboundShieldBashPacket(player.getUUID(), false));
@@ -195,7 +195,7 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                 }
             }
         }
-        if (hasEffect(AArcanaMobEffects.PREPARED) && (!isUsingItem() || AArcanaEnchantmentHelper.getItemEffect(player.getUseItem(), AArcanaEnchantmentEffects.PREPARED_SHOT.get()) == null)) {
+        if (hasEffect(AArcanaMobEffects.PREPARED) && (!isUsingItem() || AArcanaEnchantmentHelper.getItemEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) == null)) {
             removeEffect(AArcanaMobEffects.PREPARED);
         }
         if (player.isCrouching() && player.onGround() && !player.isFallFlying() && !player.isSwimming() && AArcanaEnchantmentHelper.processEffect(player, AArcanaEnchantmentEffects.LAUNCHING_CHARGE.get()) > 0) {
@@ -276,7 +276,7 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                 ascendant_arcana$shieldBashing = false;
                 return;
             }
-            float shieldBashDistance = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), AArcanaEnchantmentEffects.BASHING_DISTANCE.get());
+            float shieldBashDistance = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.BASHING_DISTANCE.get());
             ascendant_arcana$shieldBashTicks = 1 + (shieldBashDistance < 3 ? Mth.floor(shieldBashDistance) * 2 : 5);
             ascendant_arcana$shieldBashDirection = player.getLookAngle().with(Direction.Axis.Y, 0).normalize();
             if (!player.level().isClientSide()) {

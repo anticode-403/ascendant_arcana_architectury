@@ -108,11 +108,11 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
 
     @Inject(method = "<init>(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)V", at = @At("RETURN"))
     private void addEnchantmentsToTrident(Level level, LivingEntity livingEntity, ItemStack itemStack, CallbackInfo ci) {
-        if (AArcanaEnchantmentHelper.getItemEffect(itemStack, AArcanaEnchantmentEffects.TRIDENT_STICK_ON_HIT.get()) != null) {
+        if (AArcanaEnchantmentHelper.getItemEffect(itemStack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.TRIDENT_STICK_ON_HIT.get()) != null) {
             this.ascendant_arcana$canStick = true;
             this.ascendant_arcana$stickOnHit = true;
         }
-        else if (AArcanaEnchantmentHelper.getItemEffect(itemStack, AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get()) != null) this.ascendant_arcana$canStick = true;
+        else if (AArcanaEnchantmentHelper.getItemEffect(itemStack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get()) != null) this.ascendant_arcana$canStick = true;
 
         this.ascendant_arcana$disabledLoyaltyLevels = ((ThrownTrident)(Object)this).getEntityData().get(ID_LOYALTY);
         this.ascendant_arcana$relicDamageMultiplier = (float) RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, itemStack);
@@ -130,11 +130,11 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
     @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
     private void readCustomDataFromNbt(CompoundTag nbt, CallbackInfo ci) {
         ThrownTrident trident = (ThrownTrident) (Object)this;
-        if (AArcanaEnchantmentHelper.getItemEffect(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_ON_HIT.get()) != null) {
+        if (AArcanaEnchantmentHelper.getItemEffect(trident.getPickupItemStackOrigin(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.TRIDENT_STICK_ON_HIT.get()) != null) {
             this.ascendant_arcana$canStick = true;
             this.ascendant_arcana$stickOnHit = true;
         }
-        else if (AArcanaEnchantmentHelper.getItemEffect(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get()) != null) this.ascendant_arcana$canStick = true;
+        else if (AArcanaEnchantmentHelper.getItemEffect(trident.getPickupItemStackOrigin(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get()) != null) this.ascendant_arcana$canStick = true;
         this.ascendant_arcana$stuckEntityId = nbt.getInt("stuckEntityId");
         this.ascendant_arcana$ticksStuck = nbt.getInt("ticksStuck");
         this.ascendant_arcana$stabTicks = nbt.getFloat("stabTicks");
@@ -184,7 +184,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
         int ricochetLevels = enchantedArrow.ascendant_arcana$ricochetLevel();
         ThrownTrident trident = (ThrownTrident)(Object)this;
         if (!ascendant_arcana$wasStuck) {
-            AArcanaEnchantmentHelper.processEffectType(itemStack, AArcanaEnchantmentEffects.PROJECTILE_BLOCK_HIT.get(), (effect, enchantmentLevel) ->
+            AArcanaEnchantmentHelper.processEffectType(itemStack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILE_BLOCK_HIT.get(), (effect, enchantmentLevel) ->
                     effect.process(ricochetLevels, bounces, hitEntity, serverLevel, enchantmentLevel, itemStack, (LivingEntity) trident.getOwner(), trident, blockHitResult));
         }
     }
@@ -261,7 +261,7 @@ public abstract class ThrownTridentMixin implements EnchantedTrident {
 
     @Unique
     private void ascendant_arcana$processStickTicks(AbstractArrow projectile, ThrownTrident trident, Entity livingEntity) {
-        AArcanaEnchantmentHelper.processEffectType(trident.getPickupItemStackOrigin(), AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
+        AArcanaEnchantmentHelper.processEffectType(trident.getPickupItemStackOrigin(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.TRIDENT_STICK_TICK.get(), (conditional, enchantmentLevel) -> {
             Entity affected = switch (conditional.affected()) {
                 case ATTACKER -> projectile.getOwner();
                 case DAMAGING_ENTITY -> projectile;

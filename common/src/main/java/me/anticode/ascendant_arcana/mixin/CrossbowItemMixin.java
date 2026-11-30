@@ -15,6 +15,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -69,8 +70,8 @@ public class CrossbowItemMixin implements CrossbowAccess {
             @Local(argsOnly = true) ItemStack weapon) {
         List<ItemStack> items = original.call(instance);
         if (items.size() <= 1) return items;
-        if (AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()) > 0) {
-            int projectilesPerShot = Mth.floor(AArcanaEnchantmentHelper.processEffect(weapon, AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()));
+        if (AArcanaEnchantmentHelper.processEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()) > 0) {
+            int projectilesPerShot = Mth.floor(AArcanaEnchantmentHelper.processEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()));
             if (projectilesPerShot == 0) return items;
 
             weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(List.copyOf(items.subList(projectilesPerShot, items.size()))));

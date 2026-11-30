@@ -144,7 +144,7 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
 
         if (!inGround && ascendant_arcana$guidingLevel > 0 && projectile.getOwner() != null) {
             if (projectile.getOwner() instanceof LivingEntity livingEntity) {
-                if (AArcanaEnchantmentHelper.getItemEffect(livingEntity.getMainHandItem(), AArcanaEnchantmentEffects.GUIDING.get()) != null) {
+                if (AArcanaEnchantmentHelper.getItemEffect(livingEntity.getMainHandItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.GUIDING.get()) != null) {
                     projectile.setDeltaMovement(projectile.getOwner().getLookAngle().scale(projectile.getDeltaMovement().length()));
                     projectile.hurtMarked = true;
                 }
@@ -267,7 +267,7 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
         Level level = projectile.level();
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (firedFromWeapon != null) {
-            AArcanaEnchantmentHelper.processEffectType(firedFromWeapon, AArcanaEnchantmentEffects.PROJECTILE_BLOCK_HIT.get(), (effect, enchantmentLevel) ->
+            AArcanaEnchantmentHelper.processEffectType(firedFromWeapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILE_BLOCK_HIT.get(), (effect, enchantmentLevel) ->
                     effect.process(ascendant_arcana$ricochetLevel, ascendant_arcana$ricochetBounces, ascendant_arcana$didHitEntity, serverLevel, enchantmentLevel, firedFromWeapon, owner, projectile, blockHitResult));
         }
 //        if (projectile instanceof ThrownTrident trident) {

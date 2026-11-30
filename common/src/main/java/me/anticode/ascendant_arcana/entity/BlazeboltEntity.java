@@ -16,10 +16,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
@@ -72,14 +69,14 @@ public class BlazeboltEntity extends AbstractArrow {
     public void shoot(double d, double e, double f, float g, float h) {
         Vec3 direction = new Vec3(d, e, f);
         LivingEntity owner = (LivingEntity) getOwner();
-        int maxLength = Mth.floor(AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.BLAZEBOLT_LENGTH.get()));
+        int maxLength = Mth.floor(AArcanaEnchantmentHelper.processEffect(getWeaponItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.BLAZEBOLT_LENGTH.get()));
         int damage = 8;
 
-        float damageMultiplier = AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
+        float damageMultiplier = AArcanaEnchantmentHelper.processEffect(getWeaponItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
         damageMultiplier += (float) RelicHelper.getAllRawBonusesOfType(RelicTypes.DAMAGE, getWeaponItem());
-        if (AArcanaEnchantmentHelper.getCrossbowMaxArrows(getWeaponItem()) > 0 && AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()) != 1) {
+        if (AArcanaEnchantmentHelper.getCrossbowMaxArrows(getWeaponItem()) > 0 && AArcanaEnchantmentHelper.processEffect(getWeaponItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()) != 1) {
             maxLength /= 4;
-        } else if (!AArcanaEnchantmentHelper.getItemEffects(getWeaponItem(), EnchantmentEffectComponents.PROJECTILE_SPREAD).isEmpty()) {
+        } else if (!AArcanaEnchantmentHelper.getItemEffects(getWeaponItem(), EquipmentSlot.MAINHAND, EnchantmentEffectComponents.PROJECTILE_SPREAD).isEmpty()) {
             maxLength /= 4;
         }
 
@@ -105,15 +102,15 @@ public class BlazeboltEntity extends AbstractArrow {
         setOwner(owner);
         RandomSource random = owner.getRandom();
 
-        int maxLength = Mth.floor(AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.BLAZEBOLT_LENGTH.get()));
+        int maxLength = Mth.floor(AArcanaEnchantmentHelper.processEffect(getWeaponItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.BLAZEBOLT_LENGTH.get()));
         int damage = 8;
-        float damageMultiplier = AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
+        float damageMultiplier = AArcanaEnchantmentHelper.processEffect(getWeaponItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
 
         damageMultiplier += (float) RelicHelper.getAllRawBonusesOfType(RelicTypes.DAMAGE, getWeaponItem());
 
-        if (AArcanaEnchantmentHelper.getCrossbowMaxArrows(getWeaponItem()) > 0 && AArcanaEnchantmentHelper.processEffect(getWeaponItem(), AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()) != 1) {
+        if (AArcanaEnchantmentHelper.getCrossbowMaxArrows(getWeaponItem()) > 0 && AArcanaEnchantmentHelper.processEffect(getWeaponItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()) != 1) {
             maxLength /= 4;
-        } else if (!AArcanaEnchantmentHelper.getItemEffects(getWeaponItem(), EnchantmentEffectComponents.PROJECTILE_SPREAD).isEmpty()) {
+        } else if (!AArcanaEnchantmentHelper.getItemEffects(getWeaponItem(), EquipmentSlot.MAINHAND, EnchantmentEffectComponents.PROJECTILE_SPREAD).isEmpty()) {
             maxLength /= 4;
         }
 

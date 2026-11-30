@@ -40,25 +40,25 @@ public class AArcanaEnchantmentHelper {
     public static final ResourceKey<Enchantment> EMPTY_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "empty"));
     public static HolderOwner<?> HOLDER_OWNER = null;
 
-    public static <T> T getItemEffect(ItemStack stack, DataComponentType<T> effectGroup) {
+    public static <T> T getItemEffect(ItemStack stack, EquipmentSlot slot, DataComponentType<T> effectGroup) {
         ItemEnchantments enchantments = stack.getEnchantments();
         if (!enchantments.isEmpty()) {
             for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
                 Enchantment enchantment = entry.getKey().value();
                 T effect = enchantment.effects().get(effectGroup);
-                if (effect != null) return effect;
+                if (effect != null && enchantment.matchingSlot(slot)) return effect;
             }
         }
         return null;
     }
 
-    public static <T> List<T> getItemEffects(ItemStack stack, DataComponentType<List<T>> effectGroup) {
+    public static <T> List<T> getItemEffects(ItemStack stack, EquipmentSlot slot, DataComponentType<List<T>> effectGroup) {
         ItemEnchantments enchantments = stack.getEnchantments();
         if (!enchantments.isEmpty()) {
             List<T> effects = new ArrayList<>();
             for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
                 Enchantment enchantment = entry.getKey().value();
-                effects.addAll(enchantment.getEffects(effectGroup));
+                if (enchantment.matchingSlot(slot)) effects.addAll(enchantment.getEffects(effectGroup));
             }
             return effects;
         }
@@ -67,23 +67,27 @@ public class AArcanaEnchantmentHelper {
 
     public static <T> List<T> getEffects(LivingEntity livingEntity, DataComponentType<List<T>> effectGroup) {
         List<T> effects = new ArrayList<>();
-        for (ItemStack stack : livingEntity.getAllSlots()) {
-            List<T> itemEffects = getItemEffects(stack, effectGroup);
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = livingEntity.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
+            List<T> itemEffects = getItemEffects(stack, slot, effectGroup);
             if (!itemEffects.isEmpty()) effects.addAll(itemEffects);
         }
         return effects;
     }
 
     public static <T> T getEffect(LivingEntity livingEntity, DataComponentType<T> effectGroup) {
-        for (ItemStack stack : livingEntity.getAllSlots()) {
-            T itemEffect = getItemEffect(stack, effectGroup);
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = livingEntity.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
+            T itemEffect = getItemEffect(stack, slot, effectGroup);
             if (itemEffect != null) return itemEffect;
         }
         return null;
     }
 
-    public static float processEffect(ItemStack stack, DataComponentType<LevelBasedValue> effectGroup) {
-        LevelBasedValue itemEffect = getItemEffect(stack, effectGroup);
+    public static float processEffect(ItemStack stack, EquipmentSlot slot, DataComponentType<LevelBasedValue> effectGroup) {
+        LevelBasedValue itemEffect = getItemEffect(stack, slot, effectGroup);
         float total = 0;
         if (itemEffect != null) {
             ItemEnchantments enchantments = stack.getEnchantments();
@@ -91,7 +95,7 @@ public class AArcanaEnchantmentHelper {
                 for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
                     Enchantment enchantment = entry.getKey().value();
                     LevelBasedValue effect = enchantment.effects().get(effectGroup);
-                    if (effect != null) {
+                    if (effect != null && enchantment.matchingSlot(slot)) {
                         total += effect.calculate(entry.getIntValue());
                     }
                 }
@@ -102,8 +106,10 @@ public class AArcanaEnchantmentHelper {
 
     public static float processEffect(LivingEntity livingEntity, DataComponentType<LevelBasedValue> effectGroup) {
         float total = 0;
-        for (ItemStack stack : livingEntity.getAllSlots()) {
-            total += processEffect(stack, effectGroup);
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = livingEntity.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
+            total += processEffect(stack, slot, effectGroup);
         }
         return total;
     }
@@ -112,15 +118,17 @@ public class AArcanaEnchantmentHelper {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (!slot.isArmor()) continue;
             ItemStack stack = livingEntity.getItemBySlot(slot);
-            processEffectType(stack, dataComponentType, (effect, integer) -> callback.apply(effect, integer, stack, slot));
+            if (stack.isEmpty()) continue;
+            processEffectType(stack, slot, dataComponentType, (effect, integer) -> callback.apply(effect, integer, stack, slot));
         }
     }
 
-    public static <T> void processEffectType(ItemStack itemStack, DataComponentType<List<T>> dataComponentType, BiConsumer<T, Integer> callback) {
+    public static <T> void processEffectType(ItemStack itemStack, EquipmentSlot slot, DataComponentType<List<T>> dataComponentType, BiConsumer<T, Integer> callback) {
         ItemEnchantments enchantments = itemStack.getEnchantments();
         if (!enchantments.isEmpty()) {
             for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
                 Enchantment enchantment = entry.getKey().value();
+                if (!enchantment.matchingSlot(slot)) continue;
                 int enchantmentLevel = entry.getIntValue();
                 for(T conditionalEffect : enchantment.getEffects(dataComponentType)) {
                     callback.accept(conditionalEffect, enchantmentLevel);
@@ -254,7 +262,7 @@ public class AArcanaEnchantmentHelper {
         if (entityHitResult.getEntity() instanceof LivingEntity livingEntity) {
             LivingEntity owner = projectile.getOwner() instanceof LivingEntity ? (LivingEntity) projectile.getOwner() : livingEntity;
             if (livingEntity.isDamageSourceBlocked(projectile.damageSources().mobProjectile(projectile, owner))) {
-                return getItemEffect(livingEntity.getUseItem(), AArcanaEnchantmentEffects.DEFLECT.get()) != null;
+                return getItemEffect(livingEntity.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.DEFLECT.get()) != null;
             }
         }
         return false;
@@ -287,17 +295,17 @@ public class AArcanaEnchantmentHelper {
 
     public static int getCrossbowMaxArrows(ItemStack crossbowStack) {
         if (!(crossbowStack.getItem() instanceof CrossbowItem)) return 0;
-        return Mth.floor(AArcanaEnchantmentHelper.processEffect(crossbowStack, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()));
+        return Mth.floor(AArcanaEnchantmentHelper.processEffect(crossbowStack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()));
     }
 
     public static void applyPpeRelicsAndEnchantments(AbstractArrow abstractArrow, ItemStack itemStack) {
         double damageMultiplier = RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, 1, itemStack);
 
-        damageMultiplier += AArcanaEnchantmentHelper.processEffect(itemStack, AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
+        damageMultiplier += AArcanaEnchantmentHelper.processEffect(itemStack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILE_DAMAGE_MULTIPLIER.get());
 
-        int rejuvenatingShotLevel = AArcanaEnchantmentHelper.getItemEffect(itemStack, AArcanaEnchantmentEffects.REJUVENATING_SHOT.get()) != null ? 1 : 0;
-        int ricochetLevel = Mth.floor(AArcanaEnchantmentHelper.processEffect(itemStack, AArcanaEnchantmentEffects.RICOCHET.get()));
-        int guidingLevel = AArcanaEnchantmentHelper.getItemEffect(itemStack, AArcanaEnchantmentEffects.GUIDING.get()) != null ? 1 : 0;
+        int rejuvenatingShotLevel = AArcanaEnchantmentHelper.getItemEffect(itemStack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REJUVENATING_SHOT.get()) != null ? 1 : 0;
+        int ricochetLevel = Mth.floor(AArcanaEnchantmentHelper.processEffect(itemStack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.RICOCHET.get()));
+        int guidingLevel = AArcanaEnchantmentHelper.getItemEffect(itemStack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.GUIDING.get()) != null ? 1 : 0;
 
         abstractArrow.setBaseDamage(abstractArrow.getBaseDamage() * damageMultiplier);
 
@@ -354,7 +362,7 @@ public class AArcanaEnchantmentHelper {
     }
 
     public static Predicate<ItemStack> getAmmoItems(ItemStack weapon) {
-        Ingredient ammo = getItemEffect(weapon, AArcanaEnchantmentEffects.REPLACE_AMMO_TYPE.get());
+        Ingredient ammo = getItemEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_AMMO_TYPE.get());
         if (ammo == null) return ((ProjectileWeaponItem) weapon.getItem()).getAllSupportedProjectiles();
         return ammo;
     }

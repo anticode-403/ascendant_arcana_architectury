@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
@@ -34,7 +35,7 @@ public class ItemMixin {
         if (!(user instanceof Player player)) return;
         int usageTicks = 72000 - remainingUseTicks;
         if ((Object) this instanceof ShieldItem) {
-            if (AArcanaEnchantmentHelper.getItemEffect(stack, AArcanaEnchantmentEffects.CLEANSE.get()) != null) {
+            if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.CLEANSE.get()) != null) {
                 if (usageTicks >= 20 && !user.getActiveEffects().isEmpty()) {
                     boolean cleanse = false;
                     for (MobEffectInstance statusEffect : user.getActiveEffects()) {
@@ -46,7 +47,7 @@ public class ItemMixin {
                     player.getCooldowns().addCooldown(stack.getItem(), 200);
                     level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, player.getSoundSource(), 0.7F, 2);
                 }
-            } else if (AArcanaEnchantmentHelper.getItemEffect(stack, AArcanaEnchantmentEffects.SONIC_BLAST.get()) != null) {
+            } else if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.SONIC_BLAST.get()) != null) {
                 if (usageTicks == 20) {
                     level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, player.getSoundSource(), 2F, 0.8F);
                 } else if (usageTicks >= 54) {
@@ -69,7 +70,7 @@ public class ItemMixin {
                 }
             }
         } else if (stack.getItem() instanceof BowItem) {
-            if (AArcanaEnchantmentHelper.getItemEffect(stack, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) != null) {
+            if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) != null) {
                 if (!user.hasEffect(AArcanaMobEffects.PREPARED) && BowItem.getPowerForTime(usageTicks - 20) >= 1F) { // 1 full second over draw time
                     user.addEffect(new MobEffectInstance(AArcanaMobEffects.PREPARED, 40, 0, false, false, true));
                 }

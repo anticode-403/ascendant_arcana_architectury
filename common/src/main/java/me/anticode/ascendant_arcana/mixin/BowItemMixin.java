@@ -11,6 +11,7 @@ import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -31,7 +32,7 @@ public class BowItemMixin {
         if (projectile instanceof AbstractArrow arrow) {
             AArcanaEnchantmentHelper.applyPpeRelicsAndEnchantments(arrow, stack);
 
-            if (AArcanaEnchantmentHelper.getItemEffect(stack, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) != null && livingEntity.hasEffect(AArcanaMobEffects.PREPARED)) {
+            if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) != null && livingEntity.hasEffect(AArcanaMobEffects.PREPARED)) {
                 int prepared = livingEntity.getEffect(AArcanaMobEffects.PREPARED).getAmplifier() + 1;
                 ((EnchantedArrow) projectile).ascendant_arcana$setPreparedLevel(prepared);
                 livingEntity.removeEffect(AArcanaMobEffects.PREPARED);
@@ -39,7 +40,7 @@ public class BowItemMixin {
         }
 
         RandomSource random = RandomSource.createNewThreadLocalInstance();
-        float inaccuracy = AArcanaEnchantmentHelper.processEffect(stack, AArcanaEnchantmentEffects.PROJECTILE_INACCURACY.get());
+        float inaccuracy = AArcanaEnchantmentHelper.processEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILE_INACCURACY.get());
         if (inaccuracy == 0) return;
         float rand_pitch = random.nextFloat() * inaccuracy * 2f;
         float rand_yaw = random.nextFloat() * inaccuracy * 2f;
