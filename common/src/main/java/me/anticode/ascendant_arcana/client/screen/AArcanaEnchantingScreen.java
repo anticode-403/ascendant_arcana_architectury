@@ -184,8 +184,9 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
                 if (partialUpdate) {
                     if (anySelected && enchantments.get(selectedTile) != null) {
                         Holder<Enchantment> enchantment = enchantments.get(selectedTile).recipeHolder.value().enchantment();
-                        if (itemStack.get(DataComponents.ENCHANTMENTS) != null && itemStack.get(DataComponents.ENCHANTMENTS).keySet().contains(enchantment)) {
-                            if (enchantment.value().getMaxLevel() <= itemStack.get(DataComponents.ENCHANTMENTS).getLevel(enchantment)) {
+                        ItemEnchantments itemEnchantments = AArcanaEnchantmentHelper.getEnchantments(itemStack);
+                        if (itemEnchantments != null && itemEnchantments.keySet().contains(enchantment)) {
+                            if (enchantment.value().getMaxLevel() <= itemEnchantments.getLevel(enchantment)) {
                                 anySelected = false;
                                 selectedTile = 0;
                                 NetworkManager.sendToServer(new EnchantingScreenRemoveRecipe(getMenu().containerId));
@@ -333,7 +334,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         boolean unlocked = getMenu().unlockedTreasures.contains(recipe.enchantment());
         if (getMenu().enchantmentPower[0] < recipe.requiredPower()) locked = true;
         if (!locked && recipe.enchantment().is(EnchantmentTags.TREASURE) && !unlocked) locked = true;
-        ItemEnchantments appliedEnchantments = lastItem.getEnchantments();
+        ItemEnchantments appliedEnchantments = AArcanaEnchantmentHelper.getEnchantments(lastItem);
         boolean incompatible = !EnchantmentHelper.isEnchantmentCompatible(appliedEnchantments.keySet(), recipe.enchantment());
         EnchantmentRecipe.EnchantmentLevelRecipe enchantmentLevelRecipe;
         if (appliedEnchantments != null && !appliedEnchantments.isEmpty() && appliedEnchantments.getLevel(recipe.enchantment()) > 0) {
@@ -424,8 +425,8 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
             this.levelRecipe = levelRecipe;
             this.width = 84;
             this.height = 19;
-            if (lastItem.isEnchanted()) {
-                ItemEnchantments enchants = lastItem.getEnchantments();
+            ItemEnchantments enchants = AArcanaEnchantmentHelper.getEnchantments(lastItem);
+            if (enchants != null) {
                 if (enchants.keySet().contains(recipe.enchantment()) && enchants.getLevel(recipe.enchantment()) == recipe.enchantment().value().getMaxLevel()) this.maxLevel = true;
             }
         }
@@ -467,7 +468,8 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
             if (maxLevel && !locked && !incompatible) levelText = Component.translatable("gui.enchanting.max_level");
             else if (!locked && height == getHeight()) {
                 int level = 1;
-                if (lastItem.isEnchanted() && lastItem.getEnchantments().keySet().contains(recipe.enchantment())) level = lastItem.getEnchantments().getLevel(recipe.enchantment()) + 1;
+                ItemEnchantments itemEnchantments = AArcanaEnchantmentHelper.getEnchantments(lastItem);
+                if (itemEnchantments != null && itemEnchantments.keySet().contains(recipe.enchantment())) level = itemEnchantments.getLevel(recipe.enchantment()) + 1;
                 levelText = Component.translatable("gui.enchanting.level", Component.translatable("enchantment.level." + level), Component.translatable("enchantment.level." + recipe.enchantment().value().getMaxLevel()));
             }
             if (levelText != null) font.drawInBatch(levelText, scaledX + 12, scaledY + 14, 5592405, false, positionMatrix, context.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);

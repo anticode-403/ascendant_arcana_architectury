@@ -183,9 +183,7 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
         ItemStack itemStack = inventory.getItem(0);
         if (recipeHolder == null) return false;
         EnchantmentRecipe recipe = recipeHolder.value();
-        ItemEnchantments itemEnchants;
-        if (itemStack.is(Items.ENCHANTED_BOOK)) itemEnchants = itemStack.get(DataComponents.STORED_ENCHANTMENTS);
-        else itemEnchants = itemStack.get(DataComponents.ENCHANTMENTS);
+        ItemEnchantments itemEnchants = AArcanaEnchantmentHelper.getEnchantments(itemStack);
         EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe;
         if (itemEnchants != null && itemEnchants.keySet().contains(recipe.enchantment())) {
             int appliedLevel = itemEnchants.getLevel(recipe.enchantment());
@@ -238,11 +236,7 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
                 newStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(recipe.enchantment(), 1));
             } else if (itemStack.is(Items.ENCHANTED_BOOK)) {
                 if (itemEnchants.keySet().contains(recipe.enchantment())) {
-                    newStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(recipe.enchantment(), itemEnchants.getLevel(recipe.enchantment()) + 1));
-                    for (Object2IntMap.Entry<Holder<Enchantment>> entry : itemEnchants.entrySet()) {
-                        if (entry.getKey() == recipe.enchantment()) continue;
-                        appliedEnchantments.set(entry.getKey(), entry.getIntValue());
-                    }
+                    appliedEnchantments.set(recipe.enchantment(), itemEnchants.getLevel(recipe.enchantment()) + 1);
                 } else {
                     appliedEnchantments.set(recipe.enchantment(), 1);
                 }
@@ -326,9 +320,7 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
             if (AArcanaEnchantingMenu.this.recipeHolder == null) return false;
             EnchantmentRecipe recipe = AArcanaEnchantingMenu.this.recipeHolder.value();
             ItemStack enchantTargetStack = inventory.getItem(0);
-            ItemEnchantments itemEnchants;
-            if (enchantTargetStack.is(Items.ENCHANTED_BOOK)) itemEnchants = enchantTargetStack.get(DataComponents.STORED_ENCHANTMENTS);
-            else itemEnchants = enchantTargetStack.get(DataComponents.ENCHANTMENTS);
+            ItemEnchantments itemEnchants = AArcanaEnchantmentHelper.getEnchantments(enchantTargetStack);
             EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe;
             if (itemEnchants != null && itemEnchants.keySet().contains(recipe.enchantment())) {
                 int appliedLevel = itemEnchants.getLevel(recipe.enchantment());

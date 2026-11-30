@@ -40,6 +40,11 @@ public class AArcanaEnchantmentHelper {
     public static final ResourceKey<Enchantment> EMPTY_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "empty"));
     public static HolderOwner<?> HOLDER_OWNER = null;
 
+    public static ItemEnchantments getEnchantments(ItemStack stack) {
+        if (stack.is(Items.ENCHANTED_BOOK)) return stack.get(DataComponents.STORED_ENCHANTMENTS);
+        else return stack.get(DataComponents.ENCHANTMENTS);
+    }
+
     public static <T> T getItemEffect(ItemStack stack, EquipmentSlot slot, DataComponentType<T> effectGroup) {
         ItemEnchantments enchantments = stack.getEnchantments();
         if (!enchantments.isEmpty()) {
