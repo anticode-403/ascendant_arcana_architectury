@@ -237,7 +237,7 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
             }
             player.setDeltaMovement(player.getDeltaMovement().add(player.getLookAngle().scale(-0.3)));
         }
-        if (!player.isFallFlying() || !player.isCrouching() || AArcanaEnchantmentHelper.getEffect(player, AArcanaEnchantmentEffects.WHIRLWIND.get()) != null) {
+        if (!player.isFallFlying() || !player.isCrouching() || AArcanaEnchantmentHelper.getEffect(player, AArcanaEnchantmentEffects.WHIRLWIND.get()) == null) {
             if (player.isFallFlying() && ascendant_arcana$isWhirlwindCharging && AArcanaEnchantmentHelper.getEffect(player, AArcanaEnchantmentEffects.WHIRLWIND.get()) != null) {
                 ascendant_arcana$isWhirlwindCharging = false;
                 ascendant_arcana$isWhirlwinding = true;
