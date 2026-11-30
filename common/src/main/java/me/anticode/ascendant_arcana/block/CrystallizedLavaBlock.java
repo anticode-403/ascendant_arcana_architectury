@@ -31,7 +31,7 @@ public class CrystallizedLavaBlock extends FrostedIceBlock {
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if ((random.nextInt(5) == 0 && canMelt(level, pos, 4)) && increaseAge(state, level, pos)) {
+        if ((random.nextInt(2) == 0 && canMelt(level, pos, 4)) && increaseAge(state, level, pos)) {
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
 
             for(Direction direction : Direction.values()) {
