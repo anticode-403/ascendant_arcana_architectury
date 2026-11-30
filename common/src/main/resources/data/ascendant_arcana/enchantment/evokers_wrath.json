@@ -2,8 +2,8 @@
   "description": {
     "translate": "enchantment.ascendant_arcana.evokers_wrath"
   },
-  "supported_items": "#minecraft:enchantable/ranged_weapon",
-  "primary_items": "#minecraft:enchantable/ranged_weapon",
+  "supported_items": "#ascendant_arcana:enchantable/ranged_weapon",
+  "primary_items": "#ascendant_arcana:enchantable/ranged_weapon",
   "weight": 5,
   "max_level": 3,
   "min_cost": {
