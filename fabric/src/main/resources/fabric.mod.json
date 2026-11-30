@@ -26,9 +26,6 @@
     ],
     "emi": [
       "me.anticode.ascendant_arcana.client.emi.AscendantArcanaEmi"
-    ],
-    "appleskin": [
-      "me.anticode.ascendant_arcana.fabric.client.AArcanaAppleskinHandler"
     ]
   },
   "mixins": [
