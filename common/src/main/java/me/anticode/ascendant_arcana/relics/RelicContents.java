@@ -31,7 +31,7 @@ public record RelicContents(List<RelicInstance> relics) {
     }
 
     public static RelicContents of(List<RelicInstance> relics) {
-        return new RelicContents(List.of());
+        return new RelicContents(relics);
     }
 
     public int size() {

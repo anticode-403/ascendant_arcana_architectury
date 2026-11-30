@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.*;
 import org.jetbrains.annotations.Nullable;
@@ -60,12 +61,18 @@ public class RelicHelper {
         RelicContents baseRelicContents = fromStack(relicStack);
 
         RelicEntry relicType = RelicItem.getRelicType(relicStack);
-        if (!(baseStack.getItem() instanceof Equipable)) return false;
-        Equipable equipable = (Equipable) baseStack.getItem();
+        EquipmentSlot slot = EquipmentSlot.MAINHAND;
+        if (baseStack.getItem() instanceof Equipable equipable) slot = equipable.getEquipmentSlot();
         if ((baseRelicContents == null && getRelicCapacity(baseStack) > 0) || (baseRelicContents != null && baseRelicContents.size() < getRelicCapacity(baseStack))) {
-            if (relicType.slots().contains(EquipmentSlotGroup.ANY) && relicType.type() == RelicTypes.DURABILITY && baseStack.isDamageableItem()) return true;
-            else if (relicType.slots().contains(EquipmentSlotGroup.ANY) && relicType.type() == RelicTypes.ENCHANTMENT_CAPACITY && (baseStack.isEnchantable() || baseStack.isEnchanted())) return true;
-            else return relicType.slots().contains(EquipmentSlotGroup.bySlot(equipable.getEquipmentSlot()));
+            boolean slotTest = false;
+            for (EquipmentSlotGroup group : relicType.slots()) {
+                slotTest = group.test(slot);
+                if (slotTest) break;
+            }
+            if (!slotTest) return false;
+            if (relicType.type().equals(RelicTypes.DURABILITY) && baseStack.isDamageableItem()) return true;
+            else if (relicType.type().equals(RelicTypes.ENCHANTMENT_CAPACITY) && (baseStack.isEnchantable() || baseStack.isEnchanted())) return true;
+            else return true;
         }
         else if (relicStack.getItem() instanceof RelicItem) {
             if (baseRelicContents != null && baseRelicContents.getStrength(relicType) != 0) {
@@ -87,7 +94,10 @@ public class RelicHelper {
         RelicContents relicContents = fromStack(stack);
         List<RelicContents.RelicInstance> relics = new LinkedList<>();
         if (relicContents != null) {
-            relics.addAll(relicContents.relics());
+            for (RelicContents.RelicInstance entry : relicContents.relics()) {
+                if (entry.relicType().equals(relicType)) continue;
+                relics.add(entry);
+            }
         }
         relics.add(new RelicContents.RelicInstance(relicType, strength));
         stack.set(AArcanaDataComponents.RELICS.get(), RelicContents.of(relics));
