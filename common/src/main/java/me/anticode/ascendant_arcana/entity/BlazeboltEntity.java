@@ -89,7 +89,7 @@ public class BlazeboltEntity extends AbstractArrow {
         life = maxLife;
         noCulling = true;
         setPos(owner.getX(), owner.getEyeY() - 0.3, owner.getZ());
-        setBaseDamage(damage * damageMultiplier);
+        setBaseDamage(damage * (1 + damageMultiplier));
         entityData.set(X, pitch);
         entityData.set(Y, yaw);
         directionVec = direction.normalize();
@@ -123,7 +123,7 @@ public class BlazeboltEntity extends AbstractArrow {
         noCulling = true;
 
         setPos(owner.getX(), owner.getEyeY() - 0.3, owner.getZ());
-        setBaseDamage(damage * damageMultiplier);
+        setBaseDamage(damage * (1 + damageMultiplier));
 
         entityData.set(X, x);
         entityData.set(Y, y);
