@@ -105,9 +105,6 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
 
     private void updatePower() {
         context.execute((level, pos) -> {
-            for (var recipe : level.getRecipeManager().getRecipes()) {
-                AscendantArcana.LOGGER.warn(recipe.id().toString() + " -> " + recipe.value().getType());
-            }
             int i = 0;
 
             for (BlockPos blockPos : getOffsetsForTable(level, pos)) {
