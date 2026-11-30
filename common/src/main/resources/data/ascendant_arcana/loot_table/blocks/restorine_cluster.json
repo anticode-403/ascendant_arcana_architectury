@@ -13,18 +13,20 @@
                 {
                   "condition": "minecraft:match_tool",
                   "predicate": {
-                    "enchantments": [
-                      {
-                        "enchantment": "minecraft:silk_touch",
-                        "levels": {
-                          "min": 1
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantment": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
                         }
-                      }
-                    ]
+                      ]
+                    }
                   }
                 }
               ],
-              "name": "ascendant_arcana:massive_restorine_cluster"
+              "name": "ascendant_arcana:restorine_cluster"
             },
             {
               "type": "minecraft:alternatives",
@@ -42,11 +44,7 @@
                   "functions": [
                     {
                       "add": false,
-                      "count": {
-                        "type": "minecraft:uniform",
-                        "max": 6.0,
-                        "min": 5.0
-                      },
+                      "count": 2.0,
                       "function": "minecraft:set_count"
                     },
                     {
@@ -64,8 +62,8 @@
                       "add": false,
                       "count": {
                         "type": "minecraft:uniform",
-                        "max": 6.0,
-                        "min": 2.0
+                        "max": 2.0,
+                        "min": 1.0
                       },
                       "function": "minecraft:set_count"
                     },
