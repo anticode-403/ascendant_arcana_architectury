@@ -21,8 +21,8 @@
   "effects": {
     "ascendant_arcana:launching_charge": {
       "type": "minecraft:linear",
-      "base": 1,
-      "per_level_above_first": 0.66
+      "base": 0.05,
+      "per_level_above_first": 0.025
     }
   }
 }
