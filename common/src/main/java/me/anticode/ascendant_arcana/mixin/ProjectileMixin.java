@@ -23,7 +23,7 @@ public class ProjectileMixin {
         if (hitResult.getType() == HitResult.Type.ENTITY) {
             EntityHitResult entityHitResult = (EntityHitResult)hitResult;
             if (!(entityHitResult.getEntity() instanceof LivingEntity target)) return;
-            if (AArcanaEnchantmentHelper.getEffect(target, AArcanaEnchantmentEffects.DEFLECT.get()) != null) return;
+            if (AArcanaEnchantmentHelper.getEffect(target, AArcanaEnchantmentEffects.DEFLECT.get()) == null) return;
             Projectile projectile = (Projectile)(Object)this;
             LivingEntity owner = projectile.getOwner() instanceof LivingEntity ? (LivingEntity) projectile.getOwner() : target;
             if (projectile instanceof AbstractHurtingProjectile explosiveProjectile) {
