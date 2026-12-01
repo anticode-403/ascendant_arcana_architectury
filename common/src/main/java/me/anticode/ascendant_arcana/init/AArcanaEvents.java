@@ -2,18 +2,13 @@ package me.anticode.ascendant_arcana.init;
 
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.enchantment.effects.DamageScalingEnchantmentEntityEffect;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -49,6 +44,11 @@ public class AArcanaEvents {
             AArcanaEnchantmentHelper.processEffectType(livingEntity, AArcanaEnchantmentEffects.DIES.get(), ((enchantmentEntityEffect, integer, stack, equipmentSlot) -> enchantmentEntityEffect.apply(level, integer, new EnchantedItemInUse(stack, equipmentSlot, livingEntity), livingEntity, position)));
             if (damageSource.getEntity() != null && damageSource.getEntity() instanceof LivingEntity attacker) {
                 AArcanaEnchantmentHelper.processEffectType(attacker, AArcanaEnchantmentEffects.ON_KILL.get(), ((enchantmentEntityEffect, integer, stack, equipmentSlot) -> enchantmentEntityEffect.apply(level, integer, new EnchantedItemInUse(stack, equipmentSlot, attacker), livingEntity, position)));
+                if (attacker.hasEffect(AArcanaMobEffects.getHolder(attacker.registryAccess(), AArcanaMobEffects.MEGANEURA))) {
+                    int meganeuraLevel = attacker.getEffect(AArcanaMobEffects.getHolder(attacker.registryAccess(), AArcanaMobEffects.MEGANEURA)).getAmplifier() + 1;
+                    livingEntity.level().explode(attacker, livingEntity.getX(), (livingEntity.getY() + livingEntity.getEyeY()) / 2, livingEntity.getZ(), 1F + (0.4F * meganeuraLevel), Level.ExplosionInteraction.NONE);
+                    attacker.removeEffect(AArcanaMobEffects.getHolder(attacker.registryAccess(), AArcanaMobEffects.MEGANEURA));
+                }
             }
             return EventResult.pass();
         }));
