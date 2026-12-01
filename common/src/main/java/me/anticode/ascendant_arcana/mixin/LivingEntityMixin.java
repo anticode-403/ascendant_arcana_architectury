@@ -166,18 +166,18 @@ public abstract class LivingEntityMixin {
             heartAttackers = new HashMap<>();
         }
         if (source.getEntity() != null && source.getEntity() instanceof LivingEntity attacker) {
-            if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.NETHER_HEART.get()) != null)
+            if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.NETHER_HEART.get()) != null)
                 heartAttackers.put(DamageTypeTags.IS_FIRE, 0);
-            else if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.COLDHEART.get()) != null)
+            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.COLDHEART.get()) != null)
                 heartAttackers.put(DamageTypeTags.IS_FREEZING, 0);
-            else if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.STORM_HEART.get()) != null)
+            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.STORM_HEART.get()) != null)
                 heartAttackers.put(DamageTypeTags.IS_LIGHTNING, 0);
-            else if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.TURTLE_HEART.get()) != null)
+            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.TURTLE_HEART.get()) != null)
                 damage *= 0.75F;
-            else if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.WITCH_HEART.get()) != null
+            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.WITCH_HEART.get()) != null
                     && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)))
                 damage *= 1.2F;
-            else if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.BLADEHEART.get()) != null
+            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.BLADEHEART.get()) != null
                     && (source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypes.PLAYER_ATTACK)))
                 damage *= 1.2F;
             if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.PINCUSHION.get()) != null) {
