@@ -16,7 +16,6 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -34,7 +33,6 @@ import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnchantingMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/container/enchanting_table.png");
@@ -242,7 +240,8 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
                 context.pose().last().pose().scale(0.5F, 0.5F, 0.5F);
                 if (anySelected) {
                     MutableComponent enchantmentTitle = recipe.enchantment().value().description().plainCopy().withStyle(ChatFormatting.UNDERLINE);
-                    MutableComponent enchantmentDescription = Component.translatable(recipe.enchantment().value().description() + ".desc");
+                    ResourceLocation enchantmentId = recipe.enchantment().unwrapKey().get().location();
+                    MutableComponent enchantmentDescription = Component.translatable("enchantment." + enchantmentId.getNamespace() + "." + enchantmentId.getPath() + ".desc");
                     if (tile.locked) {
                         enchantmentTitle.withStyle(ChatFormatting.OBFUSCATED);
                         enchantmentDescription.withStyle(ChatFormatting.OBFUSCATED);
