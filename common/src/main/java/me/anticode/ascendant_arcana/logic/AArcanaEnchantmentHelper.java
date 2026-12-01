@@ -121,7 +121,6 @@ public class AArcanaEnchantmentHelper {
 
     public static <T> void processEffectType(LivingEntity livingEntity, DataComponentType<List<T>> dataComponentType, ApplyEnchantmentEffect<T, Integer, ItemStack, EquipmentSlot> callback) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (!slot.isArmor()) continue;
             ItemStack stack = livingEntity.getItemBySlot(slot);
             if (stack.isEmpty()) continue;
             processEffectType(stack, slot, dataComponentType, (effect, integer) -> callback.apply(effect, integer, stack, slot));
