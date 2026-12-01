@@ -126,7 +126,7 @@ public class RelicHelper {
         if (strength == 0) return 0;
         double base = getRawBonus(relicEntry, strength);
         return switch (relicEntry.operation()) {
-            case ADD_MULTIPLIED_BASE, ADD_MULTIPLIED_TOTAL -> Mth.floor(base * 100);
+            case ADD_MULTIPLIED_BASE, ADD_MULTIPLIED_TOTAL -> (int) Math.round(base * 100);
             case ADD_VALUE -> (int) base;
         };
     }
