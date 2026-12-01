@@ -43,7 +43,7 @@ side = "BOTH"
 
 [[dependencies.ascendant_arcana]]
 modId = "emi"
-type = "required"
+type = "optional"
 versionRange = "[1.1.0,)"
 ordering = "NONE"
 side = "CLIENT"
