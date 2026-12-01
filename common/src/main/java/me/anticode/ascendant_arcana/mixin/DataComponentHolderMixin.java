@@ -25,7 +25,7 @@ public interface DataComponentHolderMixin {
     @Nullable
     <T> T get(DataComponentType<? extends T> arg);
 
-    @ModifyReturnValue(method = "get", at = @At("RETURN"))
+    @ModifyReturnValue(method = {"get", "getOrDefault"}, at = @At("RETURN"))
     private <T> T implementAttributeRelics(T original) {
         if (!(original instanceof ItemAttributeModifiers itemAttributeModifiers)) return original;
         RelicContents relics = get(AArcanaDataComponents.RELICS.get());
@@ -37,11 +37,11 @@ public interface DataComponentHolderMixin {
             builder.add(entry.attribute(), entry.modifier(), entry.slot());
         }
         for (RelicContents.RelicInstance relic : relics.relics()) {
-            if (relic.relicType().type() == RelicTypes.DAMAGE) {
+            if (relic.relicType().type().equals(RelicTypes.DAMAGE)) {
                 builder.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "damage_relic"), RelicHelper.getRawBonus(relic.relicType(), relic.strength()), relic.relicType().operation()), slot);
-            } else if (relic.relicType().type() == RelicTypes.HASTE) {
+            } else if (relic.relicType().type().equals(RelicTypes.HASTE)) {
                 builder.add(AArcanaAttributes.DRAW_SPEED,  new AttributeModifier(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "haste_relic"), RelicHelper.getRawBonus(relic.relicType(), relic.strength()) / 2, relic.relicType().operation()), slot);
-            } else if (relic.relicType().type() == RelicTypes.PROTECTION) {
+            } else if (relic.relicType().type().equals(RelicTypes.PROTECTION)) {
                 builder.add(AArcanaAttributes.PROTECTION,  new AttributeModifier(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "protection_relic"), RelicHelper.getRawBonus(relic.relicType(), relic.strength()), relic.relicType().operation()), slot);
             }
         }
