@@ -9,6 +9,7 @@ import me.anticode.ascendant_arcana.relics.RelicContents;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
@@ -32,6 +33,9 @@ import java.util.function.Consumer;
 public abstract class ItemStackMixin {
     @Shadow
     public abstract Item getItem();
+
+    @Shadow
+    public abstract boolean is(Item item);
 
     @ModifyReturnValue(method = "getMaxDamage", at = @At("RETURN"))
     private int implementDurabilityRelic(int maxDamage) {
@@ -75,9 +79,10 @@ public abstract class ItemStackMixin {
 
     @Inject(method = "getTooltipLines", at = @At(value = "RETURN"))
     private void addTreasureEnchantmentInfo(Item.TooltipContext tooltipContext, Player player, TooltipFlag tooltipFlag, CallbackInfoReturnable<List<Component>> cir) {
-        if (getItem() instanceof EnchantedBookItem) {
+        if (is(Items.ENCHANTED_BOOK)) {
             List<Component> tooltip = cir.getReturnValue();
-            ItemEnchantments enchantments = ((ItemStack)(Object) this).getEnchantments();
+            ItemEnchantments enchantments = ((ItemStack)(Object) this).get(DataComponents.STORED_ENCHANTMENTS);
+            if (enchantments == null || enchantments.isEmpty()) return;
             boolean hasTreasure = false;
             for (Holder<Enchantment> enchantment : enchantments.keySet()) {
                 if (enchantment.is(EnchantmentTags.TREASURE) && !enchantment.is(EnchantmentTags.CURSE)) hasTreasure = true;
