@@ -1,6 +1,6 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
-  "enchantment": "ascendant_arcana:hellwalker",
+  "enchantment": "ascendant_arcana:hell_walker",
   "required_power": 50,
   "levels": [
     {

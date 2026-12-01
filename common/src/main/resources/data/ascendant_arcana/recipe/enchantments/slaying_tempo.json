@@ -1,6 +1,6 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
-  "enchantment": "ascendant_arcana:slaying_tempo",
+  "enchantment": "ascendant_arcana:meganeura",
   "required_power": 30,
   "levels": [
     {

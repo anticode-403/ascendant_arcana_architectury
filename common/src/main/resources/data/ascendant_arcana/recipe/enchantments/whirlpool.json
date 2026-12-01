@@ -1,6 +1,6 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
-  "enchantment": "ascendant_arcana:singularity",
+  "enchantment": "ascendant_arcana:whirlpool",
   "required_power": 30,
   "levels": [
     {
