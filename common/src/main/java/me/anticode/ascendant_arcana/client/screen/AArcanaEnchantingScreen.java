@@ -32,25 +32,26 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnchantingMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/container/enchanting_table.png");
     private static final ResourceLocation OVERLAYS = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/container/enchanting_table_elements.png");
-    List<RecipeHolder<EnchantmentRecipe>> recipes = new ArrayList<>();
+    private final List<RecipeHolder<EnchantmentRecipe>> recipes = new ArrayList<>();
     private final List<EnchantmentTile> enchantments = new ArrayList<>();
-    private int unlockedTreasuresSize = 0;
+    private int unlockedTreasuresSize;
     private LetsGoEnchantingButton enchantingButton;
-    private boolean enchantingButtonEnabled = false;
+    private boolean enchantingButtonEnabled;
     private float scrollPosition;
     private boolean scrollerClicked;
     private ItemStack lastItem;
     private int lastImageWidth;
     private int lastImageHeight;
-    private int lastPower = 0;
+    private int lastPower;
     private int selectedTile;
     private boolean anySelected;
-    private boolean updateEnchantments = false;
+    private boolean updateEnchantments;
 
     public AArcanaEnchantingScreen(AArcanaEnchantingMenu handler, Inventory inventory, Component title) {
         super(handler, inventory, title);
@@ -62,6 +63,11 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     @Override
     protected void init() {
         super.init();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
     }
 
     @Override
@@ -79,10 +85,10 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         boolean update = false;
         boolean partialUpdate = true;
         ItemStack itemStack = getMenu().getSlot(0).getItem();
-        if (lastItem != null && !lastItem.is(itemStack.getItem())) {
+        if (lastItem == null || !ItemStack.matches(lastItem, itemStack)) {
             update = true;
             partialUpdate = false;
-            recipes = new ArrayList<>();
+            recipes.clear();
             assert minecraft != null;
             assert minecraft.level != null;
             for (RecipeHolder<EnchantmentRecipe> recipe : minecraft.level.getRecipeManager().getAllRecipesFor(AArcanaRecipes.ENCHANTMENT_RECIPE_TYPE.get())) {
@@ -90,19 +96,13 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
                     recipes.add(recipe);
                 }
             }
-            recipes.sort((a, b) -> {
-                int aRarity = a.value().enchantment().value().getWeight();
-                int bRarity = b.value().enchantment().value().getWeight();
-                if (aRarity == bRarity) {
-                    int aTreasure = a.value().enchantment().is(EnchantmentTags.TREASURE) ? 1 : 0;
-                    int bTreasure = b.value().enchantment().is(EnchantmentTags.TREASURE) ? 1 : 0;
-                    if (aTreasure == bTreasure) {
-                        return a.value().enchantment().value().description().getString().compareTo(b.value().enchantment().value().description().getString());
-                    } else return Integer.compare(aTreasure, bTreasure);
-                } else return Integer.compare(-aRarity, -bRarity);
-            });
+            recipes.sort(
+                    Comparator.<RecipeHolder<EnchantmentRecipe>>comparingInt(recipe -> recipe.value().enchantment().value().getWeight())
+                    .reversed()
+                    .thenComparing(recipe -> recipe.value().enchantment().is(EnchantmentTags.TREASURE))
+                    .thenComparing(recipe -> recipe.value().enchantment().value().description().getString()));
         }
-        lastItem = itemStack;
+        lastItem = itemStack.copy();
 
         if (lastImageHeight != context.guiHeight() || lastImageWidth != context.guiWidth()) {
             update = true;
@@ -132,38 +132,20 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         int scaledPanelWidth = 112;
 
         int k = (int)(94.0F * this.scrollPosition);
-        boolean hasRecipes = recipes != null && !recipes.isEmpty();
+        boolean hasRecipes = !recipes.isEmpty();
         context.blit(OVERLAYS, 153, 9 + k, (hasRecipes && recipes.size() > 6 ? 0 : 6), 0, 6, 27);
 
-        int progress;
-        if (lastPower >= AscendantArcana.config.uncommon_enchanting_power) {
-            if (lastPower >= AscendantArcana.config.rare_enchanting_power) {
-                if (lastPower >= AscendantArcana.config.very_rare_enchanting_power) {
-                    progress = 123;
-                } else {
-                    int relativePartial = lastPower - AscendantArcana.config.rare_enchanting_power;
-                    int relativeGoal = AscendantArcana.config.very_rare_enchanting_power - AscendantArcana.config.rare_enchanting_power;
-                    progress = 82 + Mth.floor((float)relativePartial / (float)relativeGoal * 41);
-                }
-            } else {
-                int relativePartial = lastPower - AscendantArcana.config.uncommon_enchanting_power;
-                int relativeGoal = AscendantArcana.config.rare_enchanting_power - AscendantArcana.config.uncommon_enchanting_power;
-                int relative = Mth.floor(((float)relativePartial / (float)relativeGoal) * 41);
-                progress = 41 + relative;
-            }
-        } else {
-            progress = Mth.floor((float)lastPower / (float)AscendantArcana.config.uncommon_enchanting_power * 41F);
-        }
+        int progress = getProgress();
         context.blit(OVERLAYS, 64, 8 + (123 - progress), 89, 135-progress, 5, progress);
 
         ItemStack stack = getMenu().getSlot(0).getItem();
 
-        if (stack != ItemStack.EMPTY) {
+        if (!stack.isEmpty()) {
 
             int maxCapacity = AArcanaEnchantmentHelper.getEnchantmentCapacity(stack);
             int usedCapacity = AArcanaEnchantmentHelper.getEnchantmentUsage(stack);
-            float multiplier = (float) usedCapacity / maxCapacity;
-            if (multiplier > 1) multiplier = 1;
+            float multiplier = maxCapacity > 0 ? (float) usedCapacity / maxCapacity : 0.0F;
+            multiplier = Mth.clamp(multiplier, 0.0F, 1.0F);
 
             context.blit(OVERLAYS, 11, 53 + (32 - Mth.floor(32 * multiplier)), 84, 44 - Mth.floor(31 * multiplier), 5, Mth.floor(32 * multiplier));
 
@@ -180,7 +162,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
                     i++;
                 }
                 if (partialUpdate) {
-                    if (anySelected && enchantments.get(selectedTile) != null) {
+                    if (anySelected && selectedTile >= 0 && selectedTile < enchantments.size() && selectedTile < recipes.size()) {
                         Holder<Enchantment> enchantment = enchantments.get(selectedTile).recipeHolder.value().enchantment();
                         ItemEnchantments itemEnchantments = AArcanaEnchantmentHelper.getEnchantments(itemStack);
                         if (itemEnchantments != null && itemEnchantments.keySet().contains(enchantment)) {
@@ -198,8 +180,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
                 }
             }
 
-            if (!enchantments.isEmpty()) {
-
+            if (!enchantments.isEmpty() && selectedTile >= 0 && selectedTile < enchantments.size() && selectedTile < recipes.size()) {
                 EnchantmentTile tile = enchantments.get(selectedTile);
                 RecipeHolder<EnchantmentRecipe> recipeHolder = recipes.get(selectedTile);
                 EnchantmentRecipe recipe = recipeHolder.value();
@@ -327,6 +308,29 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         }
     }
 
+    private int getProgress() {
+        int progress;
+        if (lastPower >= AscendantArcana.config.uncommon_enchanting_power) {
+            if (lastPower >= AscendantArcana.config.rare_enchanting_power) {
+                if (lastPower >= AscendantArcana.config.very_rare_enchanting_power) {
+                    progress = 123;
+                } else {
+                    int relativePartial = lastPower - AscendantArcana.config.rare_enchanting_power;
+                    int relativeGoal = AscendantArcana.config.very_rare_enchanting_power - AscendantArcana.config.rare_enchanting_power;
+                    progress = 82 + Mth.floor((float)relativePartial / (float)relativeGoal * 41);
+                }
+            } else {
+                int relativePartial = lastPower - AscendantArcana.config.uncommon_enchanting_power;
+                int relativeGoal = AscendantArcana.config.rare_enchanting_power - AscendantArcana.config.uncommon_enchanting_power;
+                int relative = Mth.floor(((float)relativePartial / (float)relativeGoal) * 41);
+                progress = 41 + relative;
+            }
+        } else {
+            progress = Mth.floor((float)lastPower / (float)AscendantArcana.config.uncommon_enchanting_power * 41F);
+        }
+        return progress;
+    }
+
     public void addEnchantment(RecipeHolder<EnchantmentRecipe> recipeHolder, int buttonX, int buttonY, int i) {
         EnchantmentRecipe recipe = recipeHolder.value();
         boolean locked = false;
@@ -334,9 +338,10 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         if (getMenu().enchantmentPower[0] < recipe.requiredPower()) locked = true;
         if (!locked && recipe.enchantment().is(EnchantmentTags.TREASURE) && !unlocked) locked = true;
         ItemEnchantments appliedEnchantments = AArcanaEnchantmentHelper.getEnchantments(lastItem);
-        boolean incompatible = !EnchantmentHelper.isEnchantmentCompatible(appliedEnchantments.keySet(), recipe.enchantment());
+        boolean hasAppliedEnchantments = appliedEnchantments != null && !appliedEnchantments.isEmpty();
+        boolean incompatible = hasAppliedEnchantments && !EnchantmentHelper.isEnchantmentCompatible(appliedEnchantments.keySet(), recipe.enchantment());
         EnchantmentRecipe.EnchantmentLevelRecipe enchantmentLevelRecipe;
-        if (appliedEnchantments != null && !appliedEnchantments.isEmpty() && appliedEnchantments.getLevel(recipe.enchantment()) > 0) {
+        if (hasAppliedEnchantments && appliedEnchantments.getLevel(recipe.enchantment()) > 0) {
             incompatible = false;
             int appliedLevel = appliedEnchantments.getLevel(recipe.enchantment());
             if (recipe.levels().size() > appliedLevel) enchantmentLevelRecipe = recipe.levels().get(appliedLevel);
@@ -344,7 +349,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         } else enchantmentLevelRecipe = recipe.levels().get(0);
         EnchantmentTile tile = new EnchantmentTile(recipeHolder, enchantmentLevelRecipe, buttonX, buttonY, i, locked, incompatible, unlocked && AscendantArcana.config.books_remove_scrap_cost);
         enchantments.add(tile);
-        addRenderableWidget(tile);
+        addRenderableOnly(tile);
     }
 
     public void partialClearEnchantments() {
@@ -368,13 +373,26 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        scrollerClicked = false;
-        if (recipes != null && recipes.size() > 6) {
-            int i = this.leftPos + 152;
-            int j = this.topPos + 8;
+        if (button == 0) {
+            for (EnchantmentTile tile : enchantments) {
+                if (tile.visible && tile.active
+                        && tile.getHeight() > 0
+                        && tile.clicked(mouseX, mouseY)) {
+                    tile.onPress();
+                    return true;
+                }
+            }
+        }
 
-            if (mouseX >= (double)i && mouseX < (double)(i + 9) && mouseY >= (double)j && mouseY < (double)(j + 123)) {
-                this.scrollerClicked = true;
+        scrollerClicked = false;
+
+        if (recipes.size() > 6) {
+            int x = leftPos + 152;
+            int y = topPos + 8;
+
+            if (mouseX >= x && mouseX < x + 9
+                    && mouseY >= y && mouseY < y + 123) {
+                scrollerClicked = true;
             }
         }
 
@@ -382,10 +400,10 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     }
 
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (this.scrollerClicked && recipes != null && !recipes.isEmpty() && recipes.size() > 6) {
+        if (this.scrollerClicked && recipes.size() > 6) {
             int j = this.topPos + 9;
             int k = j + 121;
-            this.scrollPosition = ((float)mouseY - (float)j - 7.5F) / ((float)(k - j) - 15.0F);
+            this.scrollPosition = ((float) mouseY - j - 7.5F) / ((k - j) - 15.0F);
             this.scrollPosition = Mth.clamp(this.scrollPosition, 0.0F, 1.0F);
             return true;
         } else {
@@ -393,11 +411,17 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         }
     }
 
+    @Override
+    public boolean mouseReleased(double d, double e, int i) {
+        scrollerClicked = false;
+        return super.mouseReleased(d, e, i);
+    }
+
     public boolean mouseScrolled(double mouseX, double mouseY, double other, double amount) {
-        if (recipes != null && !recipes.isEmpty() && recipes.size() > 6) {
+        if (recipes.size() > 6) {
             int recipeSize = recipes.size();
-            float f = (float)amount / (float)-recipeSize;
-            this.scrollPosition = Mth.clamp(this.scrollPosition + f, 0.0F, 1.0F);
+            float scrollDelta = (float) amount / -recipeSize;
+            this.scrollPosition = Mth.clamp(this.scrollPosition + scrollDelta, 0.0F, 1.0F);
         }
 
         return true;
@@ -411,7 +435,6 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         protected boolean maxLevel = false;
         protected boolean incompatible = false;
         protected boolean bypassScrap = false;
-        private int offset = 0;
 
         public EnchantmentTile(RecipeHolder<EnchantmentRecipe> recipeHolder, EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe, int x, int y, int i, boolean locked, boolean incompatible, boolean bypassScrap) {
             super(x, y, 0, 27, recipeHolder.value().enchantment().value().description());
@@ -425,9 +448,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
             this.width = 84;
             this.height = 19;
             ItemEnchantments enchants = AArcanaEnchantmentHelper.getEnchantments(lastItem);
-            if (enchants != null) {
-                if (enchants.keySet().contains(recipe.enchantment()) && enchants.getLevel(recipe.enchantment()) == recipe.enchantment().value().getMaxLevel()) this.maxLevel = true;
-            }
+            this.maxLevel = enchants != null && enchants.getLevel(recipe.enchantment()) >= recipe.enchantment().value().getMaxLevel();
         }
 
         @Override
@@ -438,7 +459,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
             else if (maxLevel) v += 38;
 
 
-            context.blit(OVERLAYS, getX(), getY(), 0, v + offset, width, getHeight());
+            context.blit(OVERLAYS, getX(), getY(), 0, v + getClippingOffset(), width, getHeight());
 
             if (getHeight() == 0) return;
             if (height == getHeight() && !locked && !maxLevel) {
@@ -473,7 +494,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
             }
             if (levelText != null) font.drawInBatch(levelText, scaledX + 12, scaledY + 14, 5592405, false, positionMatrix, context.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
 
-            if (!maxLevel && !locked && !incompatible && (getHeight() > 10 && offset == 0)) {
+            if (!maxLevel && !locked && !incompatible && (getHeight() > 10 && getClippingOffset() == 0)) {
                 int itemX = scaledX + 108;
                 int itemY = scaledY + 4;
                 if (!bypassScrap && levelRecipe.scrapStack() != null) {
@@ -510,40 +531,47 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
             context.pose().popPose();
         }
 
+        private int getScrollOffset() {
+            int absoluteMax = recipes.size() * super.getHeight();
+            return (int) ((absoluteMax * scrollPosition) - (122 * scrollPosition));
+        }
+
+        private int getVisibleHeight() {
+            int originalHeight = super.getHeight();
+            int absolutePositionTop = i * originalHeight;
+            int absolutePositionBottom = absolutePositionTop + originalHeight;
+
+            int scrollTop = getScrollOffset();
+            int scrollBottom = scrollTop + 122;
+
+            int visibleTop = Math.max(absolutePositionTop, scrollTop);
+            int visibleBottom = Math.min(absolutePositionBottom, scrollBottom);
+
+            return Math.max(0, visibleBottom - visibleTop);
+        }
+
+        private int getClippingOffset() {
+            int originalHeight = super.getHeight();
+            int absolutePositionTop = i * originalHeight;
+            int scrollTop = getScrollOffset();
+
+            return Math.max(0, scrollTop - absolutePositionTop);
+        }
+
         @Override
         public int getHeight() {
-            if (recipes.size() < 6) return super.getHeight();
-            int height = super.getHeight();
-            int absolutePositionTop = i * height;
-            int absolutePositionBottom = i * height + height;
-            int absoluteMax = recipes.size() * height;
-            int absoluteScrollPositionTop = (int) ((absoluteMax * scrollPosition) - (122 * scrollPosition));
-            int absoluteScrollPositionBottom = absoluteScrollPositionTop + 122;
-            if (absoluteScrollPositionTop > absolutePositionTop) {
-                int difference = absoluteScrollPositionTop - absolutePositionTop;
-                height -= difference;
-                offset = difference;
-            } else if (absoluteScrollPositionBottom < absolutePositionBottom) {
-                int difference = absolutePositionBottom - absoluteScrollPositionBottom;
-                height -= difference;
-                offset = 0;
-            } else {
-                offset = 0;
-            }
-            return Math.max(height, 0);
+            return getVisibleHeight();
         }
 
         @Override
         public int getY() {
-            int absoluteMax = recipes.size() * height;
-            int absoluteScrollPositionTop = (int) ((absoluteMax * scrollPosition) - (122 * scrollPosition));
-            return super.getY() + offset - absoluteScrollPositionTop;
+            return super.getY() - getScrollOffset();
         }
 
 
         @Override
         protected boolean clicked(double mouseX, double mouseY) {
-            return this.active && this.visible && mouseX >= (double)this.getX() && mouseY >= (double)this.getY() && mouseX < (double)(this.getX() + this.width) && mouseY < (double)(this.getY() + this.getHeight());
+            return this.active && this.visible && getVisibleHeight() > 0 && mouseX >= (double)this.getX() && mouseY >= (double)this.getY() && mouseX < (double)(this.getX() + this.width) && mouseY < (double)(this.getY() + this.getHeight());
         }
 
         @Override

@@ -257,7 +257,6 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
             getSlot(0).set(newStack);
 
             inventory.setChanged();
-            slotsChanged(inventory);
             level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
         });
 
