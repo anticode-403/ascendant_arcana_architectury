@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-public record EnchantingScreenSync(int syncId, List<Holder<Enchantment>> treasures) implements CustomPacketPayload {
+public record EnchantingScreenSync(int syncId, int power, List<Holder<Enchantment>> treasures) implements CustomPacketPayload {
     public static final ResourceLocation Id = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "enchanting_screen_sync");
 
     public static final CustomPacketPayload.Type<EnchantingScreenSync> TYPE = new CustomPacketPayload.Type<>(Id);
@@ -28,6 +28,7 @@ public record EnchantingScreenSync(int syncId, List<Holder<Enchantment>> treasur
 
     public FriendlyByteBuf write(FriendlyByteBuf buf) {
         buf.writeInt(syncId);
+        buf.writeInt(power);
         buf.writeInt(treasures.size());
         for (Holder<Enchantment> enchantment : treasures) {
             buf.writeUtf(enchantment.getRegisteredName());
@@ -37,6 +38,7 @@ public record EnchantingScreenSync(int syncId, List<Holder<Enchantment>> treasur
 
     public static EnchantingScreenSync read(FriendlyByteBuf buf) {
         int syncId = buf.readInt();
+        int power = buf.readInt();
         int i = buf.readInt();
         List<Holder<Enchantment>> treasures = new ArrayList<>();
         for (int j = 0; j < i; ++j) {
@@ -44,7 +46,7 @@ public record EnchantingScreenSync(int syncId, List<Holder<Enchantment>> treasur
             Holder<Enchantment> enchantment = Minecraft.getInstance().level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantId);
             treasures.add(enchantment);
         }
-        return new EnchantingScreenSync(syncId, treasures);
+        return new EnchantingScreenSync(syncId, power, treasures);
     }
 
     @Override

@@ -28,6 +28,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -41,130 +42,199 @@ import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 public class AArcanaEnchantingMenu extends AbstractContainerMenu {
+    private static final int INPUT_SLOT_COUNT = 4;
+    private static final int PLAYER_INVENTORY_START = INPUT_SLOT_COUNT;
+    private static final int PLAYER_INVENTORY_END = 40;
+
     private final Container inventory;
     private final ContainerLevelAccess context;
-    public final int[] enchantmentPower = new int[] { 0 };
-    public List<Holder<Enchantment>> unlockedTreasures = new ArrayList<>();
-    public Player player;
-    public RecipeHolder<EnchantmentRecipe> recipeHolder;
-    ItemStack last;
+    public final int[] enchantmentPower = { 0 };
+    public final List<Holder<Enchantment>> unlockedTreasures = new ArrayList<>();
+    public final Player player;
 
-    public AArcanaEnchantingMenu(int Id, Inventory playerInventory) {
-        this(Id, playerInventory, ContainerLevelAccess.NULL);
+    private Item lastTargetItem = Items.AIR;
+    private boolean dumpingContents;
+
+    public RecipeHolder<EnchantmentRecipe> recipeHolder;
+
+    public AArcanaEnchantingMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public AArcanaEnchantingMenu(int Id, Inventory playerInventory, ContainerLevelAccess context) {
-        super(AArcanaMenus.ENCHANTING.get(), Id);
-
+    public AArcanaEnchantingMenu(int containerId, Inventory playerInventory, ContainerLevelAccess context) {
+        super(AArcanaMenus.ENCHANTING.get(), containerId);
         this.context = context;
-
-        inventory = new SimpleContainer(4) {
+        this.player = playerInventory.player;
+        this.inventory = new SimpleContainer(INPUT_SLOT_COUNT) {
+            @Override
             public void setChanged() {
                 super.setChanged();
                 AArcanaEnchantingMenu.this.slotsChanged(this);
             }
         };
-        player = playerInventory.player;
-        inventory.startOpen(player);
 
+        inventory.startOpen(player);
         addSlot(new EnchantableToolSlot(inventory, 0, 22, 61));
         addSlot(new MagicalScrapSlot(inventory, 1, 164, 60));
         addSlot(new EnchantmentIngredientSlot(inventory, 2, 164, 78));
         addSlot(new EnchantmentIngredientSlot(inventory, 3, 164, 96));
-
         addDataSlot(DataSlot.shared(enchantmentPower, 0));
 
-        updatePower();
-
-        int x, y;
-        for (y = 0; y < 3; ++y) {
-            for (x = 0; x < 9; ++x) {
-                this.addSlot(new Slot(playerInventory, x + y * 9 + 9, 36 + x * 18, 137 + y * 18));
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 9; column++) {
+                addSlot(new Slot(playerInventory, column + row * 9 + 9,
+                        36 + column * 18, 137 + row * 18));
             }
         }
-        for (y = 0; y < 9; y++) {
-            this.addSlot(new Slot(playerInventory, y, 36 + y * 18, 195));
+        for (int column = 0; column < 9; column++) {
+            addSlot(new Slot(playerInventory, column, 36 + column * 18, 195));
         }
+
+        updatePower();
+    }
+
+    public int getEnchantmentPower() {
+        return enchantmentPower[0];
+    }
+
+    public List<Holder<Enchantment>> getUnlockedTreasures() {
+        return Collections.unmodifiableList(unlockedTreasures);
+    }
+
+    public Player getPlayer() {
+        return player;
     }
 
     @Override
-    public void slotsChanged(Container inventory) {
-        if (inventory != this.inventory) return;
-        ItemStack itemStack = inventory.getItem(0);
-        if (last == null || itemStack == ItemStack.EMPTY || (last != ItemStack.EMPTY && !last.is(itemStack.getItem()))) {
-            dumpContents(true);
-            if (last != null && (itemStack.isEmpty() || (!itemStack.isEnchanted() && !itemStack.isEnchantable()))) return;
-            last = itemStack;
-            updatePower();
+    public void slotsChanged(Container changedContainer) {
+        super.slotsChanged(changedContainer);
+        if (changedContainer != inventory || dumpingContents) {
+            return;
         }
+
+        ItemStack target = inventory.getItem(0);
+        if (lastTargetItem == target.getItem()) {
+            return;
+        }
+
+        if (lastTargetItem != Items.AIR) {
+            dumpContents(true);
+        }
+        recipeHolder = null;
+        lastTargetItem = target.getItem();
     }
 
     private void updatePower() {
-        context.execute((level, pos) -> {
-            int i = 0;
+        context.execute((level, tablePos) -> {
+            int power = 0;
+            List<Holder<Enchantment>> newlyUnlocked = new ArrayList<>();
+            int width = Math.max(2, AscendantArcana.config.bookshelf_detection_width);
+            int height = Math.max(1, AscendantArcana.config.bookshelf_detection_height);
 
-            for (BlockPos blockPos : getOffsetsForTable(level, pos)) {
-                if (level.getBlockState(pos.offset(blockPos)).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)) {
-                    if (level.getBlockEntity(pos.offset(blockPos), BlockEntityType.CHISELED_BOOKSHELF).isPresent()) {
-                        ChiseledBookShelfBlockEntity chiseledBookshelf = (ChiseledBookShelfBlockEntity) level.getBlockEntity(pos.offset(blockPos));
-                        assert chiseledBookshelf != null;
-                        for (int j = 0; j < chiseledBookshelf.getContainerSize(); j++) {
-                            ItemStack itemStack1 = chiseledBookshelf.getItem(j);
-                            ItemEnchantments itemEnchantments = itemStack1.get(DataComponents.STORED_ENCHANTMENTS);
-                            if (itemEnchantments == null || itemEnchantments.isEmpty()) continue;
-                            for (Object2IntMap.Entry<Holder<Enchantment>> enchantInstance : itemEnchantments.entrySet()) {
-                                int base = AArcanaEnchantmentHelper.getEnchantmentCost(enchantInstance.getKey(), enchantInstance.getIntValue());
-                                i += base * enchantInstance.getIntValue();
-                                if ((enchantInstance.getKey().is(EnchantmentTags.TREASURE) || AscendantArcana.config.books_remove_scrap_cost || AscendantArcana.config.books_tier_bypass != 0) && !unlockedTreasures.contains(enchantInstance.getKey())) {
-                                    unlockedTreasures.add(enchantInstance.getKey());
+            for (int y = -height; y <= height; y++) {
+                for (int z = -width; z <= width; z++) {
+                    for (int x = -width; x <= width; x++) {
+                        if (Math.abs(x) <= 1 && Math.abs(z) <= 1) {
+                            continue;
+                        }
+
+                        BlockPos shelfPos = tablePos.offset(x, y, z);
+                        if (!level.getBlockState(shelfPos).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)) {
+                            continue;
+                        }
+
+                        ChiseledBookShelfBlockEntity bookshelf = level
+                                .getBlockEntity(shelfPos, BlockEntityType.CHISELED_BOOKSHELF)
+                                .orElse(null);
+                        if (bookshelf == null) {
+                            power++;
+                            continue;
+                        }
+
+                        for (int slot = 0; slot < bookshelf.getContainerSize(); slot++) {
+                            ItemEnchantments stored = bookshelf.getItem(slot).get(DataComponents.STORED_ENCHANTMENTS);
+                            if (stored == null || stored.isEmpty()) {
+                                continue;
+                            }
+
+                            for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored.entrySet()) {
+                                Holder<Enchantment> enchantment = entry.getKey();
+                                int levelValue = entry.getIntValue();
+                                power += AArcanaEnchantmentHelper.getEnchantmentCost(enchantment, levelValue)
+                                        * levelValue;
+
+                                boolean unlocksTreasure = enchantment.is(EnchantmentTags.TREASURE)
+                                        || AscendantArcana.config.books_remove_scrap_cost
+                                        || AscendantArcana.config.books_tier_bypass != 0;
+                                if (unlocksTreasure && !newlyUnlocked.contains(enchantment)) {
+                                    newlyUnlocked.add(enchantment);
                                 }
                             }
                         }
-                    } else i++;
+                    }
                 }
             }
-            NetworkManager.sendToPlayer((ServerPlayer) player, new EnchantingScreenSync(containerId, unlockedTreasures));
-            if (level.getBlockState(pos).getBlock().defaultBlockState().is(AArcanaBlocks.COPPER_ENCHANTING_TABLE.get())) {
-                if (i > AscendantArcana.config.uncommon_enchanting_power) i = AscendantArcana.config.uncommon_enchanting_power;
+
+            if (level.getBlockState(tablePos).is(AArcanaBlocks.COPPER_ENCHANTING_TABLE.get())) {
+                power = Math.min(power, AscendantArcana.config.uncommon_enchanting_power);
             }
-            enchantmentPower[0] = i;
+
+            enchantmentPower[0] = power;
+            unlockedTreasures.clear();
+            unlockedTreasures.addAll(newlyUnlocked);
+
+            if (player instanceof ServerPlayer serverPlayer) {
+                NetworkManager.sendToPlayer(serverPlayer,
+                        new EnchantingScreenSync(containerId, power, List.copyOf(unlockedTreasures)));
+            }
         });
     }
 
     @Override
     public @NotNull ItemStack quickMoveStack(Player player, int index) {
-        ItemStack stackCopy = ItemStack.EMPTY;
-
-        Slot slot = this.slots.get(index);
-        if (slot.hasItem()) {
-            ItemStack moveStack = slot.getItem();
-            stackCopy = moveStack.copy();
-            if (index <= 3) {
-                if (!this.moveItemStackTo(moveStack, 4, 40, true)) return ItemStack.EMPTY;
-            } else if (moveStack.isEnchantable() || moveStack.isEnchanted() || moveStack.is(Items.BOOK) || moveStack.is(Items.ENCHANTED_BOOK)) {
-                if (moveStack.is(Items.BOOK)) {
-                    stackCopy = moveStack.copyWithCount(1);
-                    moveStack.shrink(1);
-                    ((Slot)this.slots.get(0)).setByPlayer(stackCopy);
-                }
-                else if (!this.moveItemStackTo(moveStack, 0, 1, false)) return ItemStack.EMPTY;
-            } else if (moveStack.is(AArcanaItems.ENCHANTED_SCRAP.get()) || moveStack.is(Items.LAPIS_LAZULI)) {
-                if (!this.moveItemStackTo(moveStack, 1, 2, false)) return ItemStack.EMPTY;
-            } else {
-                if (!this.moveItemStackTo(moveStack, 2, 4, false)) return ItemStack.EMPTY;
-            }
-
-            if (moveStack.isEmpty()) slot.set(ItemStack.EMPTY);
-            else slot.setChanged();
-
-            if (moveStack.getCount() == stackCopy.getCount()) return ItemStack.EMPTY;
-            slot.onTake(player, moveStack);
+        if (index < 0 || index >= slots.size()) {
+            return ItemStack.EMPTY;
         }
-        return stackCopy;
+
+        Slot sourceSlot = slots.get(index);
+        if (!sourceSlot.hasItem()) {
+            return ItemStack.EMPTY;
+        }
+
+        ItemStack source = sourceSlot.getItem();
+        ItemStack original = source.copy();
+        boolean moved;
+
+        if (index < INPUT_SLOT_COUNT) {
+            moved = moveItemStackTo(source, PLAYER_INVENTORY_START, PLAYER_INVENTORY_END, true);
+        } else if (isEnchantTarget(source)) {
+            moved = moveItemStackTo(source, 0, 1, false);
+        } else if (source.is(AArcanaItems.ENCHANTED_SCRAP.get()) || source.is(Items.LAPIS_LAZULI)) {
+            moved = moveItemStackTo(source, 1, 2, false);
+        } else {
+            moved = moveItemStackTo(source, 2, 4, false);
+        }
+
+        if (!moved) {
+            return ItemStack.EMPTY;
+        }
+
+        if (source.isEmpty()) {
+            sourceSlot.set(ItemStack.EMPTY);
+        } else {
+            sourceSlot.setChanged();
+        }
+        sourceSlot.onTake(player, source);
+        return original;
+    }
+
+    private static boolean isEnchantTarget(ItemStack stack) {
+        return stack.isEnchantable() || stack.isEnchanted() || stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK);
     }
 
     @Override
@@ -176,120 +246,143 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         dumpContents(false);
+        inventory.stopOpen(player);
     }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        ItemStack itemStack = inventory.getItem(0);
-        if (recipeHolder == null) return false;
+        if (id != 0 || recipeHolder == null) return false;
+
+        ItemStack target = inventory.getItem(0);
         EnchantmentRecipe recipe = recipeHolder.value();
-        ItemEnchantments itemEnchants = AArcanaEnchantmentHelper.getEnchantments(itemStack);
-        EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe;
-        if (itemEnchants != null && itemEnchants.keySet().contains(recipe.enchantment())) {
-            int appliedLevel = itemEnchants.getLevel(recipe.enchantment());
-            if (recipe.levels().size() > appliedLevel) levelRecipe = recipe.levels().get(appliedLevel);
-            else levelRecipe = recipe.levels().get(recipe.levels().size() - 1);
-        } else levelRecipe = recipe.levels().get(0);
-        if (!recipe.enchantment().value().canEnchant(itemStack) && !(itemStack.is(Items.BOOK) || itemStack.is(Items.ENCHANTED_BOOK))) return false;
-        ItemStack scrapStack = inventory.getItem(1);
-        ItemStack primaryStack = inventory.getItem(2);
-        ItemStack secondaryStack = inventory.getItem(3);
+        if (target.isEmpty() || recipe.levels().isEmpty() || !isEnchantTarget(target)) return false;
 
-        // Verifying
-        if (!AscendantArcana.config.disable_xp && AscendantArcana.config.recipes_use_xp && levelRecipe.levelCost() > player.experienceLevel) return false;
-        if (!AArcanaEnchantmentHelper.testEnchantmentCost(itemStack, AArcanaEnchantmentHelper.getEnchantmentCost(recipe.enchantment()))) return false;
-        if ((!AscendantArcana.config.books_remove_scrap_cost || !unlockedTreasures.contains(recipe.enchantment())) && levelRecipe.scrapStack() != null) {
-            if (!levelRecipe.scrapStack().test(scrapStack)) return false;
-        }
-        if (levelRecipe.primaryIngredientStack() != null) {
-            if (!levelRecipe.primaryIngredientStack().test(primaryStack)) return false;
-        }
-        if (levelRecipe.secondaryIngredientStack() != null) {
-            if (!levelRecipe.secondaryIngredientStack().test(secondaryStack)) return false;
-        }
-        if (itemEnchants != null && itemEnchants.keySet().contains(recipe.enchantment())) {
-            if (itemEnchants.getLevel(recipe.enchantment()) + 1 > recipe.enchantment().value().getMaxLevel()) return false;
-        } else if (!EnchantmentHelper.isEnchantmentCompatible(itemEnchants.keySet(), recipe.enchantment())) return false;
+        ItemEnchantments currentEnchantments = AArcanaEnchantmentHelper.getEnchantments(target);
+        Set<Holder<Enchantment>> existing = currentEnchantments == null ? Set.of() : currentEnchantments.keySet();
+        int appliedLevel = currentEnchantments == null ? 0 : currentEnchantments.getLevel(recipe.enchantment());
+        boolean alreadyHasEnchantment = appliedLevel > 0;
 
-        context.execute((level, pos) -> {
-            ItemEnchantments.Mutable appliedEnchantments = new ItemEnchantments.Mutable(itemEnchants);
-            player.onEnchantmentPerformed(itemStack, levelRecipe.levelCost());
-            if ((!AscendantArcana.config.books_remove_scrap_cost || !unlockedTreasures.contains(recipe.enchantment())) && levelRecipe.scrapStack() != null)
-                scrapStack.setCount(scrapStack.getCount() - levelRecipe.scrapStack().count());
-            ItemStack newStack = itemStack;
-            if (scrapStack.isEmpty()) {
-                inventory.setItem(1, ItemStack.EMPTY);
-            }
-            if (levelRecipe.primaryIngredientStack() != null) {
-                primaryStack.setCount(primaryStack.getCount() - levelRecipe.primaryIngredientStack().count());
-                if (primaryStack.isEmpty()) {
-                    inventory.setItem(2, ItemStack.EMPTY);
-                }
-            }
-            if (levelRecipe.secondaryIngredientStack() != null) {
-                secondaryStack.setCount(secondaryStack.getCount() - levelRecipe.secondaryIngredientStack().count());
-                if (secondaryStack.isEmpty()) {
-                    inventory.setItem(3, ItemStack.EMPTY);
-                }
-            }
-            if (itemStack.is(Items.BOOK)) {
-                newStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(recipe.enchantment(), 1));
-            } else if (itemStack.is(Items.ENCHANTED_BOOK)) {
-                if (itemEnchants.keySet().contains(recipe.enchantment())) {
-                    appliedEnchantments.set(recipe.enchantment(), itemEnchants.getLevel(recipe.enchantment()) + 1);
-                } else {
-                    appliedEnchantments.set(recipe.enchantment(), 1);
-                }
-                newStack.set(DataComponents.STORED_ENCHANTMENTS, appliedEnchantments.toImmutable());
-            } else {
-                if (itemEnchants.keySet().contains(recipe.enchantment())) {
-                    appliedEnchantments.set(recipe.enchantment(), itemEnchants.getLevel(recipe.enchantment()) + 1);
-                    newStack.set(DataComponents.ENCHANTMENTS, appliedEnchantments.toImmutable());
-                } else {
-                    newStack.enchant(recipe.enchantment(), 1);
-                }
-            }
-            player.awardStat(Stats.ENCHANT_ITEM);
-            if (player instanceof ServerPlayer) {
-                CriteriaTriggers.ENCHANTED_ITEM.trigger((ServerPlayer)player, newStack, levelRecipe.levelCost());
-            }
+        if (!recipe.enchantment().value().canEnchant(target) && !target.is(Items.BOOK) && !target.is(Items.ENCHANTED_BOOK)) return false;
+        if (alreadyHasEnchantment && appliedLevel >= recipe.enchantment().value().getMaxLevel()) return false;
+        if (!alreadyHasEnchantment && !EnchantmentHelper.isEnchantmentCompatible(existing, recipe.enchantment())) return false;
 
-            getSlot(0).set(newStack);
+        EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe = recipe.levels().get(Math.min(appliedLevel, recipe.levels().size() - 1));
+        ItemStack scrap = inventory.getItem(1);
+        ItemStack primary = inventory.getItem(2);
+        ItemStack secondary = inventory.getItem(3);
+        boolean bypassScrap = shouldBypassScrap(recipe.enchantment());
 
-            inventory.setChanged();
-            level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
-        });
+        if (isXpEnabled() && levelRecipe.levelCost() > player.experienceLevel) return false;
+        if (!AArcanaEnchantmentHelper.testEnchantmentCost(target, AArcanaEnchantmentHelper.getEnchantmentCost(recipe.enchantment()))) return false;
+        if (!bypassScrap && levelRecipe.scrapStack() != null && !levelRecipe.scrapStack().test(scrap)) return false;
+        if (levelRecipe.primaryIngredientStack() != null && !levelRecipe.primaryIngredientStack().test(primary)) return false;
+        if (levelRecipe.secondaryIngredientStack() != null && !levelRecipe.secondaryIngredientStack().test(secondary)) return false;
 
+        context.execute((level, tablePos) -> applyEnchantment(player, target, recipe, levelRecipe, currentEnchantments, appliedLevel, scrap, primary, secondary, bypassScrap, level, tablePos));
         return true;
     }
 
-    public void dumpContents(boolean skipFirst) {
-        if (inventory.isEmpty()) return;
-        for (int i = skipFirst ? 1 : 0; i < inventory.getContainerSize(); ++i) {
-            ItemStack itemStack = inventory.getItem(i);
-            if (itemStack != ItemStack.EMPTY) {
-                if (!this.moveItemStackTo(itemStack, 4, 40, true)) player.drop(itemStack, true);
-            }
+    private boolean isXpEnabled() {
+        return !AscendantArcana.config.disable_xp && AscendantArcana.config.recipes_use_xp;
+    }
+
+    private boolean shouldBypassScrap(Holder<Enchantment> enchantment) {
+        return AscendantArcana.config.books_remove_scrap_cost && unlockedTreasures.contains(enchantment);
+    }
+
+    private void applyEnchantment(Player player, ItemStack target, EnchantmentRecipe recipe, EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe,
+                                  ItemEnchantments currentEnchantments, int appliedLevel, ItemStack scrap, ItemStack primary, ItemStack secondary,
+                                  boolean bypassScrap, Level level, BlockPos tablePos) {
+        if (inventory.getItem(0) != target || recipeHolder == null || recipeHolder.value() != recipe) return;
+        if (isXpEnabled() && levelRecipe.levelCost() > player.experienceLevel) return;
+        if (!AArcanaEnchantmentHelper.testEnchantmentCost(target, AArcanaEnchantmentHelper.getEnchantmentCost(recipe.enchantment()))) return;
+        if (!bypassScrap && levelRecipe.scrapStack() != null && !levelRecipe.scrapStack().test(scrap)) return;
+        if (levelRecipe.primaryIngredientStack() != null && !levelRecipe.primaryIngredientStack().test(primary)) return;
+        if (levelRecipe.secondaryIngredientStack() != null && !levelRecipe.secondaryIngredientStack().test(secondary)) return;
+
+        if (isXpEnabled()) player.onEnchantmentPerformed(target, levelRecipe.levelCost());
+        if (!bypassScrap && levelRecipe.scrapStack() != null) shrinkInput(1, scrap, levelRecipe.scrapStack().count());
+        if (levelRecipe.primaryIngredientStack() != null) shrinkInput(2, primary, levelRecipe.primaryIngredientStack().count());
+        if (levelRecipe.secondaryIngredientStack() != null) shrinkInput(3, secondary, levelRecipe.secondaryIngredientStack().count());
+
+        ItemStack result;
+        if (target.is(Items.BOOK)) result = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(recipe.enchantment(), 1));
+        else {
+            ItemEnchantments.Mutable updated = new ItemEnchantments.Mutable(currentEnchantments == null ? ItemEnchantments.EMPTY : currentEnchantments);
+            updated.set(recipe.enchantment(), appliedLevel + 1);
+            result = target.copy();
+
+            if (target.is(Items.ENCHANTED_BOOK)) result.set(DataComponents.STORED_ENCHANTMENTS, updated.toImmutable());
+            else result.set(DataComponents.ENCHANTMENTS, updated.toImmutable());
         }
+
+        player.awardStat(Stats.ENCHANT_ITEM);
+        if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.ENCHANTED_ITEM.trigger(serverPlayer, result, levelRecipe.levelCost());
+
+        getSlot(0).set(result);
+        inventory.setChanged();
+        level.playSound(null, tablePos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
+    }
+
+    private void shrinkInput(int slot, ItemStack stack, int amount) {
+        stack.shrink(amount);
+        if (stack.isEmpty()) inventory.setItem(slot, ItemStack.EMPTY);
+    }
+
+    public void dumpContents(boolean skipFirst) {
+        if (dumpingContents) return;
+
+        dumpingContents = true;
+        try {
+            int firstSlot = skipFirst ? 1 : 0;
+            for (int slot = firstSlot; slot < INPUT_SLOT_COUNT; slot++) {
+                ItemStack stack = inventory.removeItemNoUpdate(slot);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                if (!moveItemStackTo(stack, PLAYER_INVENTORY_START, PLAYER_INVENTORY_END, true)) {
+                    player.drop(stack, false);
+                }
+            }
+            inventory.setChanged();
+        } finally {
+            dumpingContents = false;
+        }
+    }
+
+    private EnchantmentRecipe.EnchantmentLevelRecipe getCurrentLevelRecipe() {
+        if (recipeHolder == null || recipeHolder.value().levels().isEmpty()) return null;
+
+        ItemEnchantments enchantments = AArcanaEnchantmentHelper.getEnchantments(inventory.getItem(0));
+        int appliedLevel = enchantments == null ? 0 : enchantments.getLevel(recipeHolder.value().enchantment());
+        return recipeHolder.value().levels().get(
+                Math.min(appliedLevel, recipeHolder.value().levels().size() - 1));
     }
 
     public static List<BlockPos> getOffsetsForTable(Level level, BlockPos pos) {
         int width = Math.max(2, AscendantArcana.config.bookshelf_detection_width);
         int height = Math.max(1, AscendantArcana.config.bookshelf_detection_height);
-        return BlockPos.betweenClosedStream(-width, -height, -width, width, height, width)
-                .filter(p -> Math.abs(p.getX()) > 1 || Math.abs(p.getZ()) > 1)
-                .map(BlockPos::immutable)
-                .collect(Collectors.toList());
+        List<BlockPos> offsets = new ArrayList<>();
+        for (int y = -height; y <= height; y++) {
+            for (int z = -width; z <= width; z++) {
+                for (int x = -width; x <= width; x++) {
+                    if (Math.abs(x) > 1 || Math.abs(z) > 1) {
+                        offsets.add(new BlockPos(x, y, z));
+                    }
+                }
+            }
+        }
+        return offsets;
     }
 
     private static class EnchantableToolSlot extends Slot {
-        public EnchantableToolSlot(Container inventory, int index, int x, int y) {
+        private EnchantableToolSlot(Container inventory, int index, int x, int y) {
             super(inventory, index, x, y);
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return stack.isEnchantable() || stack.isEnchanted() || stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK);
+            return isEnchantTarget(stack);
         }
 
         @Override
@@ -299,35 +392,29 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
     }
 
     private class MagicalScrapSlot extends Slot {
-        public MagicalScrapSlot(Container inventory, int index, int x, int y) {
+        private MagicalScrapSlot(Container inventory, int index, int x, int y) {
             super(inventory, index, x, y);
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return AArcanaEnchantingMenu.this.recipeHolder != null;
+            return recipeHolder != null;
         }
     }
 
     private class EnchantmentIngredientSlot extends Slot {
-        public EnchantmentIngredientSlot(Container inventory, int index, int x, int y) {
+        private EnchantmentIngredientSlot(Container inventory, int index, int x, int y) {
             super(inventory, index, x, y);
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            if (AArcanaEnchantingMenu.this.recipeHolder == null) return false;
-            EnchantmentRecipe recipe = AArcanaEnchantingMenu.this.recipeHolder.value();
-            ItemStack enchantTargetStack = inventory.getItem(0);
-            ItemEnchantments itemEnchants = AArcanaEnchantmentHelper.getEnchantments(enchantTargetStack);
-            EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe;
-            if (itemEnchants != null && itemEnchants.keySet().contains(recipe.enchantment())) {
-                int appliedLevel = itemEnchants.getLevel(recipe.enchantment());
-                if (recipe.levels().size() > appliedLevel) levelRecipe = recipe.levels().get(appliedLevel);
-                else levelRecipe = recipe.levels().get(recipe.levels().size() - 1);
-            } else levelRecipe = recipe.levels().get(0);
-            int index = getContainerSlot();
-            return index == 2 ? levelRecipe.primaryIngredientStack() != null : levelRecipe.secondaryIngredientStack() != null;
+            EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe = getCurrentLevelRecipe();
+            if (levelRecipe == null) {
+                return false;
+            }
+            return getContainerSlot() == 2 ? levelRecipe.primaryIngredientStack() != null : levelRecipe.secondaryIngredientStack() != null;
         }
     }
 }
+

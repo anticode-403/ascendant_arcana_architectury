@@ -45,7 +45,9 @@ public class AscendantArcanaClient {
             Player player = context.getPlayer();
             if (player.containerMenu.containerId != packet.syncId()) return;
             AArcanaEnchantingMenu menu = (AArcanaEnchantingMenu) player.containerMenu;
-            menu.unlockedTreasures = packet.treasures();
+            menu.enchantmentPower[0] = packet.power();
+            menu.unlockedTreasures.clear();
+            menu.unlockedTreasures.addAll(packet.treasures());
         });
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, TridentSync.TYPE, TridentSync.CODEC, (packet, context) -> {
             ThrownTrident trident;
