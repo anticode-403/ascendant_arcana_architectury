@@ -393,11 +393,11 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         }
     }
 
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double other, double amount) {
         if (recipes != null && !recipes.isEmpty() && recipes.size() > 6) {
             int recipeSize = recipes.size();
             float f = (float)amount / (float)-recipeSize;
-            this.scrollPosition = Mth.clamp(this.scrollPosition - f, 0.0F, 1.0F);
+            this.scrollPosition = Mth.clamp(this.scrollPosition + f, 0.0F, 1.0F);
         }
 
         return true;
