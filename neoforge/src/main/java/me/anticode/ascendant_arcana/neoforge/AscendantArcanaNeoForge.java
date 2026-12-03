@@ -13,7 +13,9 @@ import me.anticode.ascendant_arcana.client.render.entity.WhirlpoolEntityRenderer
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
+import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicRegistry;
+import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
@@ -25,6 +27,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -39,13 +42,13 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
@@ -58,7 +61,6 @@ import java.util.function.Predicate;
 public final class AscendantArcanaNeoForge {
     public AscendantArcanaNeoForge() {
         // Run our common setup.
-        // For some reason on Forge and NeoForge we need to initialize your attributes twice.
         AArcanaAttributes.initialize();
 
         AscendantArcana.initialize();
@@ -69,7 +71,6 @@ public final class AscendantArcanaNeoForge {
         @SubscribeEvent
         public static void existingEntityAttributes(EntityAttributeModificationEvent event) {
             for (EntityType<? extends LivingEntity> entityType : event.getTypes()) {
-                event.add(entityType, AArcanaAttributes.PROTECTION);
                 event.add(entityType, AArcanaAttributes.DRAW_SPEED);
                 event.add(entityType, AArcanaAttributes.DAMAGE_TAKEN);
             }
@@ -117,6 +118,18 @@ public final class AscendantArcanaNeoForge {
                 }
                 event.setProjectileItemStack(replacement);
             }
+        }
+
+        @SubscribeEvent
+        public static void modifyDamageTaken(LivingDamageEvent.Pre event) {
+            if (event.getSource().is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) return;
+            double protectionStrength = 0F;
+            LivingEntity livingEntity = event.getEntity();
+            for (ItemStack stack : livingEntity.getArmorSlots()) {
+                protectionStrength += RelicHelper.getAllRawBonusesOfType(RelicTypes.PROTECTION, stack);
+            }
+            float multiplier = 1F - (float) protectionStrength;
+            event.setNewDamage(event.getOriginalDamage() * multiplier);
         }
     }
 

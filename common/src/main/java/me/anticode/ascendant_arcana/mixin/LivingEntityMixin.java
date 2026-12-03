@@ -126,14 +126,6 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"))
-    private float applyProtectionStat(float original, @Local(argsOnly = true) DamageSource source) {
-        if (source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) return original;
-        double protectionStrength = getAttributeBaseValue(AArcanaAttributes.PROTECTION);
-        float multiplier = 2F - (float) protectionStrength;
-        return original * multiplier;
-    }
-
     @Inject(method = "getUseItemRemainingTicks", at = @At("HEAD"), cancellable = true)
     private void getItemUseTimeLeft(CallbackInfoReturnable<Integer> info) {
         var value  = useItemRemaining;

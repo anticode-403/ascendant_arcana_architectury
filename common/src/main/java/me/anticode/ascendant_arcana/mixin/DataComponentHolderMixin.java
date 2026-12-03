@@ -41,8 +41,6 @@ public interface DataComponentHolderMixin {
                 builder.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "damage_relic"), RelicHelper.getRawBonus(relic.relicType(), relic.strength()), relic.relicType().operation()), slot);
             } else if (relic.relicType().type().equals(RelicTypes.HASTE)) {
                 builder.add(AArcanaAttributes.DRAW_SPEED,  new AttributeModifier(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "haste_relic"), RelicHelper.getRawBonus(relic.relicType(), relic.strength()) / 2, relic.relicType().operation()), slot);
-            } else if (relic.relicType().type().equals(RelicTypes.PROTECTION)) {
-                builder.add(AArcanaAttributes.PROTECTION,  new AttributeModifier(ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "protection_relic"), RelicHelper.getRawBonus(relic.relicType(), relic.strength()), relic.relicType().operation()), slot);
             }
         }
         return (T) builder.build();

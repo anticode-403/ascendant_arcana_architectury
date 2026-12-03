@@ -63,11 +63,6 @@ public abstract class ItemStackMixin {
         }
     }
 
-    @Inject(method = "addModifierTooltip", at = @At("HEAD"), cancellable = true)
-    private void removeProtectionAttributeFromTooltip(Consumer<Component> consumer, Player player, Holder<Attribute> holder, AttributeModifier attributeModifier, CallbackInfo ci) {
-        if (holder.equals(AArcanaAttributes.PROTECTION.get())) ci.cancel();
-    }
-
     @Inject(method = "getTooltipLines", at = @At(value = "RETURN"))
     private void addEnchantmentCapacityTooltipWhileAdvanced(Item.TooltipContext tooltipContext, Player player, TooltipFlag tooltipFlag, CallbackInfoReturnable<List<Component>> cir) {
         List<Component> tooltip = cir.getReturnValue();
