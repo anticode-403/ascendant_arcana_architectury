@@ -119,8 +119,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         }
 
         recipes.sort(Comparator
-                .<RecipeHolder<EnchantmentRecipe>>comparingInt(recipe -> recipe.value().enchantment().value().getWeight())
-                .reversed()
+                .<RecipeHolder<EnchantmentRecipe>>comparingInt(recipe -> recipe.value().requiredPower())
                 .thenComparing(recipe -> recipe.value().enchantment().is(EnchantmentTags.TREASURE))
                 .thenComparing(recipe -> recipe.value().enchantment().value().description().getString()));
 
