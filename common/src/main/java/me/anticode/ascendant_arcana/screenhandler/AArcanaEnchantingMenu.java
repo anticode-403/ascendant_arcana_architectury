@@ -59,6 +59,7 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
 
     private Item lastTargetItem = Items.AIR;
     private boolean dumpingContents;
+    private boolean pendingTreasureSync = false;
 
     public RecipeHolder<EnchantmentRecipe> recipeHolder;
 
@@ -184,12 +185,20 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
                     unlockedTreasures.clear();
                     unlockedTreasures.addAll(newlyUnlocked);
 
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        NetworkManager.sendToPlayer(serverPlayer, new EnchantingScreenSync(containerId, List.copyOf(unlockedTreasures)));
-                    }
+                    pendingTreasureSync = true;
                 }
             }
         });
+    }
+
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+
+        if (pendingTreasureSync && player instanceof ServerPlayer serverPlayer) {
+            NetworkManager.sendToPlayer(serverPlayer, new EnchantingScreenSync(containerId, List.copyOf(unlockedTreasures)));
+            pendingTreasureSync = false;
+        }
     }
 
     @Override

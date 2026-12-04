@@ -501,7 +501,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     public void addEnchantment(RecipeHolder<EnchantmentRecipe> recipeHolder, int buttonX, int buttonY, int i) {
         EnchantmentRecipe recipe = recipeHolder.value();
         boolean locked = false;
-        boolean unlocked = getMenu().unlockedTreasures.contains(recipe.enchantment());
+        boolean unlocked = getMenu().getUnlockedTreasures().contains(recipe.enchantment());
         if (getMenu().enchantmentPower[0] < recipe.requiredPower()) locked = true;
         if (!locked && recipe.enchantment().is(EnchantmentTags.TREASURE) && !unlocked) locked = true;
         ItemEnchantments appliedEnchantments = AArcanaEnchantmentHelper.getEnchantments(lastItem);
