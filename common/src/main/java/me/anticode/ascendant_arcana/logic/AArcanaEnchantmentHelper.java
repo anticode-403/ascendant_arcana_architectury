@@ -176,7 +176,8 @@ public class AArcanaEnchantmentHelper {
     public static int getEnchantmentUsage(ItemStack stack) {
         if (!stack.isEnchanted() && !(stack.getItem() instanceof EnchantedBookItem)) return 0;
         int cost = 0;
-        if (!stack.has(DataComponents.ENCHANTMENTS)) return cost;
+        ItemEnchantments enchantments = getEnchantments(stack);
+        if (enchantments == null) return cost;
         for (Object2IntMap.Entry<Holder<Enchantment>> enchantInstance : stack.get(DataComponents.ENCHANTMENTS).entrySet()) {
             cost += getEnchantmentCost(enchantInstance.getKey()) * enchantInstance.getIntValue();
         }
