@@ -133,48 +133,57 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
         context.execute((level, tablePos) -> {
             int power = 0;
             List<Holder<Enchantment>> newlyUnlocked = new ArrayList<>();
+            int width = Math.max(2, AscendantArcana.config.bookshelf_detection_width);
+            int height = Math.max(1, AscendantArcana.config.bookshelf_detection_height);
 
-            for (BlockPos shelfPos : getOffsetsForTable(level, tablePos)) {
-                if (!level.getBlockState(shelfPos).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)) {
-                    continue;
-                }
+            for (int y = -height; y <= height; y++) {
+                for (int z = -width; z <= width; z++) {
+                    for (int x = -width; x <= width; x++) {
+                        if (Math.abs(x) <= 1 && Math.abs(z) <= 1) {
+                            continue;
+                        }
+                        BlockPos shelfPos = tablePos.offset(x, y, z);
+                        if (!level.getBlockState(shelfPos).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)) {
+                            continue;
+                        }
 
-                ChiseledBookShelfBlockEntity bookshelf = level.getBlockEntity(shelfPos, BlockEntityType.CHISELED_BOOKSHELF).orElse(null);
-                if (bookshelf == null) {
-                    power++;
-                    continue;
-                }
+                        ChiseledBookShelfBlockEntity bookshelf = level.getBlockEntity(shelfPos, BlockEntityType.CHISELED_BOOKSHELF).orElse(null);
+                        if (bookshelf == null) {
+                            power++;
+                            continue;
+                        }
 
-                for (int slot = 0; slot < bookshelf.getContainerSize(); slot++) {
-                    ItemEnchantments stored = bookshelf.getItem(slot).get(DataComponents.STORED_ENCHANTMENTS);
-                    if (stored == null || stored.isEmpty()) {
-                        continue;
-                    }
+                        for (int slot = 0; slot < bookshelf.getContainerSize(); slot++) {
+                            ItemEnchantments stored = bookshelf.getItem(slot).get(DataComponents.STORED_ENCHANTMENTS);
+                            if (stored == null || stored.isEmpty()) {
+                                continue;
+                            }
 
-                    for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored.entrySet()) {
-                        Holder<Enchantment> enchantment = entry.getKey();
-                        int levelValue = entry.getIntValue();
-                        power += AArcanaEnchantmentHelper.getEnchantmentCost(enchantment, levelValue) * levelValue;
+                            for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored.entrySet()) {
+                                Holder<Enchantment> enchantment = entry.getKey();
+                                int levelValue = entry.getIntValue();
+                                power += AArcanaEnchantmentHelper.getEnchantmentCost(enchantment, levelValue) * levelValue;
 
-                        boolean unlocksTreasure = enchantment.is(EnchantmentTags.TREASURE) || AscendantArcana.config.books_remove_scrap_cost || AscendantArcana.config.books_tier_bypass != 0;
-                        if (unlocksTreasure && !newlyUnlocked.contains(enchantment)) {
-                            newlyUnlocked.add(enchantment);
+                                boolean unlocksTreasure = enchantment.is(EnchantmentTags.TREASURE) || AscendantArcana.config.books_remove_scrap_cost || AscendantArcana.config.books_tier_bypass != 0;
+                                if (unlocksTreasure && !newlyUnlocked.contains(enchantment)) {
+                                    newlyUnlocked.add(enchantment);
+                                }
+                            }
                         }
                     }
+
+                    if (level.getBlockState(tablePos).is(AArcanaBlocks.COPPER_ENCHANTING_TABLE.get())) {
+                        power = Math.min(power, AscendantArcana.config.uncommon_enchanting_power);
+                    }
+
+                    enchantmentPower[0] = power;
+                    unlockedTreasures.clear();
+                    unlockedTreasures.addAll(newlyUnlocked);
+
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        NetworkManager.sendToPlayer(serverPlayer, new EnchantingScreenSync(containerId, List.copyOf(unlockedTreasures)));
+                    }
                 }
-            }
-
-            if (level.getBlockState(tablePos).is(AArcanaBlocks.COPPER_ENCHANTING_TABLE.get())) {
-                power = Math.min(power, AscendantArcana.config.uncommon_enchanting_power);
-            }
-
-            enchantmentPower[0] = power;
-            unlockedTreasures.clear();
-            unlockedTreasures.addAll(newlyUnlocked);
-
-            if (player instanceof ServerPlayer serverPlayer) {
-                NetworkManager.sendToPlayer(serverPlayer,
-                        new EnchantingScreenSync(containerId, power, List.copyOf(unlockedTreasures)));
             }
         });
     }
@@ -341,22 +350,6 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
         int appliedLevel = enchantments == null ? 0 : enchantments.getLevel(recipeHolder.value().enchantment());
         return recipeHolder.value().levels().get(
                 Math.min(appliedLevel, recipeHolder.value().levels().size() - 1));
-    }
-
-    public static List<BlockPos> getOffsetsForTable(Level level, BlockPos pos) {
-        int width = Math.max(2, AscendantArcana.config.bookshelf_detection_width);
-        int height = Math.max(1, AscendantArcana.config.bookshelf_detection_height);
-        List<BlockPos> offsets = new ArrayList<>();
-        for (int y = -height; y <= height; y++) {
-            for (int z = -width; z <= width; z++) {
-                for (int x = -width; x <= width; x++) {
-                    if (Math.abs(x) > 1 || Math.abs(z) > 1) {
-                        offsets.add(new BlockPos(x, y, z));
-                    }
-                }
-            }
-        }
-        return offsets;
     }
 
     private static class EnchantableToolSlot extends Slot {

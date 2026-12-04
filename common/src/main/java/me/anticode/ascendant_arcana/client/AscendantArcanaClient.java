@@ -45,7 +45,6 @@ public class AscendantArcanaClient {
             Player player = context.getPlayer();
             if (player.containerMenu.containerId != packet.syncId()) return;
             AArcanaEnchantingMenu menu = (AArcanaEnchantingMenu) player.containerMenu;
-            menu.enchantmentPower[0] = packet.power();
             menu.unlockedTreasures.clear();
             menu.unlockedTreasures.addAll(packet.treasures());
         });
