@@ -1,5 +1,9 @@
 {
   "values": [
-    "ascendant_arcana:lifetide"
+    "ascendant_arcana:lifetide",
+    "ascendant_arcana:ambush",
+    "ascendant_arcana:whirlpool",
+    "ascendant_arcana:storm_anchor",
+    "ascendant_arcana:sundering"
   ]
 }

@@ -4,6 +4,7 @@
   },
   "supported_items": "#ascendant_arcana:enchantable/shield",
   "primary_items": "#ascendant_arcana:enchantable/shield",
+  "exclusive_set": "#ascendant_arcana:shield_attacks",
   "weight": 5,
   "max_level": 3,
   "min_cost": {

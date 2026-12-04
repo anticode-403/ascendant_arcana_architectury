@@ -15,6 +15,7 @@
     "hand"
   ],
   "supported_items": "#minecraft:enchantable/sharp_weapon",
+  "exclusive_set": "#ascendant_arcana:sword_exploding",
   "weight": 5,
   "effects": {
     "ascendant_arcana:on_kill": [

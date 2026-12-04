@@ -4,6 +4,13 @@
   },
   "supported_items": "#minecraft:enchantable/bow",
   "primary_items": "#minecraft:enchantable/bow",
+  "exclusive_set": [
+    "ascendant_arcana:rejuvenating_shot",
+    "ascendant_arcana:ricochet",
+    "ascendant_arcana:inaccuracy_curse",
+    "ascendant_arcana:salvo",
+    "minecraft:multishot"
+  ],
   "weight": 5,
   "max_level": 1,
   "min_cost": {

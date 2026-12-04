@@ -2,6 +2,9 @@
   "values": [
     "ascendant_arcana:blazebolt",
     "ascendant_arcana:shattershot",
-    "ascendant_arcana:rocketry"
+    "ascendant_arcana:rocketry",
+    "minecraft:infinity",
+    "ascendant_arcana:rejuvenating_shot",
+    "minecraft:piercing"
   ]
 }

@@ -1,6 +1,7 @@
 {
   "values": [
     "ascendant_arcana:repeating",
-    "ascendant_arcana:salvo"
+    "ascendant_arcana:salvo",
+    "minecraft:multishot"
   ]
 }

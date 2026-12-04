@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "veinmining:vein_mining",
+      "required": false
+    },
+    "ascendant_arcana:excavating"
+  ]
+}

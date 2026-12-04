@@ -4,6 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/trident",
   "primary_items": "#minecraft:enchantable/trident",
+  "exclusive_set": "#ascendant_arcana:trident_sticking",
   "weight": 5,
   "max_level": 1,
   "min_cost": {

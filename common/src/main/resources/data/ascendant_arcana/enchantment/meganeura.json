@@ -3,6 +3,7 @@
     "translate": "enchantment.ascendant_arcana.slaying_tempo"
   },
   "supported_items": "#minecraft:enchantable/sword",
+  "exclusive_set": "#ascendant_arcana:sword_exploding",
   "weight": 4,
   "max_level": 2,
   "min_cost": {

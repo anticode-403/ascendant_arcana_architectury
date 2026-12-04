@@ -1,6 +1,13 @@
 {
   "replace": false,
   "values": [
-    "ascendant_arcana:evokers_wrath"
+    "ascendant_arcana:evokers_wrath",
+    "ascendant_arcana:depths_curse",
+    "ascendant_arcana:enfeeblement_curse",
+    "ascendant_arcana:inaccuracy_curse",
+    "ascendant_arcana:hell_walker",
+    "ascendant_arcana:archers_gambit",
+    "ascendant_arcana:rejuvenating_shot",
+    "ascendant_arcana:whirlwind"
   ]
 }

@@ -15,6 +15,10 @@
     "hand"
   ],
   "supported_items": "#minecraft:enchantable/bow",
+  "exclusive_set": [
+    "ascendant_arcana:miasma",
+    "ascendant_arcana:rejuvenating_shot"
+  ],
   "weight": 10,
   "effects": {
     "ascendant_arcana:ricochet": {

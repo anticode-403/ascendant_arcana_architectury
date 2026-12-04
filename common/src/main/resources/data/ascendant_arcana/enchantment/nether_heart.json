@@ -4,6 +4,7 @@
   },
   "supported_items": "#minecraft:enchantable/chest_armor",
   "primary_items": "#minecraft:enchantable/chest_armor",
+  "exclusive_set": "#ascendant_arcana:heart",
   "weight": 1,
   "max_level": 1,
   "min_cost": {

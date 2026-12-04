@@ -8,7 +8,7 @@
       "item": "minecraft:amethyst_shard"
     }
   },
-  "exclusive_set": "#minecraft:exclusive_set/crossbow_ammo_types",
+  "exclusive_set": "#ascendant_arcana:crossbow_ammo_types",
   "max_cost": {
     "base": 50,
     "per_level_above_first": 0
