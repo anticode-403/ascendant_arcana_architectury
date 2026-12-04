@@ -42,6 +42,7 @@
     "ResourceArgumentMixin",
     "ServerPlayerGameModeMixin",
     "SmallFireballMixin",
+    "TagEntryAccessor",
     "TagLoaderMixin",
     "ThrownTridentMixin",
     "TierMixin",

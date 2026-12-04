@@ -2,10 +2,6 @@ plugins {
     id 'com.gradleup.shadow'
 }
 
-loom {
-    accessWidenerPath = file("src/main/resources/ascendant_arcana_forge.accesswidener")
-}
-
 architectury {
     platformSetupLoomIde()
     neoForge()
