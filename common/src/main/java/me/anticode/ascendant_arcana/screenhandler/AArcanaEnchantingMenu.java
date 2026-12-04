@@ -110,10 +110,14 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
         return player;
     }
 
+    public void clearSelectedRecipe() {
+        recipeHolder = null;
+    }
+
     @Override
     public void slotsChanged(Container changedContainer) {
         super.slotsChanged(changedContainer);
-        if (changedContainer != inventory || dumpingContents) {
+        if (changedContainer != inventory || dumpingContents || player.level().isClientSide()) {
             return;
         }
 
@@ -312,8 +316,14 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
         player.awardStat(Stats.ENCHANT_ITEM);
         if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.ENCHANTED_ITEM.trigger(serverPlayer, result, levelRecipe.levelCost());
 
+        lastTargetItem = result.getItem();
         getSlot(0).set(result);
-        inventory.setChanged();
+
+        if (appliedLevel + 1 >= recipe.enchantment().value().getMaxLevel()) {
+            clearSelectedRecipe();
+            dumpContents(true);
+        }
+
         level.playSound(null, tablePos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
     }
 

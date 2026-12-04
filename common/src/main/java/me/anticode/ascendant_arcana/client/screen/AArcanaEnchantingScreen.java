@@ -54,7 +54,6 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     private int lastPower;
     private int selectedTile;
     private boolean anySelected;
-    private boolean updateEnchantments;
 
     public AArcanaEnchantingScreen(AArcanaEnchantingMenu handler, Inventory inventory, Component title) {
         super(handler, inventory, title);
@@ -77,6 +76,9 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         super.renderLabels(context, mouseX, mouseY);
 
         ItemStack itemStack = getMenu().getSlot(0).getItem();
+        boolean targetChanged = lastItem == null
+                || (lastItem.getItem() != itemStack.getItem()
+                && !(lastItem.is(Items.BOOK) && itemStack.is(Items.ENCHANTED_BOOK)));
         boolean itemChanged = updateRecipes(itemStack);
         boolean update = hasScreenStateChanged(context, itemChanged);
         updateScrollMetrics();
@@ -91,7 +93,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         renderCapacity(context, itemStack);
 
         if (update) {
-            updateEnchantmentTiles(itemStack, itemChanged);
+            updateEnchantmentTiles(targetChanged);
         }
 
         renderSelectedEnchantment(context, itemStack, update);
@@ -143,11 +145,6 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         if (!lastUnlockedTreasures.equals(getMenu().getUnlockedTreasures())) {
             update = true;
             lastUnlockedTreasures = List.copyOf(getMenu().getUnlockedTreasures());
-        }
-
-        if (updateEnchantments) {
-            update = true;
-            updateEnchantments = false;
         }
 
         return update;
@@ -212,42 +209,38 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         context.blit(OVERLAYS, 11, 85 - filledHeight, 84, 44 - Mth.floor(31.0F * capacityRatio), 5, filledHeight);
     }
 
-    private void updateEnchantmentTiles(ItemStack itemStack, boolean itemChanged) {
-        boolean partialUpdate = !itemChanged && anySelected;
+    private void updateEnchantmentTiles(boolean targetChanged) {
+        ResourceLocation selectedRecipe = null;
 
-        if (partialUpdate) {
-            partialClearEnchantments();
-        } else {
-            clearEnchantments();
+        if (!targetChanged && anySelected && selectedTile >= 0 && selectedTile < enchantments.size()) {
+            selectedRecipe = enchantments.get(selectedTile).recipeHolder.id();
         }
 
-        scrollPosition = 0.0F;
+        partialClearEnchantments();
+
+        if (targetChanged) scrollPosition = 0.0F;
+
         updateScrollMetrics();
-
-        if (recipes.isEmpty()) {
-            return;
-        }
 
         for (int index = 0; index < recipes.size(); index++) {
             addEnchantment(recipes.get(index), leftPos + 68, topPos + 8 + (index * 19), index);
         }
 
-        if (partialUpdate) {
-            validateSelectedEnchantment(itemStack);
+        if (selectedRecipe != null) {
+            for (int index = 0; index < enchantments.size(); index++) {
+                EnchantmentTile tile = enchantments.get(index);
+                if (!tile.recipeHolder.id().equals(selectedRecipe)) continue;
+
+                if (!tile.maxLevel) {
+                    selectedTile = index;
+                    return;
+                }
+
+                break;
+            }
         }
-    }
 
-    private void validateSelectedEnchantment(ItemStack itemStack) {
-        if (selectedTile < 0 || selectedTile >= enchantments.size() || selectedTile >= recipes.size()) {
-            clearSelectionOnServer();
-            return;
-        }
-
-        Holder<Enchantment> enchantment = enchantments.get(selectedTile).recipeHolder.value().enchantment();
-        ItemEnchantments itemEnchantments = AArcanaEnchantmentHelper.getEnchantments(itemStack);
-
-        if (itemEnchantments != null
-                && itemEnchantments.getLevel(enchantment) >= enchantment.value().getMaxLevel()) {
+        if (anySelected) {
             clearSelectionOnServer();
         }
     }
@@ -255,6 +248,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     private void clearSelectionOnServer() {
         anySelected = false;
         selectedTile = 0;
+        getMenu().clearSelectedRecipe();
         NetworkManager.sendToServer(new EnchantingScreenRemoveRecipe(getMenu().containerId));
     }
 
@@ -742,10 +736,8 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         public void onPress() {
             if (getVisibleHeight() == 0) return;
             if (selectedTile == i && anySelected) {
-                selectedTile = 0;
-                anySelected = false;
                 this.playDownSound(Minecraft.getInstance().getSoundManager());
-                NetworkManager.sendToServer(new EnchantingScreenRemoveRecipe(getMenu().containerId));
+                clearSelectionOnServer();
             } else {
                 selectedTile = i;
                 anySelected = true;
@@ -784,7 +776,6 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
             if (!enabled) return;
             assert minecraft != null;
             assert minecraft.gameMode != null;
-            updateEnchantments = true;
             minecraft.gameMode.handleInventoryButtonClick(getMenu().containerId, 0);
         }
     }
