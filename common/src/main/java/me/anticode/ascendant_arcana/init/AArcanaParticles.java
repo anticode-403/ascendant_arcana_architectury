@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import me.anticode.ascendant_arcana.AscendantArcana;
+import me.anticode.ascendant_arcana.particle.AnimatedEntityParticleOption;
 import me.anticode.ascendant_arcana.particle.ChainingLightningParticleOption;
 import me.anticode.ascendant_arcana.particle.JoltedParticleOption;
 import net.minecraft.core.particles.ParticleType;
@@ -38,6 +39,8 @@ public class AArcanaParticles {
             return JoltedParticleOption.STREAM_CODEC;
         }
     });
+    public static final RegistrySupplier<ParticleType<AnimatedEntityParticleOption>> SHATTER = PARTICLES.register("shatter", AnimatedEntityParticleOption::createType);
+    public static final RegistrySupplier<ParticleType<AnimatedEntityParticleOption>> BONDS = PARTICLES.register("bonds", AnimatedEntityParticleOption::createType);
 
     public static final RegistrySupplier<SimpleParticleType> SUNDERED = PARTICLES.register("sundered", () -> new SimpleParticleType(false) {});
 

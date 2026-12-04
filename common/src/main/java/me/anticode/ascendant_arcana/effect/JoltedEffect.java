@@ -1,13 +1,10 @@
 package me.anticode.ascendant_arcana.effect;
 
 import me.anticode.ascendant_arcana.particle.JoltedParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import org.jetbrains.annotations.NotNull;
 
 public class JoltedEffect extends MobEffect {
     public JoltedEffect() {
@@ -26,10 +23,5 @@ public class JoltedEffect extends MobEffect {
         }
 
         return true;
-    }
-
-    @Override
-    public @NotNull ParticleOptions createParticleOptions(MobEffectInstance mobEffectInstance) {
-        return super.createParticleOptions(mobEffectInstance);
     }
 }

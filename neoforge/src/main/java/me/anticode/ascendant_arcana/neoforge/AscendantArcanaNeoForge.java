@@ -6,7 +6,9 @@ import me.anticode.ascendant_arcana.client.AscendantArcanaClient;
 import me.anticode.ascendant_arcana.client.model.entity.GlacioclasmModel;
 import me.anticode.ascendant_arcana.client.model.entity.LightningTurretModel;
 import me.anticode.ascendant_arcana.client.model.entity.WhirlpoolModel;
+import me.anticode.ascendant_arcana.client.particle.AnimatedEntityParticle;
 import me.anticode.ascendant_arcana.client.particle.ChainingLightningParticle;
+import me.anticode.ascendant_arcana.client.particle.JoltedParticle;
 import me.anticode.ascendant_arcana.client.render.entity.BlazeboltEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.GlacioclasmEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.LightningTurretEntityRenderer;
@@ -226,6 +228,9 @@ public final class AscendantArcanaNeoForge {
         @SubscribeEvent
         public static void registerParticles(RegisterParticleProvidersEvent event) {
             event.registerSpecial(AArcanaParticles.CHAINING_LIGHTNING.get(), new ChainingLightningParticle.Provider());
+            event.registerSpriteSet(AArcanaParticles.JOLTED.get(), JoltedParticle.Provider::new);
+            event.registerSpriteSet(AArcanaParticles.SHATTER.get(), sprite -> new AnimatedEntityParticle.Provider(sprite, 0.1, 0.9, 6, 3));
+            event.registerSpriteSet(AArcanaParticles.BONDS.get(), sprite -> new AnimatedEntityParticle.Provider(sprite, 0, 0.4, 10, 2));
             event.registerSpecial(AArcanaParticles.SUNDERED.get(), ((particleOptions, clientLevel, d, e, f, g, h, i) -> null));
         }
 

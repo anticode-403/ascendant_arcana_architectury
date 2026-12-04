@@ -2,6 +2,7 @@ package me.anticode.ascendant_arcana.fabric.client;
 
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.client.AscendantArcanaClient;
+import me.anticode.ascendant_arcana.client.particle.AnimatedEntityParticle;
 import me.anticode.ascendant_arcana.client.particle.ChainingLightningParticle;
 import me.anticode.ascendant_arcana.client.particle.JoltedParticle;
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
@@ -38,6 +39,8 @@ public final class AscendantArcanaFabricClient implements ClientModInitializer {
 
         ParticleFactoryRegistry.getInstance().register(AArcanaParticles.CHAINING_LIGHTNING.get(), new ChainingLightningParticle.Provider());
         ParticleFactoryRegistry.getInstance().register(AArcanaParticles.JOLTED.get(), JoltedParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(AArcanaParticles.SHATTER.get(), sprites -> new AnimatedEntityParticle.Provider(sprites, 0.1, 0.9, 6, 3));
+        ParticleFactoryRegistry.getInstance().register(AArcanaParticles.BONDS.get(), sprites -> new AnimatedEntityParticle.Provider(sprites, 0.0, 0.4, 10, 2));
         ParticleFactoryRegistry.getInstance().register(AArcanaParticles.SUNDERED.get(), ((particleOptions, clientLevel, d, e, f, g, h, i) -> null));
 
         ResourceManagerHelper.registerBuiltinResourcePack(

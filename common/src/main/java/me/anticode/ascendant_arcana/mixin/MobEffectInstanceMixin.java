@@ -17,7 +17,7 @@ public abstract class MobEffectInstanceMixin {
 
     @Inject(method = "isVisible", at = @At("HEAD"), cancellable = true)
     private void hideJoltedParticles(CallbackInfoReturnable<Boolean> cir) {
-        if (getEffect().is(AArcanaMobEffects.JOLTED.unwrapKey().orElseThrow())) {
+        if (getEffect().is(AArcanaMobEffects.JOLTED.unwrapKey().orElseThrow()) || getEffect().is(AArcanaMobEffects.ECHOING_DAMAGE.unwrapKey().orElseThrow()) || getEffect().is(AArcanaMobEffects.HOBBLED.unwrapKey().orElseThrow())) {
             cir.setReturnValue(false);
         }
     }
