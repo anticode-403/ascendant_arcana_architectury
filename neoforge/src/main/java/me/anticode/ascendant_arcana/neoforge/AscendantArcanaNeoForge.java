@@ -226,6 +226,7 @@ public final class AscendantArcanaNeoForge {
         @SubscribeEvent
         public static void registerParticles(RegisterParticleProvidersEvent event) {
             event.registerSpecial(AArcanaParticles.CHAINING_LIGHTNING.get(), new ChainingLightningParticle.Provider());
+            event.registerSpecial(AArcanaParticles.SUNDERED.get(), ((particleOptions, clientLevel, d, e, f, g, h, i) -> null));
         }
 
         @SubscribeEvent

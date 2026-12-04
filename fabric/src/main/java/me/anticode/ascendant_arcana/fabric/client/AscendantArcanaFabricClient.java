@@ -3,6 +3,7 @@ package me.anticode.ascendant_arcana.fabric.client;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.client.AscendantArcanaClient;
 import me.anticode.ascendant_arcana.client.particle.ChainingLightningParticle;
+import me.anticode.ascendant_arcana.client.particle.JoltedParticle;
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
 import me.anticode.ascendant_arcana.init.AArcanaBlocks;
 import me.anticode.ascendant_arcana.init.AArcanaMenus;
@@ -36,6 +37,8 @@ public final class AscendantArcanaFabricClient implements ClientModInitializer {
         MenuScreens.register(AArcanaMenus.ENCHANTING.get(), AArcanaEnchantingScreen::new);
 
         ParticleFactoryRegistry.getInstance().register(AArcanaParticles.CHAINING_LIGHTNING.get(), new ChainingLightningParticle.Provider());
+        ParticleFactoryRegistry.getInstance().register(AArcanaParticles.JOLTED.get(), JoltedParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(AArcanaParticles.SUNDERED.get(), ((particleOptions, clientLevel, d, e, f, g, h, i) -> null));
 
         ResourceManagerHelper.registerBuiltinResourcePack(
                 ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "ascendant_arcana_classic"),

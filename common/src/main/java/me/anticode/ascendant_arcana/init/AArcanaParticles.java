@@ -5,7 +5,9 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.particle.ChainingLightningParticleOption;
+import me.anticode.ascendant_arcana.particle.JoltedParticleOption;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -25,6 +27,19 @@ public class AArcanaParticles {
             return ChainingLightningParticleOption.STREAM_CODEC;
         }
     });
+    public static final RegistrySupplier<ParticleType<JoltedParticleOption>> JOLTED = PARTICLES.register("jolted", () -> new ParticleType<>(false) {
+        @Override
+        public @NotNull MapCodec<JoltedParticleOption> codec() {
+            return JoltedParticleOption.CODEC;
+        }
+
+        @Override
+        public @NotNull StreamCodec<? super RegistryFriendlyByteBuf, JoltedParticleOption> streamCodec() {
+            return JoltedParticleOption.STREAM_CODEC;
+        }
+    });
+
+    public static final RegistrySupplier<SimpleParticleType> SUNDERED = PARTICLES.register("sundered", () -> new SimpleParticleType(false) {});
 
     public static void initialize() {
         PARTICLES.register();
