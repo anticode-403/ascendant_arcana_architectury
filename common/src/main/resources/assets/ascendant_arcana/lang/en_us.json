@@ -292,5 +292,9 @@
   "sound.ascendant_arcana.tick": "Enchantment charges",
   "tag.ascendant_arcana.enchanting_tables": "Enchanting Tables",
   "tag.ascendant_arcana.heart_items": "Warden Hearts",
-  "tag.ascendant_arcana.relics": "Relics"
+  "tag.ascendant_arcana.relics": "Relics",
+  "tag.ascendant_arcana.enchantable.elytra": "Enchantable Elytra",
+  "tag.ascendant_arcana.enchantable.horse_armor": "Enchantable Horse Armor",
+  "tag.ascendant_arcana.enchantable.ranged_weapon": "Enchantable Ranged Weapons",
+  "tag.ascendant_arcana.enchantable.shield": "Enchantable Shields"
 }
