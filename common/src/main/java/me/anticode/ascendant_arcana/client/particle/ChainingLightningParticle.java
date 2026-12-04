@@ -115,10 +115,6 @@ public class ChainingLightningParticle extends Particle {
     }
 
     public static class Provider implements ParticleProvider<ChainingLightningParticleOption> {
-        public Provider(SpriteSet spriteSet) {
-
-        }
-
         @Override
         public Particle createParticle(ChainingLightningParticleOption particleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
             return new ChainingLightningParticle(clientLevel, d, e, f, particleOption.getEntities(clientLevel));

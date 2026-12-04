@@ -96,8 +96,6 @@ public class AscendantArcanaClient {
             aPlayer.ascendant_arcana$setWhirlwinding(packet.whirlwinding());
         });
 
-        ParticleProviderRegistry.register(AArcanaParticles.CHAINING_LIGHTNING.get(), ChainingLightningParticle.Provider::new);
-
         EntityRendererRegistry.register(AArcanaEntities.BLAZEBOLT_ENTITY, BlazeboltEntityRenderer::new);
         EntityModelLayerRegistry.register(WhirlpoolModel.LAYER_LOCATION, WhirlpoolModel::createBodyLayer);
         EntityRendererRegistry.register(AArcanaEntities.WHIRLPOOL_ENTITY, WhirlpoolEntityRenderer::new);

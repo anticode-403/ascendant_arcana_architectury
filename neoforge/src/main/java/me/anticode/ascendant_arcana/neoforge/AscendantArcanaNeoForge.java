@@ -6,6 +6,7 @@ import me.anticode.ascendant_arcana.client.AscendantArcanaClient;
 import me.anticode.ascendant_arcana.client.model.entity.GlacioclasmModel;
 import me.anticode.ascendant_arcana.client.model.entity.LightningTurretModel;
 import me.anticode.ascendant_arcana.client.model.entity.WhirlpoolModel;
+import me.anticode.ascendant_arcana.client.particle.ChainingLightningParticle;
 import me.anticode.ascendant_arcana.client.render.entity.BlazeboltEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.GlacioclasmEntityRenderer;
 import me.anticode.ascendant_arcana.client.render.entity.LightningTurretEntityRenderer;
@@ -42,6 +43,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -219,6 +221,11 @@ public final class AscendantArcanaNeoForge {
         @SubscribeEvent
         public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(AArcanaMenus.ENCHANTING.get(), AArcanaEnchantingScreen::new);
+        }
+
+        @SubscribeEvent
+        public static void registerParticles(RegisterParticleProvidersEvent event) {
+            event.registerSpecial(AArcanaParticles.CHAINING_LIGHTNING.get(), new ChainingLightningParticle.Provider());
         }
 
         @SubscribeEvent
