@@ -47,10 +47,12 @@ public class WhirlpoolEntityRenderer extends EntityRenderer<WhirlpoolEntity> {
             ringScale = easeInOutQuad(time / 10F) * 10F;
         } else if (cyclicalTime < 15F) {
             ringScale = 10F;
-        } else if (cyclicalTime < 20F) {
-            ringScale = Mth.lerp(easeInOutQuad((cyclicalTime - 15F) / 5F), 10F, 1F);
+        } else if (cyclicalTime < 18F) {
+            ringScale = Mth.lerp(smoothstep((cyclicalTime - 15F) / 3F), 10F, 1F);
+        } else if (cyclicalTime < 18.5F) {
+            ringScale = 1F;
         } else if (life >= 30F) {
-            ringScale = Mth.lerp(easeInOutQuad((cyclicalTime - 20F) / 10F), 1F, 10F);
+            ringScale = Mth.lerp(easeInOutQuad((cyclicalTime - 18.5F) / 11.5F), 1F, 10F);
         } else {
             ringScale = 1F;
         }
@@ -76,5 +78,9 @@ public class WhirlpoolEntityRenderer extends EntityRenderer<WhirlpoolEntity> {
 
     private float easeInOutQuad(float x) {
         return x < 0.5F ? 2F * x * x : 1F - 2F * (1F - x) * (1F - x);
+    }
+
+    private float smoothstep(float x) {
+        return x * x * (3F - 2F * x);
     }
 }
