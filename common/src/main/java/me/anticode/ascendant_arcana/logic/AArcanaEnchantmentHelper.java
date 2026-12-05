@@ -263,16 +263,6 @@ public class AArcanaEnchantmentHelper {
         return null;
     }
 
-    public static boolean doesEntityHitHaveDeflect(EntityHitResult entityHitResult, Projectile projectile) {
-        if (entityHitResult.getEntity() instanceof LivingEntity livingEntity) {
-            LivingEntity owner = projectile.getOwner() instanceof LivingEntity ? (LivingEntity) projectile.getOwner() : livingEntity;
-            if (livingEntity.isDamageSourceBlocked(projectile.damageSources().mobProjectile(projectile, owner))) {
-                return getItemEffect(livingEntity.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.DEFLECT.get()) != null;
-            }
-        }
-        return false;
-    }
-
     public static ItemStack convertEnchantmentsToScrap(ItemEnchantments appliedEnchants) {
         int runningTotal = 0;
         if (appliedEnchants == null || appliedEnchants.isEmpty()) return ItemStack.EMPTY;
