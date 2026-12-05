@@ -106,7 +106,7 @@ public abstract class LivingEntityMixin {
 
     @ModifyReturnValue(method = "getJumpPower(F)F", at = @At("RETURN"))
     private float modifyJumpVelocity(float original) {
-        MobEffectInstance hobbled = getEffect(AArcanaMobEffects.HOBBLED);
+        MobEffectInstance hobbled = getEffect(AArcanaMobEffects.getHolder(((LivingEntity)(Object)this).registryAccess(), AArcanaMobEffects.HOBBLED));
         if (hobbled != null) {
             return original * (1F - (0.1F * hobbled.getAmplifier()));
         }
