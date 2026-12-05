@@ -30,7 +30,7 @@ public class ItemPropertiesMixin {
         if (original == 0 || original == 1) return original;
         float hasteMultiplier = (float) RelicHelper.getAllRawBonusesOfType(RelicTypes.HASTE, itemStack) / 2;
         float playerMultiplier = 0F;
-        MobEffectInstance effectInstance = livingEntity.getEffect(AArcanaMobEffects.ARCHERS_GAMBIT);
+        MobEffectInstance effectInstance = livingEntity.getEffect(AArcanaMobEffects.getHolder(livingEntity.registryAccess(), AArcanaMobEffects.ARCHERS_GAMBIT));
         if (effectInstance != null) playerMultiplier = (float)(effectInstance.getAmplifier() + 1) * 0.3F;
         float newValue = (original * (1 + playerMultiplier)) * (1 + hasteMultiplier);
         if (newValue > 1) return 1;
