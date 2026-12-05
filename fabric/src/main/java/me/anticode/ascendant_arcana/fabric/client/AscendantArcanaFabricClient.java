@@ -42,6 +42,7 @@ public final class AscendantArcanaFabricClient implements ClientModInitializer {
         ParticleFactoryRegistry.getInstance().register(AArcanaParticles.SHATTER.get(), sprites -> new AnimatedEntityParticle.Provider(sprites, 0.1, 0.9, 6, 3));
         ParticleFactoryRegistry.getInstance().register(AArcanaParticles.BONDS.get(), sprites -> new AnimatedEntityParticle.Provider(sprites, 0.0, 0.4, 10, 2));
         ParticleFactoryRegistry.getInstance().register(AArcanaParticles.SUNDERED.get(), ((particleOptions, clientLevel, d, e, f, g, h, i) -> null));
+        ParticleFactoryRegistry.getInstance().register(AArcanaParticles.MEGANEURA.get(), ((particleOptions, clientLevel, d, e, f, g, h, i) -> null));
 
         ResourceManagerHelper.registerBuiltinResourcePack(
                 ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "ascendant_arcana_classic"),

@@ -11,7 +11,7 @@ public final class MobEffectVisuals {
     private MobEffectVisuals() {}
 
     public static boolean hasEffect(LivingEntity entity, ParticleType<?> type) {
-        List<ParticleOptions> particles = entity.getEntityData().get(LivingEntityAccessor.getEffectParticlesAccessor());
+        List<ParticleOptions> particles = entity.getEntityData().get(LivingEntityAccessor.getEffectParticles());
 
         for (ParticleOptions particle : particles) {
             if (particle.getType() == type) return true;

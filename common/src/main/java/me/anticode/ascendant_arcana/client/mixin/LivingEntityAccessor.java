@@ -11,7 +11,7 @@ import java.util.List;
 @Mixin(LivingEntity.class)
 public interface LivingEntityAccessor {
     @Accessor("DATA_EFFECT_PARTICLES")
-    static EntityDataAccessor<List<ParticleOptions>> getEffectParticlesAccessor() {
+    static EntityDataAccessor<List<ParticleOptions>> getEffectParticles() {
         throw new AssertionError();
     }
 }

@@ -7,6 +7,7 @@ import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.particle.AnimatedEntityParticleOption;
 import me.anticode.ascendant_arcana.particle.ChainingLightningParticleOption;
 import me.anticode.ascendant_arcana.particle.JoltedParticleOption;
+import me.anticode.ascendant_arcana.particle.MeganeuraParticleOption;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
@@ -39,6 +40,18 @@ public class AArcanaParticles {
             return JoltedParticleOption.STREAM_CODEC;
         }
     });
+    public static final RegistrySupplier<ParticleType<MeganeuraParticleOption>> MEGANEURA =
+            PARTICLES.register("meganeura", () -> new ParticleType<>(false) {
+                @Override
+                public @NotNull MapCodec<MeganeuraParticleOption> codec() {
+                    return MeganeuraParticleOption.CODEC;
+                }
+
+                @Override
+                public @NotNull StreamCodec<? super RegistryFriendlyByteBuf, MeganeuraParticleOption> streamCodec() {
+                    return MeganeuraParticleOption.STREAM_CODEC;
+                }
+            });
     public static final RegistrySupplier<ParticleType<AnimatedEntityParticleOption>> SHATTER = PARTICLES.register("shatter", AnimatedEntityParticleOption::createType);
     public static final RegistrySupplier<ParticleType<AnimatedEntityParticleOption>> BONDS = PARTICLES.register("bonds", AnimatedEntityParticleOption::createType);
 

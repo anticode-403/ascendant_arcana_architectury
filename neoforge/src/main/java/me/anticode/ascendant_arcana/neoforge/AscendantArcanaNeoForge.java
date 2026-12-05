@@ -232,6 +232,7 @@ public final class AscendantArcanaNeoForge {
             event.registerSpriteSet(AArcanaParticles.SHATTER.get(), sprite -> new AnimatedEntityParticle.Provider(sprite, 0.1, 0.9, 6, 3));
             event.registerSpriteSet(AArcanaParticles.BONDS.get(), sprite -> new AnimatedEntityParticle.Provider(sprite, 0, 0.4, 10, 2));
             event.registerSpecial(AArcanaParticles.SUNDERED.get(), ((particleOptions, clientLevel, d, e, f, g, h, i) -> null));
+            event.registerSpecial(AArcanaParticles.MEGANEURA.get(), ((particleOptions, clientLevel, d, e, f, g, h, i) -> null));
         }
 
         @SubscribeEvent
