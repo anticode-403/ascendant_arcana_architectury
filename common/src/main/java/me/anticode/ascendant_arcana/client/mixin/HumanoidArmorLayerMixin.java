@@ -9,7 +9,6 @@ import me.anticode.ascendant_arcana.init.AArcanaParticles;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -38,7 +37,7 @@ public abstract class HumanoidArmorLayerMixin {
     @Unique
     private MultiBufferSource ascendant_arcana$buffer;
 
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "render*", at = @At("HEAD"))
     private void beginArmorRender(PoseStack poseStack, MultiBufferSource buffer, int packedLight, LivingEntity entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
         ascendant_arcana$sundered = !entity.isInvisible() && MobEffectVisuals.hasEffect(entity, AArcanaParticles.SUNDERED.get());
 
@@ -72,7 +71,7 @@ public abstract class HumanoidArmorLayerMixin {
         ascendant_arcana$buffer = null;
     }
 
-    @Inject(method = "render", at = @At("RETURN"))
+    @Inject(method = "render*", at = @At("RETURN"))
     private void finishArmorRender(CallbackInfo ci) {
         ascendant_arcana$sundered = false;
         ascendant_arcana$armorModel = null;
