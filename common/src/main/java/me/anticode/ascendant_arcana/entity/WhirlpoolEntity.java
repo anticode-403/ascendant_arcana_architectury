@@ -52,9 +52,10 @@ public class WhirlpoolEntity extends OwnedEntity {
             return;
         }
         if (entityData.get(life).equals(entityData.get(maxLife))) {
-            level().playSound(null, getX(), getY(), getZ(), AArcanaSoundEvents.WHIRLPOOL_SUMMON.get(), SoundSource.PLAYERS, 1.0F, 3.0F);
+            level().playSound(null, getX(), getY(), getZ(), AArcanaSoundEvents.WHIRLPOOL_SUMMON.get(), getSoundSource(), 2F, 1F);
+            level().playSound(null, getX(), getY(), getZ(), AArcanaSoundEvents.WHIRLPOOL_IDLE.get(), getSoundSource(), 2F, 1F);
         } else if (getCyclicalLife() == 19) {
-            level().playSound(null, getX(), getY(), getZ(), AArcanaSoundEvents.WHIRLPOOL.get(), SoundSource.PLAYERS, 1F, 3F);
+            level().playSound(null, getX(), getY(), getZ(), AArcanaSoundEvents.WHIRLPOOL_PULLS.get(), getSoundSource(), 2F, 1F);
         } else if (getCyclicalLife() == 15) {
             level().getEntities(getOwner(), AABB.unitCubeFromLowerCorner(position().subtract(0.5F, 0.5F, 0.5F)).inflate(5F), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(this::notOwnerAlly)).forEach(entity -> {
                 LivingEntity livingEntity = (LivingEntity) entity;
@@ -73,6 +74,9 @@ public class WhirlpoolEntity extends OwnedEntity {
                 livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.HOBBLED, 40, 2, false, false, true));
                 livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.WHIRLPOOL), 1F);
             });
+        }
+        if (entityData.get(life) % 30 == 0) {
+            level().playSound(null, this, AArcanaSoundEvents.WHIRLPOOL_IDLE.get(), getSoundSource(), 1.0F, 3.0F);
         }
         entityData.set(life, entityData.get(life) - 1);
     }

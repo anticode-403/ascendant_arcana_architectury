@@ -3,13 +3,17 @@
     "subtitle": "sound.ascendant_arcana.blazebolt_shot",
     "sounds": ["ascendant_arcana:blazebolt_0", "ascendant_arcana:blazebolt_1", "ascendant_arcana:blazebolt_2", "ascendant_arcana:blazebolt_3"]
   },
-  "whirlpool": {
-    "subtitle": "sound.ascendant_arcana.whirlpool",
-    "sounds": ["ascendant_arcana:whirlpool_0", "ascendant_arcana:whirlpool_1", "ascendant_arcana:whirlpool_2", "ascendant_arcana:whirlpool_3", "ascendant_arcana:whirlpool_4"]
+  "whirlpool_pulls": {
+    "subtitle": "sound.ascendant_arcana.whirlpool_pulls",
+    "sounds": ["ascendant_arcana:whirlpool_pulls_0", "ascendant_arcana:whirlpool_pulls_1", "ascendant_arcana:whirlpool_pulls_2", "ascendant_arcana:whirlpool_pulls_3", "ascendant_arcana:whirlpool_pulls_4", "ascendant_arcana:whirlpool_pulls_5", "ascendant_arcana:whirlpool_pulls_6"]
   },
   "whirlpool_summon": {
     "subtitle": "sound.ascendant_arcana.whirlpool_summon",
     "sounds": ["ascendant_arcana:whirlpool_summon_0", "ascendant_arcana:whirlpool_summon_1", "ascendant_arcana:whirlpool_summon_2"]
+  },
+  "whirlpool_idle": {
+    "subtitle": "sound.ascendant_arcana.whirlpool_idle",
+    "sounds": ["ascendant_arcana:whirlpool_idle_0","ascendant_arcana:whirlpool_idle_1","ascendant_arcana:whirlpool_idle_2","ascendant_arcana:whirlpool_idle_3","ascendant_arcana:whirlpool_idle_4"]
   },
   "shield_bash_hit": {
     "subtitle": "sound.ascendant_arcana.shield_bash_hit",

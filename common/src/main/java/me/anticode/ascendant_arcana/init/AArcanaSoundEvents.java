@@ -20,7 +20,8 @@ public class AArcanaSoundEvents {
     public static final RegistrySupplier<SoundEvent> SHIELD_BASH_START = register("shield_bash_start");
     public static final RegistrySupplier<SoundEvent> STORM_ANCHOR_ZAP = register("storm_anchor_zap");
     public static final RegistrySupplier<SoundEvent> TICK = register("tick");
-    public static final RegistrySupplier<SoundEvent> WHIRLPOOL = register("whirlpool");
+    public static final RegistrySupplier<SoundEvent> WHIRLPOOL_IDLE = register("whirlpool_idle");
+    public static final RegistrySupplier<SoundEvent> WHIRLPOOL_PULLS = register("whirlpool_pulls");
     public static final RegistrySupplier<SoundEvent> WHIRLPOOL_SUMMON = register("whirlpool_summon");
 
     public static RegistrySupplier<SoundEvent> register(String id) {
