@@ -1,6 +1,5 @@
 package me.anticode.ascendant_arcana.logic;
 
-import com.google.common.base.Predicates;
 import dev.architectury.networking.NetworkManager;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
@@ -24,12 +23,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -178,7 +175,7 @@ public class AArcanaEnchantmentHelper {
         int cost = 0;
         ItemEnchantments enchantments = getEnchantments(stack);
         if (enchantments == null) return cost;
-        for (Object2IntMap.Entry<Holder<Enchantment>> enchantInstance : stack.get(DataComponents.ENCHANTMENTS).entrySet()) {
+        for (Object2IntMap.Entry<Holder<Enchantment>> enchantInstance : enchantments.entrySet()) {
             cost += getEnchantmentCost(enchantInstance.getKey()) * enchantInstance.getIntValue();
         }
         return cost;
@@ -216,6 +213,7 @@ public class AArcanaEnchantmentHelper {
     }
 
     public static boolean isEnchantmentEnabled(ResourceLocation identifier) {
+        if (EMPTY_ENCHANTMENT.location().equals(identifier)) return false;
         AscendantArcana.initializeConfigIfNull();
         if (identifier == null) {
             return true;
@@ -253,6 +251,7 @@ public class AArcanaEnchantmentHelper {
     public static Holder<Enchantment> getRandomEnchantment(RandomSource random, ItemStack stack) {
         List<Holder<Enchantment>> enchantments = new ArrayList<>();
         for (Holder<Enchantment> enchantment : ENCHANTMENTS) {
+            if (!isEnchantmentEnabled(enchantment)) continue;
             if (stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK) || enchantment.value().canEnchant(stack)) {
                 enchantments.add(enchantment);
             }

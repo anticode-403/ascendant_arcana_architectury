@@ -71,4 +71,9 @@ public class EnchantmentHelperMixin {
     private static float modifyDamage(float original, @Local(argsOnly = true) ItemStack itemStack) {
         return (float)RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, original, itemStack);
     }
+
+    @ModifyVariable(method = "selectEnchantment", at = @At("HEAD"), argsOnly = true)
+    private static Stream<Holder<Enchantment>> filterDisabledEnchantments(Stream<Holder<Enchantment>> stream) {
+        return stream.filter(AArcanaEnchantmentHelper::isEnchantmentEnabled);
+    }
 }
