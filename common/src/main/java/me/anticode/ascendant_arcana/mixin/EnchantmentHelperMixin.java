@@ -3,6 +3,8 @@ package me.anticode.ascendant_arcana.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
+import me.anticode.ascendant_arcana.logic.RelicHelper;
+import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -63,5 +65,10 @@ public class EnchantmentHelperMixin {
             }
         }
         return newEnchantments.toImmutable();
+    }
+
+    @ModifyReturnValue(method = "modifyDamage", at = @At("RETURN"))
+    private static float modifyDamage(float original, @Local(argsOnly = true) ItemStack itemStack) {
+        return (float)RelicHelper.applyAllRelicsOfType(RelicTypes.DAMAGE, original, itemStack);
     }
 }

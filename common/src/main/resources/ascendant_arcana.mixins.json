@@ -16,7 +16,6 @@
     "BowItemMixin",
     "CreativeModeTabsMixin",
     "CrossbowItemMixin",
-    "DataComponentHolderMixin",
     "DragonFireballMixin",
     "EnchantCommandMixin",
     "EnchantingTableBlockMixin",

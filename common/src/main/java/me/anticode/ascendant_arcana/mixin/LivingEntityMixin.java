@@ -6,6 +6,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
+import me.anticode.ascendant_arcana.logic.RelicHelper;
+import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
@@ -135,6 +137,7 @@ public abstract class LivingEntityMixin {
             if (useAction == UseAnim.BOW || useAction == UseAnim.CROSSBOW || useAction == UseAnim.SPEAR) {
                 var progress = useItem.getUseDuration(entity) - value;
                 var haste = entity.getAttributeValue(AArcanaAttributes.DRAW_SPEED);
+                haste += RelicHelper.getAllRawBonusesOfType(RelicTypes.HASTE, useItem) / 2;
                 var newProgress = (int) (progress * haste);
                 info.setReturnValue(useItem.getUseDuration(entity) - newProgress);
             }
