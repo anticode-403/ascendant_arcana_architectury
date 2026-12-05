@@ -183,11 +183,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
         }
     }
 
-    @Inject(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/Projectile;onHitEntity(Lnet/minecraft/world/phys/EntityHitResult;)V", shift = At.Shift.AFTER), cancellable = true)
-    private void cancelIfDeflecting(EntityHitResult entityHitResult, CallbackInfo ci) {
-        if (AArcanaEnchantmentHelper.doesEntityHitHaveDeflect(entityHitResult, (AbstractArrow)(Object)this)) ci.cancel();
-    }
-
     @Inject(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"), cancellable = true)
     private void healInsteadOfDamage(EntityHitResult entityHitResult, CallbackInfo ci) {
         if (ascendant_arcana$rejuvenatingShotLevel < 1) return;
@@ -270,16 +265,6 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
             AArcanaEnchantmentHelper.processEffectType(firedFromWeapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILE_BLOCK_HIT.get(), (effect, enchantmentLevel) ->
                     effect.process(ascendant_arcana$ricochetLevel, ascendant_arcana$ricochetBounces, ascendant_arcana$didHitEntity, serverLevel, enchantmentLevel, firedFromWeapon, owner, projectile, blockHitResult));
         }
-//        if (projectile instanceof ThrownTrident trident) {
-//            EnchantedTrident enchantedTrident = (EnchantedTrident)trident;
-//            if (enchantedTrident.ascendant_arcana$getSingularityLevel() >= 1 && !enchantedTrident.ascendant_arcana$wasStuck()) {
-//                SingularityEntity singularity = new SingularityEntity(level, (LivingEntity) projectile.getOwner(), enchantedTrident.ascendant_arcana$getSingularityLevel());
-//                Vec3 averagePosition = projectile.position().add(blockHitResult.getLocation()).multiply(0.5, 0.5, 0.5);
-//                singularity.setPos(averagePosition);
-//                level.addFreshEntity(singularity);
-//                enchantedTrident.ascendant_arcana$stickEntity(singularity);
-//            }
-//        }
     }
 
     @Unique

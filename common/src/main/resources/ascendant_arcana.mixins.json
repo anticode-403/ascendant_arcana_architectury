@@ -16,7 +16,6 @@
     "BowItemMixin",
     "CreativeModeTabsMixin",
     "CrossbowItemMixin",
-    "DragonFireballMixin",
     "EnchantCommandMixin",
     "EnchantingTableBlockMixin",
     "EnchantmentHelperMixin",
@@ -30,7 +29,6 @@
     "ItemEnchantmentsMutableMixin",
     "ItemMixin",
     "ItemStackMixin",
-    "LargeFireballMixin",
     "LivingEntityMixin",
     "MappedRegistryMixin",
     "MobEffectInstanceMixin",
@@ -41,13 +39,11 @@
     "RegistryMixin",
     "ResourceArgumentMixin",
     "ServerPlayerGameModeMixin",
-    "SmallFireballMixin",
     "TagEntryAccessor",
     "TagLoaderMixin",
     "ThrownTridentMixin",
     "TierMixin",
-    "TridentItemMixin",
-    "WitherSkullMixin"
+    "TridentItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
