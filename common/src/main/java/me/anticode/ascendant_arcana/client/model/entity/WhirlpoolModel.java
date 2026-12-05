@@ -30,7 +30,7 @@ public class WhirlpoolModel extends EntityModel<WhirlpoolEntity> {
         PartDefinition singularity = partdefinition.addOrReplaceChild("singularity", CubeListBuilder.create().texOffs(0, 12).addBox(-3.0F, -6.0F, -3.0F, 6.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offset(0, 7F, 0));
         PartDefinition outline = partdefinition.addOrReplaceChild("outline", CubeListBuilder.create().texOffs(64, 16).addBox(3.0F, 0.0F, 3.0F, -6.0F, -6.0F, -6.0F, new CubeDeformation(-0.5F)), PartPose.offset(0.0F, 7.0F, 0.0F));
 
-        PartDefinition ring = partdefinition.addOrReplaceChild("ring", CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 0.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 3.5F, 0.0F));
+        PartDefinition ring = partdefinition.addOrReplaceChild("ring", CubeListBuilder.create().texOffs(-12, 12).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 0.0F, 12.0F, new CubeDeformation(0.0F), 0.5F, 0.5F), PartPose.offset(0.0F, 3.5F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
     }

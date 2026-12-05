@@ -62,7 +62,7 @@ public class WhirlpoolEntityRenderer extends EntityRenderer<WhirlpoolEntity> {
 
         poseStack.pushPose();
         poseStack.scale(ringScale, 1, ringScale);
-        poseStack.mulPose(Axis.YP.rotation((entity.tickCount + g) * 0.2F));
+        poseStack.mulPose(Axis.YP.rotation((entity.tickCount + g) * -0.2F));
         singularity.ring.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         poseStack.pushPose();
