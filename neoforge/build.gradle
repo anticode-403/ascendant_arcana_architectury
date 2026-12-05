@@ -7,6 +7,12 @@ architectury {
     neoForge()
 }
 
+
+loom {
+    //noinspection GroovyAccessibility
+    accessWidenerPath = project(":common").loom.accessWidenerPath
+}
+
 configurations {
     common {
         canBeResolved = true

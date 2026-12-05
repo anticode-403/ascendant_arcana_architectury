@@ -37,6 +37,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -50,6 +53,7 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -139,63 +143,23 @@ public final class AscendantArcanaNeoForge {
 
     @EventBusSubscriber(modid = AscendantArcana.MOD_ID)
     public static class AscendantArcanaForgeEvents {
-//        @SubscribeEvent
-//        public static void lootLoad(LootTableLoadEvent event) {
-//            ResourceLocation identifier = event.getName();
-//            LootTable lootTable = event.getTable();
-//            List<LootPool> lootPoolList = new ArrayList<>(((LootTableAccess)lootTable).ascendant_arcana$getLootPools());
-//            if (identifier.getPath().contains("chests") && (AscendantArcana.config.add_relics_to_chests || AscendantArcana.config.add_restorine_to_chests)) {
-//                for (LootPool lootPool : lootPoolList) {
-//                    LootPool.Builder poolBuilder = LootPool.lootPool();
-//                    LootPoolEntryContainer[] entries = ((LootPoolAccess)lootPool).getEntries();
-//                    int totalWeight = 0;
-//                    int addedWeights = 0;
-//                    for (LootPoolEntryContainer entry : entries) {
-//                        if (entry instanceof LootItem lootItem) {
-//                            Item item = ((ItemEntryAccess)lootItem).ascendantArcana$getItem();
-//                            if (item == Items.BOOK && AscendantArcana.config.add_relics_to_chests) {
-//                                boolean enchanted = false;
-//                                boolean bonus = false;
-//                                for (LootItemFunction function : ((LeafEntryAccess) entry).ascendantArcana$getFunctions()) {
-//                                    if (function instanceof EnchantRandomlyFunction || function instanceof EnchantWithLevelsFunction) {
-//                                        enchanted = true;
-//                                        if (function instanceof EnchantRandomlyFunction) bonus = true;
-//                                        break;
-//                                    }
-//                                }
-//                                if (!enchanted) continue;
-//                                LootPoolSingletonContainer.Builder<?> entryBuilder = LootItem.lootTableItem(AArcanaItems.RELIC.get());
-//                                entryBuilder.setWeight(((LeafEntryAccess) entry).ascendantArcana$getWeight());
-//                                addedWeights += ((LeafEntryAccess) entry).ascendantArcana$getWeight();
-//                                entryBuilder.setQuality(((LeafEntryAccess) entry).ascendantArcana$getQuality());
-//                                entryBuilder.apply(PopulateRelicLootFunction.builder(UniformGenerator.between(1, !bonus ? 3 : 4), new ResourceLocation[]{RelicTypes.DAMAGE, RelicTypes.DURABILITY, RelicTypes.PROTECTION, RelicTypes.HASTE, RelicTypes.ENCHANTMENT_CAPACITY}));
-//                                // I can't figure out how to replicate conditions, so in the off chance the enchanted book has a conditional drop, we will unfortunately ignore it
-//                                poolBuilder.add(entryBuilder);
-//                            } else if ((((ItemEntryAccess)entry).ascendantArcana$getItem() == Items.AMETHYST_SHARD || ((ItemEntryAccess)entry).ascendantArcana$getItem() == Items.DIAMOND) && AscendantArcana.config.add_restorine_to_chests) {
-//                                LootPoolSingletonContainer.Builder<?> entryBuilder = LootItem.lootTableItem(AArcanaItems.RESTORINE.get()).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 15)));
-//                                int targetWeight;
-//                                if (((ItemEntryAccess)entry).ascendantArcana$getItem() == Items.DIAMOND) {
-//                                    targetWeight = ((LeafEntryAccess) entry).ascendantArcana$getWeight() / 4;
-//                                } else {
-//                                    targetWeight = ((LeafEntryAccess) entry).ascendantArcana$getWeight() / 2;
-//                                }
-//                                entryBuilder.setWeight(targetWeight);
-//                                addedWeights += targetWeight;
-//                                entryBuilder.setQuality(((LeafEntryAccess) entry).ascendantArcana$getQuality());
-//                                poolBuilder.add(entryBuilder);
-//                            }
-//                            totalWeight += ((LeafEntryAccess)entry).ascendantArcana$getWeight();
-//                        }
-//                    }
-//                    if (addedWeights != 0) {
-//                        poolBuilder.add(EmptyLootItem.emptyItem().setWeight(totalWeight - addedWeights));
-//                        poolBuilder.setRolls(lootPool.getRolls());
-//                        poolBuilder.setBonusRolls(lootPool.getBonusRolls());
-//                        lootTable.addPool(poolBuilder.build());
-//                    }
-//                }
-//            }
-//        }
+        @SubscribeEvent
+        public static void lootLoad(LootTableLoadEvent event) {
+            ResourceLocation resourceLocation = event.getName();
+            LootTable lootTable = event.getTable();
+
+            LootPoolSingletonContainer.Builder<?> entry = AArcanaLootInjector.createSpecialRelicEntry(resourceLocation);
+
+            if (entry != null) {
+                AArcanaLootInjector.injectSpecialRelic(lootTable, entry);
+            }
+
+            if (AArcanaLootInjector.shouldModify(resourceLocation)) {
+                for (LootPool.Builder pool : AArcanaLootInjector.buildInjectedPools(resourceLocation, lootTable)) {
+                    lootTable.addPool(pool.build());
+                }
+            }
+        }
 
         @SubscribeEvent
         public static void serverStarting(ServerStartingEvent event) {
