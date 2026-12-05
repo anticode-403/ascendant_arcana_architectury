@@ -8,9 +8,13 @@
     "AnvilScreenMixin",
     "GuiMixin",
     "HorseRendererMixin",
+    "HumanoidArmorLayerMixin",
     "ItemPropertiesMixin",
+    "LivingEntityAccessor",
+    "LivingEntityRendererMixin",
     "LocalPlayerMixin",
     "MinecraftMixin",
+    "ModelPartCubeMixin",
     "SpinAttackEffectLayerMixin",
     "ThrownTridentRendererMixin"
   ],

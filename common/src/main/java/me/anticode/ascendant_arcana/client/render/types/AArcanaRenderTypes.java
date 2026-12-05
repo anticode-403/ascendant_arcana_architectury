@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 public abstract class AArcanaRenderTypes {
     public static final Function<ResourceLocation, RenderType> EMISSIVE_BACKFACE_CULL = (TEXTURE) -> RenderType.create(
@@ -58,6 +57,45 @@ public abstract class AArcanaRenderTypes {
                     .setOutputState(RenderType.WEATHER_TARGET)
                     .createCompositeState(false));
 
+    public static final Function<ResourceLocation, RenderType> EMISSIVE_DECAL = (TEXTURE) -> RenderType.create(
+            "ascendant_arcana_emissive_decal",
+            DefaultVertexFormat.NEW_ENTITY,
+            VertexFormat.Mode.QUADS,
+            256,
+            false,
+            false,
+            RenderType.CompositeState.builder().setShaderState(RenderStateShard.ShaderStateShard.RENDERTYPE_ENERGY_SWIRL_SHADER)
+                    .setTextureState(new RenderStateShard.TextureStateShard(TEXTURE, false, false))
+                    .setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
+                    .setLightmapState(RenderStateShard.NO_LIGHTMAP)
+                    .setOverlayState(RenderStateShard.NO_OVERLAY)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
+                    .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                    .createCompositeState(true));
+
+    private static final Function<ResourceLocation, RenderType> EMISSIVE_ARMOR_DECAL = texture -> RenderType.create(
+                    "aarcana_emissive_armor_decal",
+                    DefaultVertexFormat.NEW_ENTITY,
+                    VertexFormat.Mode.QUADS,
+                    256,
+                    false,
+                    false,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RenderStateShard.RENDERTYPE_EYES_SHADER)
+                            .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                            .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
+                            .setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
+                            .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
+                            .setCullState(RenderStateShard.NO_CULL)
+                            .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                            .createCompositeState(false)
+            );
+
+    public static RenderType emissiveArmorDecal(ResourceLocation texture) {
+        return EMISSIVE_ARMOR_DECAL.apply(texture);
+    }
+
     public static RenderType emissiveBackfaceCull(ResourceLocation texture) {
         return EMISSIVE_BACKFACE_CULL.apply(texture);
     }
@@ -68,5 +106,9 @@ public abstract class AArcanaRenderTypes {
 
     public static RenderType lightning() {
         return LIGHTNING;
+    }
+
+    public static RenderType emissiveDecal(ResourceLocation texture) {
+        return EMISSIVE_DECAL.apply(texture);
     }
 }
