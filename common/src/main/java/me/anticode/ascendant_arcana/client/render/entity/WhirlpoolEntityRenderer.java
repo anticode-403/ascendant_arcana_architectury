@@ -33,25 +33,34 @@ public class WhirlpoolEntityRenderer extends EntityRenderer<WhirlpoolEntity> {
 
     @Override
     public void render(WhirlpoolEntity entity, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        poseStack.pushPose();
-        SynchedEntityData entityData = entity.getEntityData();
-        int life = entityData.get(WhirlpoolEntity.life);
-        int time = Math.max(0, entityData.get(WhirlpoolEntity.maxLife) - life);
-        int cyclicalTime = 30 - entity.getCyclicalLife();
-        float scale = Mth.lerp(g, Math.min((time - 1)/3F, 1F), Math.min(time / 3F, 1F));
-        // This is incredibly cursed.
-        float ringScale = easeInOutQuad(Mth.lerp(g, Math.min(time - 1, 10F)/10F, Math.min(time, 10F)/10F)) * 10F;
-        if (cyclicalTime >= 15 && cyclicalTime <= 20) ringScale = easeInOutQuad(Mth.map(Mth.lerp(g, cyclicalTime - 1, cyclicalTime), 15, 20, 9, 0) / 10F) * 10F + 1;
-        if (cyclicalTime > 20 && life >= 30) {
-            ringScale = easeInOutQuad(Mth.lerp(g, Math.min(cyclicalTime - 20, 10F)/10F, Math.min(cyclicalTime - 19, 10F)/10F)) * 10F;
-        } else if (cyclicalTime > 20) {
-            ringScale = 1;
+        int maxLife = entity.getEntityData().get(WhirlpoolEntity.maxLife);
+        if (maxLife <= 0) return;
+
+        float time = entity.getAnimationTime(g);
+        float life = Math.max(0F, maxLife - time);
+        float cyclicalTime = time % 30F;
+
+        float scale = Mth.clamp(time / 3F, 0F, 1F);
+        float ringScale;
+
+        if (time < 10F) {
+            ringScale = easeInOutQuad(time / 10F) * 10F;
+        } else if (cyclicalTime < 15F) {
+            ringScale = 10F;
+        } else if (cyclicalTime < 20F) {
+            ringScale = Mth.lerp(easeInOutQuad((cyclicalTime - 15F) / 5F), 10F, 1F);
+        } else if (life >= 30F) {
+            ringScale = Mth.lerp(easeInOutQuad((cyclicalTime - 20F) / 10F), 1F, 10F);
+        } else {
+            ringScale = 1F;
         }
-        if (life <= 5) {
-            float fac = (life - g) / 5F;
-            ringScale = Math.max(fac, 0);
+
+        if (life <= 5F) {
+            ringScale = life / 5F;
             scale = ringScale;
         }
+
+        poseStack.pushPose();
         poseStack.scale(ringScale, 1, ringScale);
         poseStack.mulPose(Axis.YP.rotation((entity.tickCount + g) * 0.2F));
         singularity.ring.render(poseStack, multiBufferSource.getBuffer(AArcanaRenderTypes.emissive(TEXTURE)), i, OverlayTexture.NO_OVERLAY);
@@ -66,6 +75,6 @@ public class WhirlpoolEntityRenderer extends EntityRenderer<WhirlpoolEntity> {
     }
 
     private float easeInOutQuad(float x) {
-        return (float) (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+        return x < 0.5F ? 2F * x * x : 1F - 2F * (1F - x) * (1F - x);
     }
 }

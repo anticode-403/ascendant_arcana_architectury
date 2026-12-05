@@ -18,11 +18,14 @@ import org.jetbrains.annotations.Nullable;
 public class WhirlpoolEntity extends OwnedEntity {
     public final static EntityDataAccessor<Integer> maxLife = SynchedEntityData.defineId(WhirlpoolEntity.class, EntityDataSerializers.INT);
     public final static EntityDataAccessor<Integer> life = SynchedEntityData.defineId(WhirlpoolEntity.class, EntityDataSerializers.INT);
+    private int clientAnimationTime = -1;
 
     public WhirlpoolEntity(EntityType<? extends WhirlpoolEntity> entityType, Level level) {
         super(entityType, level);
-        entityData.set(maxLife, 30);
-        entityData.set(life, 30);
+        if (!level.isClientSide()) {
+            entityData.set(maxLife, 30);
+            entityData.set(life, 30);
+        }
         this.noPhysics = true;
         this.noCulling = true;
     }
@@ -38,32 +41,38 @@ public class WhirlpoolEntity extends OwnedEntity {
 
     @Override
     public void tick() {
+        if (level().isClientSide()) {
+            if (entityData.get(maxLife) <= 0) return;
+
+            if (clientAnimationTime < 0) {
+                clientAnimationTime = Math.max(0, entityData.get(maxLife) - entityData.get(life));
+            }
+
+            clientAnimationTime++;
+            return;
+        }
         if (entityData.get(life).equals(entityData.get(maxLife))) {
             level().playSound(null, getX(), getY(), getZ(), AArcanaSoundEvents.WHIRLPOOL_SUMMON.get(), SoundSource.PLAYERS, 1.0F, 3.0F);
         } else if (getCyclicalLife() == 19) {
             level().playSound(null, getX(), getY(), getZ(), AArcanaSoundEvents.WHIRLPOOL.get(), SoundSource.PLAYERS, 1F, 3F);
         } else if (getCyclicalLife() == 15) {
-            if (!level().isClientSide()){
-                level().getEntities(getOwner(), AABB.unitCubeFromLowerCorner(position().subtract(0.5F, 0.5F, 0.5F)).inflate(5F), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(this::notOwnerAlly)).forEach(entity -> {
-                    LivingEntity livingEntity = (LivingEntity) entity;
-                    Vec3 offset = livingEntity.position().vectorTo(position());
-                    double knockbackStrength = Math.max(position().distanceTo(livingEntity.position()) / 5F, 0);
-                    Vec3 knockbackVector = offset.normalize();
-                    livingEntity.knockback(knockbackStrength, -knockbackVector.x, -knockbackVector.z);
-                    livingEntity.hurtMarked = true;
-                });
-            }
+            level().getEntities(getOwner(), AABB.unitCubeFromLowerCorner(position().subtract(0.5F, 0.5F, 0.5F)).inflate(5F), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(this::notOwnerAlly)).forEach(entity -> {
+                LivingEntity livingEntity = (LivingEntity) entity;
+                Vec3 offset = livingEntity.position().vectorTo(position());
+                double knockbackStrength = Math.max(position().distanceTo(livingEntity.position()) / 5F, 0);
+                Vec3 knockbackVector = offset.normalize();
+                livingEntity.knockback(knockbackStrength, -knockbackVector.x, -knockbackVector.z);
+                livingEntity.hurtMarked = true;
+            });
         } else if (entityData.get(life) == 0) {
             discard();
         }
         if (entityData.get(life) % 5 == 0) {
-            if (!level().isClientSide()) {
-                level().getEntities(getOwner(), AABB.unitCubeFromLowerCorner(position().subtract(0.5F, 0.5F, 0.5F)).inflate(0.05F), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(this::notOwnerAlly)).forEach(entity -> {
-                    LivingEntity livingEntity = (LivingEntity) entity;
-                    livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.HOBBLED, 40, 2, false, false, true));
-                    livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.WHIRLPOOL), 1F);
-                });
-            }
+            level().getEntities(getOwner(), AABB.unitCubeFromLowerCorner(position().subtract(0.5F, 0.5F, 0.5F)).inflate(0.05F), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(this::notOwnerAlly)).forEach(entity -> {
+                LivingEntity livingEntity = (LivingEntity) entity;
+                livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.HOBBLED, 40, 2, false, false, true));
+                livingEntity.hurt(AArcanaDamage.source(livingEntity.level(), AArcanaDamage.WHIRLPOOL), 1F);
+            });
         }
         entityData.set(life, entityData.get(life) - 1);
     }
@@ -72,6 +81,14 @@ public class WhirlpoolEntity extends OwnedEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(maxLife, 0);
         builder.define(life, 0);
+    }
+
+    public float getAnimationTime(float partialTick) {
+        if (clientAnimationTime < 0) {
+            return Math.max(0, entityData.get(maxLife) - entityData.get(life));
+        }
+
+        return Math.max(0F, clientAnimationTime - 1F + partialTick);
     }
 
     public int getCyclicalLife() {
