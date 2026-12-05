@@ -24,9 +24,16 @@ public final class MeganeuraRenderer {
 
     private static final float SIZE = 0.12F;
     private static final float HEIGHT = 0.75F;
-    private static final float PADDING = 0.25F;
+    private static final float PADDING = 0.35F;
+    private static final double ROTATION_SPEED = 0.0125;
+    private static final double DRIFT_SPEED = 0.065;
+    private static final double DRIFT_AMOUNT = 0.065;
+    private static final double SWAY_SPEED = 0.045;
+    private static final double SWAY_AMOUNT = 0.1;
+    private static final double BOB_SPEED = 0.065;
+    private static final double BOB_AMOUNT = 0.065;
 
-    public static void render(LivingEntity entity, PoseStack poseStack, MultiBufferSource bufferSource) {
+    public static void render(LivingEntity entity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource) {
         int count = getParticleCount(entity);
         if (count <= 0) return;
 
@@ -36,11 +43,23 @@ public final class MeganeuraRenderer {
         Quaternionf rotation = Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation();
         VertexConsumer consumer = bufferSource.getBuffer(RENDER_TYPE);
 
+        double time = (double) entity.tickCount + partialTick;
+        double rotationAngle = time * ROTATION_SPEED;
+
         for (int i = 0; i < count; i++) {
-            double angle = i * GOLDEN_ANGLE;
+            double phase = i * GOLDEN_ANGLE;
+
+            double angle = phase + rotationAngle
+                    + Math.sin(time * SWAY_SPEED + phase) * SWAY_AMOUNT;
+
+            double distance = radius
+                    + Math.sin(time * DRIFT_SPEED + phase) * DRIFT_AMOUNT;
+
+            double elevation = height
+                    + Math.sin(time * BOB_SPEED + phase) * BOB_AMOUNT;
 
             poseStack.pushPose();
-            poseStack.translate(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+            poseStack.translate(Math.cos(angle) * distance, elevation, Math.sin(angle) * distance);
             poseStack.mulPose(rotation);
 
             PoseStack.Pose pose = poseStack.last();

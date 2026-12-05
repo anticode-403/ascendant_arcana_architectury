@@ -30,6 +30,6 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("TAIL"))
     private void renderMeganeura(LivingEntity livingEntity, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, CallbackInfo ci) {
-        MeganeuraRenderer.render(livingEntity, poseStack, multiBufferSource);
+        MeganeuraRenderer.render(livingEntity, g, poseStack, multiBufferSource);
     }
 }
