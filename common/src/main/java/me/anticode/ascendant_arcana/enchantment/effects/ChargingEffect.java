@@ -24,8 +24,7 @@ import org.jetbrains.annotations.NotNull;
 public record ChargingEffect() implements EnchantmentEntityEffect {
     public static final MapCodec<ChargingEffect> CODEC = MapCodec.unit(new ChargingEffect());
 
-    public static final ResourceLocation CHARGING_ID =
-            ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "charging");
+    public static final ResourceLocation CHARGING_ID = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "charging");
     private static final double MAX_BONUS = 2D;
     private static final double STEP = 0.01D;
 
