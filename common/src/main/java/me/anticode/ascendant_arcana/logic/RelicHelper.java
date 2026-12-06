@@ -57,7 +57,7 @@ public class RelicHelper {
 
     public static boolean canApplyRelic(ItemStack baseStack, ItemStack relicStack) {
         if (baseStack.is(AArcanaTags.Items.INFUSION_BLACKLIST)) return false;
-        RelicContents baseRelicContents = fromStack(relicStack);
+        RelicContents baseRelicContents = fromStack(baseStack);
 
         RelicEntry relicType = RelicItem.getRelicType(relicStack);
         EquipmentSlot slot = EquipmentSlot.MAINHAND;
