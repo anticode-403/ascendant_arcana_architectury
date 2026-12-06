@@ -9,10 +9,7 @@ import me.anticode.ascendant_arcana.client.model.entity.WhirlpoolModel;
 import me.anticode.ascendant_arcana.client.particle.AnimatedEntityParticle;
 import me.anticode.ascendant_arcana.client.particle.ChainingLightningParticle;
 import me.anticode.ascendant_arcana.client.particle.JoltedParticle;
-import me.anticode.ascendant_arcana.client.render.entity.BlazeboltEntityRenderer;
-import me.anticode.ascendant_arcana.client.render.entity.GlacioclasmEntityRenderer;
-import me.anticode.ascendant_arcana.client.render.entity.LightningTurretEntityRenderer;
-import me.anticode.ascendant_arcana.client.render.entity.WhirlpoolEntityRenderer;
+import me.anticode.ascendant_arcana.client.render.entity.*;
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
@@ -130,14 +127,14 @@ public final class AscendantArcanaNeoForge {
 
         @SubscribeEvent
         public static void modifyDamageTaken(LivingDamageEvent.Pre event) {
-            if (event.getSource().is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) return;
+            if (event.getNewDamage() <= 0 || event.getSource().is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) return;
             double protectionStrength = 0F;
-            LivingEntity livingEntity = event.getEntity();
-            for (ItemStack stack : livingEntity.getArmorSlots()) {
+            for (ItemStack stack : event.getEntity().getArmorSlots()) {
                 protectionStrength += RelicHelper.getAllRawBonusesOfType(RelicTypes.PROTECTION, stack);
             }
-            float multiplier = 1F - (float) protectionStrength;
-            event.setNewDamage(event.getOriginalDamage() * multiplier);
+            if (protectionStrength == 0) return;
+            float multiplier = Math.max(0F, 1F - (float) protectionStrength);
+            event.setNewDamage(event.getNewDamage() * multiplier);
         }
     }
 
