@@ -5,8 +5,9 @@ import dev.architectury.registry.registries.RegistrySupplier;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.effect.*;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffect;
 
 import java.util.function.Supplier;
@@ -28,8 +29,8 @@ public class AArcanaMobEffects {
         return STATUS_EFFECTS.register(name, effect);
     }
 
-    public static Holder<MobEffect> getHolder(RegistryAccess access, RegistrySupplier<MobEffect> effect) {
-        return access.registryOrThrow(Registries.MOB_EFFECT).getHolderOrThrow(effect.getKey());
+    public static Holder.Reference<MobEffect> getHolder(RegistrySupplier<MobEffect> effect) {
+        return BuiltInRegistries.MOB_EFFECT.getHolderOrThrow(ResourceKey.create(Registries.MOB_EFFECT, effect.getId()));
     }
 
     public static void initialize() {

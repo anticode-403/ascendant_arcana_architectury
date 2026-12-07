@@ -30,10 +30,10 @@ public record ProtectiveEchoEffect() implements DamageScalingEnchantmentEntityEf
     public boolean damageScalingApply(ServerLevel serverLevel, DamageSource source, float amount, int enchantmentLevel, Entity entity, Vec3 position) {
         if (source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS) || source.is(DamageTypeTags.BYPASSES_EFFECTS) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if (entity instanceof LivingEntity livingEntity) {
-            if (livingEntity.hasEffect(AArcanaMobEffects.ECHOING_DAMAGE)) return false;
+            if (livingEntity.hasEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.ECHOING_DAMAGE))) return false;
             int duration = 100 * Math.max((int)amount / 10, 1);
             int amplifier = (int)amount / (duration / 20) - 1;
-            livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.ECHOING_DAMAGE, duration + 20, amplifier, true, false, true));
+            livingEntity.addEffect(new MobEffectInstance(AArcanaMobEffects.getHolder(AArcanaMobEffects.ECHOING_DAMAGE), duration + 20, amplifier, true, false, true));
             return true;
         }
         return false;

@@ -80,8 +80,8 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
 
     @Inject(method = "setLastHurtMob", at = @At("HEAD"))
     private void removeCrossCounterOnAttack(Entity entity, CallbackInfo ci) {
-        if (getEffect(AArcanaMobEffects.CROSS_COUNTER) != null) {
-            removeEffect(AArcanaMobEffects.CROSS_COUNTER);
+        if (getEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.CROSS_COUNTER)) != null) {
+            removeEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.CROSS_COUNTER));
         }
     }
 
@@ -92,7 +92,7 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
         int useTime = getTicksUsingItem();
         if (useTime <= 0) return;
         if (useTime > duration) return;
-        MobEffectInstance crossCounter = new MobEffectInstance(AArcanaMobEffects.CROSS_COUNTER, duration * 3 - useTime, 0, false, false, true);
+        MobEffectInstance crossCounter = new MobEffectInstance(AArcanaMobEffects.getHolder(AArcanaMobEffects.CROSS_COUNTER), duration * 3 - useTime, 0, false, false, true);
         addEffect(crossCounter, (LivingEntity)(Object)this);
     }
 
@@ -109,7 +109,7 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
 
     @ModifyReturnValue(method = "getJumpPower(F)F", at = @At("RETURN"))
     private float modifyJumpVelocity(float original) {
-        MobEffectInstance hobbled = getEffect(AArcanaMobEffects.getHolder(((LivingEntity)(Object)this).registryAccess(), AArcanaMobEffects.HOBBLED));
+        MobEffectInstance hobbled = getEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.HOBBLED));
         if (hobbled != null) {
             return original * (1F - (0.1F * hobbled.getAmplifier()));
         }

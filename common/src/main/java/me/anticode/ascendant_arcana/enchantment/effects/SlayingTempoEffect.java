@@ -20,10 +20,10 @@ public record SlayingTempoEffect(LevelBasedValue explosionScale) implements Ench
     public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
         if (!(entity instanceof LivingEntity livingEntity)) return;
         if (!(enchantedItemInUse.owner() instanceof LivingEntity attackingEntity)) return;
-        if (attackingEntity.hasEffect(AArcanaMobEffects.MEGANEURA)) {
-            int meganeuraLevel = attackingEntity.getEffect(AArcanaMobEffects.MEGANEURA).getAmplifier() + 1;
+        if (attackingEntity.hasEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.MEGANEURA))) {
+            int meganeuraLevel = attackingEntity.getEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.MEGANEURA)).getAmplifier() + 1;
             livingEntity.level().explode(attackingEntity, livingEntity.getX(), (livingEntity.getY() + livingEntity.getEyeY()) / 2, livingEntity.getZ(), 1F + (explosionScale.calculate(i) * meganeuraLevel), Level.ExplosionInteraction.NONE);
-            attackingEntity.removeEffect(AArcanaMobEffects.MEGANEURA);
+            attackingEntity.removeEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.MEGANEURA));
         }
     }
 

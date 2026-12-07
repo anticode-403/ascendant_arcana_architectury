@@ -32,10 +32,10 @@ public class BowItemMixin {
         if (projectile instanceof AbstractArrow arrow) {
             AArcanaEnchantmentHelper.applyPpeRelicsAndEnchantments(arrow, stack);
 
-            if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) != null && livingEntity.hasEffect(AArcanaMobEffects.PREPARED)) {
-                int prepared = livingEntity.getEffect(AArcanaMobEffects.PREPARED).getAmplifier() + 1;
+            if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) != null && livingEntity.hasEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.PREPARED))) {
+                int prepared = livingEntity.getEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.PREPARED)).getAmplifier() + 1;
                 ((EnchantedArrow) projectile).ascendant_arcana$setPreparedLevel(prepared);
-                livingEntity.removeEffect(AArcanaMobEffects.PREPARED);
+                livingEntity.removeEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.PREPARED));
             }
         }
 

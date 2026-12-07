@@ -71,8 +71,8 @@ public class ItemMixin {
             }
         } else if (stack.getItem() instanceof BowItem) {
             if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) != null) {
-                if (!user.hasEffect(AArcanaMobEffects.PREPARED) && BowItem.getPowerForTime(usageTicks - 20) >= 1F) { // 1 full second over draw time
-                    user.addEffect(new MobEffectInstance(AArcanaMobEffects.PREPARED, 40, 0, false, false, true));
+                if (!user.hasEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.PREPARED)) && BowItem.getPowerForTime(usageTicks - 20) >= 1F) { // 1 full second over draw time
+                    user.addEffect(new MobEffectInstance(AArcanaMobEffects.getHolder(AArcanaMobEffects.PREPARED), 40, 0, false, false, true));
                 }
             }
         }

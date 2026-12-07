@@ -174,8 +174,8 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                 }
             }
         }
-        if (hasEffect(AArcanaMobEffects.PREPARED) && (!isUsingItem() || AArcanaEnchantmentHelper.getItemEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) == null)) {
-            removeEffect(AArcanaMobEffects.PREPARED);
+        if (hasEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.PREPARED)) && (!isUsingItem() || AArcanaEnchantmentHelper.getItemEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PREPARED_SHOT.get()) == null)) {
+            removeEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.PREPARED));
         }
         if (player.isCrouching() && player.onGround() && !player.isFallFlying() && !player.isSwimming() && AArcanaEnchantmentHelper.processEffect(player, AArcanaEnchantmentEffects.LAUNCHING_CHARGE.get()) > 0) {
             if (ascendant_arcana$launchingCharge - Mth.floor(ascendant_arcana$launchingCharge) + AArcanaEnchantmentHelper.processEffect(player, AArcanaEnchantmentEffects.LAUNCHING_CHARGE.get()) >= 1) {
@@ -189,8 +189,8 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     @Inject(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;crit(Lnet/minecraft/world/entity/Entity;)V"))
     private void applyJoltedEffectOnCrit(Entity entity, CallbackInfo ci) {
         if (entity instanceof LivingEntity livingEntity) {
-            if (livingEntity.hasEffect(AArcanaMobEffects.getHolder(livingEntity.registryAccess(), AArcanaMobEffects.JOLTED))) {
-                AArcanaEnchantmentHelper.joltTargets(livingEntity, this, livingEntity.getEffect(AArcanaMobEffects.getHolder(livingEntity.registryAccess(), AArcanaMobEffects.JOLTED)).getAmplifier() + 2);
+            if (livingEntity.hasEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.JOLTED))) {
+                AArcanaEnchantmentHelper.joltTargets(livingEntity, this, livingEntity.getEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.JOLTED)).getAmplifier() + 2);
             }
         }
     }

@@ -192,8 +192,8 @@ public abstract class AbstractArrowMixin implements EnchantedArrow {
         int damage = Mth.ceil(Mth.clamp((double)projectile.getDeltaMovement().length() * projectile.getBaseDamage(), (double)0.0F, (double)Integer.MAX_VALUE));;
         if (target instanceof LivingEntity livingTarget) {
             ascendant_arcana$didHitEntity = true;
-            if (isCritArrow() && livingTarget.hasEffect(AArcanaMobEffects.JOLTED)) {
-                AArcanaEnchantmentHelper.joltTargets(livingTarget, owner, livingTarget.getEffect(AArcanaMobEffects.JOLTED).getAmplifier() + 2);
+            if (isCritArrow() && livingTarget.hasEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.JOLTED))) {
+                AArcanaEnchantmentHelper.joltTargets(livingTarget, owner, livingTarget.getEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.JOLTED)).getAmplifier() + 2);
             }
             if (target == owner) return;
             if (livingTarget.isInvertedHealAndHarm()) livingTarget.hurt(projectile.damageSources().arrow(projectile, owner), (float) damage / 2);
