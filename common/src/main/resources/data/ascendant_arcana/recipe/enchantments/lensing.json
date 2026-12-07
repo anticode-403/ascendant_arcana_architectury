@@ -1,14 +1,14 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
-  "enchantment": "ascendant_arcana:shattershot",
-  "required_power": 40,
+  "enchantment": "ascendant_arcana:lensing",
+  "required_power": 50,
   "levels": [
     {
       "level_cost": 4,
       "primary_ingredient": {
-        "count": 4,
+        "count": 1,
         "ingredient": {
-          "item": "minecraft:honey_bottle"
+          "item": "minecraft:nether_star"
         }
       },
       "scrap_stack": {
@@ -18,7 +18,7 @@
         }
       },
       "secondary_ingredient": {
-        "count": 2,
+        "count": 1,
         "ingredient": {
           "item": "minecraft:diamond"
         }
