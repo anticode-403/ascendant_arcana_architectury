@@ -42,7 +42,6 @@
     "TagEntryAccessor",
     "TagLoaderMixin",
     "ThrownTridentMixin",
-    "TierMixin",
     "TridentItemMixin"
   ],
   "injectors": {

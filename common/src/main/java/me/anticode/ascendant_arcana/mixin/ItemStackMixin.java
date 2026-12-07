@@ -1,7 +1,7 @@
 package me.anticode.ascendant_arcana.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import me.anticode.ascendant_arcana.init.AArcanaAttributes;
+import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.init.AArcanaDataComponents;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
@@ -13,7 +13,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -23,11 +22,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
@@ -36,6 +33,19 @@ public abstract class ItemStackMixin {
 
     @Shadow
     public abstract boolean is(Item item);
+
+    @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
+    private float modifyBaseMiningSpeed(float original) {
+        ItemStack itemStack = (ItemStack)(Object)this;
+        if (original <= 1F || !itemStack.has(DataComponents.TOOL)) return original;
+        if (itemStack.getItem() instanceof SwordItem || itemStack.getItem() instanceof ShearsItem) return original;
+
+        float multiplier = Math.max(0F, AscendantArcana.config.mining_speed_multiplier - 1F);
+        float scale = Mth.clamp((original - 2F) / 6F, 0F, 1F);
+        scale = 0.05F + 0.95F * scale;
+
+        return original + Mth.floor(original * multiplier * scale);
+    }
 
     @ModifyReturnValue(method = "getMaxDamage", at = @At("RETURN"))
     private int implementDurabilityRelic(int maxDamage) {

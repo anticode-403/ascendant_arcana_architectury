@@ -1,9 +1,6 @@
 package me.anticode.ascendant_arcana.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.architectury.networking.NetworkManager;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
@@ -26,38 +23,22 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.player.Abilities;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.function.Predicate;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer {
-    @Shadow
-    @Final
-    private Inventory inventory;
-
-    @Shadow
-    @Final
-    private Abilities abilities;
-
     @Shadow
     public abstract float getCurrentItemAttackStrengthDelay();
 
@@ -96,11 +77,6 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     private int xp(int original) {
         if (AscendantArcana.config.xp_per_level <= 0) return original;
         return AscendantArcana.config.xp_per_level;
-    }
-
-    @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
-    private float applyHasteBonus(float original) {
-        return (float) RelicHelper.applyAllRelicsOfType(RelicTypes.HASTE, original, ((Player)(Object)this).getMainHandItem());
     }
 
     @ModifyReturnValue(method = "getAttackStrengthScale", at = @At("RETURN"))

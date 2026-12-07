@@ -13,6 +13,7 @@ import me.anticode.ascendant_arcana.client.render.entity.*;
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
+import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -52,6 +53,7 @@ import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
 import java.nio.file.Path;
@@ -125,6 +127,11 @@ public final class AscendantArcanaNeoForge {
         @SubscribeEvent
         public static void modifyDamageTaken(LivingDamageEvent.Pre event) {
             event.setNewDamage(AArcanaEnchantmentHelper.modifyDamageTaken(event.getEntity(), event.getSource(), event.getNewDamage()));
+        }
+
+        @SubscribeEvent
+        public static void modifyMiningSpeed(PlayerEvent.BreakSpeed event) {
+            event.setNewSpeed(RelicHelper.modifyMiningSpeed(event.getEntity().getMainHandItem(), event.getNewSpeed()));
         }
     }
 

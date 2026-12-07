@@ -35,6 +35,11 @@ public class RelicHelper {
         return stack.get(AArcanaDataComponents.RELICS.get());
     }
 
+    public static float modifyMiningSpeed(ItemStack stack, float speed) {
+        if (speed <= 0F) return speed;
+        return (float) RelicHelper.applyAllRelicsOfType(RelicTypes.HASTE, speed, stack);
+    }
+
     public static double applyAllRelicsOfType(ResourceLocation relicType, double base, ItemStack stack) {
         RelicContents relicContents = fromStack(stack);
         if (relicContents == null || relicContents.isEmpty()) return base;
