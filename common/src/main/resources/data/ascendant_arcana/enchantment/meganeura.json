@@ -1,6 +1,6 @@
 {
   "description": {
-    "translate": "enchantment.ascendant_arcana.slaying_tempo"
+    "translate": "enchantment.ascendant_arcana.meganeura"
   },
   "supported_items": "#minecraft:enchantable/sword",
   "exclusive_set": "#ascendant_arcana:sword_exploding",
