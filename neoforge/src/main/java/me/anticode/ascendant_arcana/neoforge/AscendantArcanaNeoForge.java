@@ -13,9 +13,7 @@ import me.anticode.ascendant_arcana.client.render.entity.*;
 import me.anticode.ascendant_arcana.client.screen.AArcanaEnchantingScreen;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
-import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicRegistry;
-import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
@@ -27,7 +25,6 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -127,14 +124,7 @@ public final class AscendantArcanaNeoForge {
 
         @SubscribeEvent
         public static void modifyDamageTaken(LivingDamageEvent.Pre event) {
-            if (event.getNewDamage() <= 0 || event.getSource().is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) return;
-            double protectionStrength = 0F;
-            for (ItemStack stack : event.getEntity().getArmorSlots()) {
-                protectionStrength += RelicHelper.getAllRawBonusesOfType(RelicTypes.PROTECTION, stack);
-            }
-            if (protectionStrength == 0) return;
-            float multiplier = Math.max(0F, 1F - (float) protectionStrength);
-            event.setNewDamage(event.getNewDamage() * multiplier);
+            event.setNewDamage(AArcanaEnchantmentHelper.modifyDamageTaken(event.getEntity(), event.getSource(), event.getNewDamage()));
         }
     }
 

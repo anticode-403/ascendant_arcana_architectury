@@ -18,9 +18,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.*;
@@ -36,6 +41,8 @@ public class AArcanaEnchantmentHelper {
     public static final List<Holder<Enchantment>> ENCHANTMENTS = new ArrayList<>();
     public static final ResourceKey<Enchantment> EMPTY_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "empty"));
     public static HolderOwner<?> HOLDER_OWNER = null;
+
+    private static final Map<LivingEntity, Map<TagKey<DamageType>, Integer>> heartAttackers = new WeakHashMap<>();
 
     public static ItemEnchantments getEnchantments(ItemStack stack) {
         if (stack.is(Items.ENCHANTED_BOOK)) return stack.get(DataComponents.STORED_ENCHANTMENTS);
@@ -359,6 +366,66 @@ public class AArcanaEnchantmentHelper {
         Ingredient ammo = getItemEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_AMMO_TYPE.get());
         if (ammo == null) return ((ProjectileWeaponItem) weapon.getItem()).getAllSupportedProjectiles();
         return ammo;
+    }
+
+    public static float modifyDamageTaken(LivingEntity livingEntity, DamageSource source, float damage) {
+        if (damage <= 0F || livingEntity.level().isClientSide()) return damage;
+
+        if (source.getEntity() instanceof LivingEntity attacker) {
+            TagKey<DamageType> heartType = null;
+
+            if (getEffect(attacker, AArcanaEnchantmentEffects.NETHER_HEART.get()) != null)
+                heartType = DamageTypeTags.IS_FIRE;
+            else if (getEffect(attacker, AArcanaEnchantmentEffects.COLDHEART.get()) != null)
+                heartType = DamageTypeTags.IS_FREEZING;
+            else if (getEffect(attacker, AArcanaEnchantmentEffects.STORM_HEART.get()) != null)
+                heartType = DamageTypeTags.IS_LIGHTNING;
+            else if (getEffect(attacker, AArcanaEnchantmentEffects.TURTLE_HEART.get()) != null)
+                damage *= 0.75F;
+            else if (getEffect(attacker, AArcanaEnchantmentEffects.WITCH_HEART.get()) != null && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)))
+                damage *= 1.2F;
+            else if (getEffect(attacker, AArcanaEnchantmentEffects.BLADEHEART.get()) != null && (source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypes.PLAYER_ATTACK)))
+                damage *= 1.2F;
+
+            if (heartType != null) {
+                heartAttackers.computeIfAbsent(livingEntity, entity -> new HashMap<>()).put(heartType, livingEntity.tickCount + 300);
+            }
+
+            if (getEffect(attacker, AArcanaEnchantmentEffects.PINCUSHION.get()) != null) {
+                damage *= 0.9F + (0.1F * livingEntity.getArrowCount());
+            } else if (livingEntity.getHealth() / livingEntity.getMaxHealth() <= 0.3F) {
+                damage *= 1F + processEffect(attacker, AArcanaEnchantmentEffects.STOPPING_POWER.get());
+            }
+        }
+
+        if (!source.is(DamageTypeTags.BYPASSES_EFFECTS) && damage < 1.1342745E38F) {
+            damage *= (float) livingEntity.getAttributeValue(AArcanaAttributes.DAMAGE_TAKEN);
+
+            Map<TagKey<DamageType>, Integer> vulnerabilities = heartAttackers.get(livingEntity);
+            if (vulnerabilities != null) {
+                vulnerabilities.entrySet().removeIf(entry -> entry.getValue() <= livingEntity.tickCount);
+                for (TagKey<DamageType> damageType : vulnerabilities.keySet()) {
+                    if (source.is(damageType)) damage *= 2F;
+                }
+                if (vulnerabilities.isEmpty()) heartAttackers.remove(livingEntity);
+            }
+
+            if (getEffect(livingEntity, AArcanaEnchantmentEffects.SURROUNDED.get()) != null) {
+                if (livingEntity.level().getEntities(livingEntity, AABB.unitCubeFromLowerCorner(livingEntity.position().subtract(0.5, 0.5, 0.5)).inflate(5), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(EntitySelector.NO_CREATIVE_OR_SPECTATOR).and(entity -> !(entity instanceof OwnableEntity ownableEntity) || ownableEntity.getOwner() != livingEntity)).size() >= 3) {
+                    damage *= 0.7F;
+                }
+            }
+        }
+
+        if (!source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) {
+            double protectionStrength = 0;
+            for (ItemStack stack : livingEntity.getArmorSlots()) {
+                protectionStrength += RelicHelper.getAllRawBonusesOfType(RelicTypes.PROTECTION, stack);
+            }
+            damage *= Math.max(0F, 1F - (float) protectionStrength);
+        }
+
+        return Math.max(0F, damage);
     }
 
     @FunctionalInterface

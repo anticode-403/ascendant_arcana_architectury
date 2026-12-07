@@ -19,7 +19,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -28,7 +27,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -63,12 +61,6 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
     public abstract LivingEntity getLastAttacker();
 
     @Shadow
-    public abstract float getMaxHealth();
-
-    @Shadow
-    public abstract float getHealth();
-
-    @Shadow
     @Nullable
     public abstract MobEffectInstance getEffect(Holder<MobEffect> arg);
 
@@ -80,9 +72,6 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
 
     @Unique
     private static final EntityDataAccessor<Integer> CROSSBOW_USE_ID = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
-
-    @Unique
-    private Map<TagKey<DamageType>, Integer> heartAttackers = new HashMap<>();
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void ascendant_arcana$defineCrossbowData(SynchedEntityData.Builder builder, CallbackInfo ci) {
@@ -164,77 +153,6 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
             newInstance = new MobEffectInstance(newInstance.getEffect(), newInstance.getDuration(), newInstance.getAmplifier() + 1, newInstance.isAmbient(), newInstance.isVisible());
         }
         return newInstance;
-    }
-
-    @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("TAIL"))
-    private float injectDamageModifiers(float damage, @Local(argsOnly = true) DamageSource source) {
-        LivingEntity livingEntity = (LivingEntity)(Object)this;
-        if (heartAttackers == null) {
-            heartAttackers = new HashMap<>();
-        }
-        if (source.getEntity() != null && source.getEntity() instanceof LivingEntity attacker) {
-            if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.NETHER_HEART.get()) != null)
-                heartAttackers.put(DamageTypeTags.IS_FIRE, 0);
-            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.COLDHEART.get()) != null)
-                heartAttackers.put(DamageTypeTags.IS_FREEZING, 0);
-            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.STORM_HEART.get()) != null)
-                heartAttackers.put(DamageTypeTags.IS_LIGHTNING, 0);
-            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.TURTLE_HEART.get()) != null)
-                damage *= 0.75F;
-            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.WITCH_HEART.get()) != null
-                    && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)))
-                damage *= 1.2F;
-            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.BLADEHEART.get()) != null
-                    && (source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypes.PLAYER_ATTACK)))
-                damage *= 1.2F;
-            if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.PINCUSHION.get()) != null) {
-                damage *= 0.9F + (0.1F * livingEntity.getArrowCount());
-            }
-            else if (AArcanaEnchantmentHelper.getEffect(attacker, AArcanaEnchantmentEffects.STOPPING_POWER.get()) != null && getHealth() / getMaxHealth() <= 0.3) {
-                damage *= (1 + AArcanaEnchantmentHelper.processEffect(attacker, AArcanaEnchantmentEffects.STOPPING_POWER.get()));
-            }
-        }
-
-        if (source.is(DamageTypeTags.BYPASSES_EFFECTS) || damage >= 1.1342745E38F) return damage;
-
-        double damage_taken = getAttributes().getValue(AArcanaAttributes.DAMAGE_TAKEN);
-        damage *= (float) damage_taken;
-
-        if (source.is(DamageTypeTags.IS_FIRE)) {
-            if (heartAttackers.containsKey(DamageTypeTags.IS_FIRE)) {
-                damage *= 2;
-            }
-        }
-        if (source.is(DamageTypeTags.IS_LIGHTNING) && heartAttackers.containsKey(DamageTypeTags.IS_LIGHTNING))
-            damage *= 2;
-        if (source.is(DamageTypeTags.IS_FREEZING) && heartAttackers.containsKey(DamageTypeTags.IS_FREEZING))
-            damage *= 2;
-        if (AArcanaEnchantmentHelper.getEffect(livingEntity, AArcanaEnchantmentEffects.SURROUNDED.get()) != null) {
-            if (livingEntity.level().getEntities(livingEntity, AABB.unitCubeFromLowerCorner(livingEntity.position().subtract(0.5, 0.5, 0.5)).inflate(5), EntitySelector.LIVING_ENTITY_STILL_ALIVE.and(EntitySelector.NO_CREATIVE_OR_SPECTATOR).and((entity) -> {
-                if (entity instanceof OwnableEntity ownableEntity) {
-                    return ownableEntity.getOwner() != livingEntity;
-                }
-                return true;
-            })).size() >= 3) {
-                damage *= 0.7F;
-            }
-        }
-        return damage;
-    }
-
-    @Inject(method = "tick", at = @At("TAIL"))
-    private void tick(CallbackInfo ci) {
-        LivingEntity livingEntity = (LivingEntity)(Object)this;
-        if(!livingEntity.level().isClientSide()) {
-            if (heartAttackers != null) {
-                for (TagKey<DamageType> damageType : heartAttackers.keySet()) {
-                    if (heartAttackers.get(damageType) > 300) heartAttackers.remove(damageType);
-                    else heartAttackers.put(damageType, heartAttackers.get(damageType) + 1);
-                }
-            } else {
-                heartAttackers = new HashMap<>();
-            }
-        }
     }
 
     @ModifyConstant(method = "isBlocking", constant = @Constant(intValue = 5))
