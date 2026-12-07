@@ -54,3 +54,6 @@ config = "ascendant_arcana.mixins.json"
 
 [[mixins]]
 config = "ascendant_arcana.client.mixins.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"

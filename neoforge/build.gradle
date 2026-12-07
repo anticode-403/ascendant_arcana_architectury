@@ -71,4 +71,5 @@ shadowJar {
 
 remapJar {
     input.set shadowJar.archiveFile
+    atAccessWideners.add("ascendant_arcana.accesswidener")
 }
