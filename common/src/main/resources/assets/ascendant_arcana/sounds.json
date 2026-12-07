@@ -50,5 +50,21 @@
   "buff_activated": {
     "subtitle": "sound.ascendant_arcana.buff_activated",
     "sounds": ["ascendant_arcana:buff_activated_0","ascendant_arcana:buff_activated_1","ascendant_arcana:buff_activated_2"]
+  },
+  "lensing_beam": {
+    "subtitle": "sound.ascendant_arcana.lensing_beam",
+    "sounds": ["ascendant_arcana:lensing_beam_0","ascendant_arcana:lensing_beam_1","ascendant_arcana:lensing_beam_2","ascendant_arcana:lensing_beam_3"]
+  },
+  "lensing_charge": {
+    "subtitle": "sound.ascendant_arcana.lensing_charge",
+    "sounds": ["ascendant_arcana:lensing_charge"]
+  },
+  "lensing_cooldown": {
+    "subtitle": "sound.ascendant_arcana.lensing_cooldown",
+    "sounds": ["ascendant_arcana:lensing_cooldown_0","ascendant_arcana:lensing_cooldown_1","ascendant_arcana:lensing_cooldown_2"]
+  },
+  "lensing_stop": {
+    "subtitle": "sound.ascendant_arcana.lensing_stop",
+    "sounds": ["ascendant_arcana:lensing_stop_0","ascendant_arcana:lensing_stop_1","ascendant_arcana:lensing_stop_2","ascendant_arcana:lensing_stop_3"]
   }
 }

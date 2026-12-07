@@ -5,8 +5,10 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.anticode.ascendant_arcana.api.CrossbowAccess;
+import me.anticode.ascendant_arcana.api.CrossbowUserAccess;
 import me.anticode.ascendant_arcana.api.EnchantedRocket;
 import me.anticode.ascendant_arcana.entity.BlazeboltEntity;
+import me.anticode.ascendant_arcana.entity.LensingEntity;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
@@ -15,6 +17,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +30,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -37,6 +41,41 @@ import java.util.List;
 
 @Mixin(value = CrossbowItem.class, priority = 1500)
 public class CrossbowItemMixin implements CrossbowAccess {
+    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
+    private void ascendant_arcana$preventChannelingUse(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+        CrossbowUserAccess access = (CrossbowUserAccess) player;
+
+        if (!player.isUsingItem()) {
+            access.ascendant_arcana$endCrossbowUse();
+            return;
+        }
+
+        if (access.ascendant_arcana$getCrossbowUseId() != 0) {
+            cir.setReturnValue(InteractionResultHolder.consume(player.getItemInHand(hand)));
+        }
+    }
+
+    @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;performShooting(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;FFLnet/minecraft/world/entity/LivingEntity;)V"))
+    private void ascendant_arcana$beginLensing(CrossbowItem instance, Level level, LivingEntity shooter, InteractionHand hand, ItemStack weapon, float velocity, float inaccuracy, LivingEntity target, Operation<Void> original) {
+        if (ascendant_arcana$willFireAmethyst(weapon)) {
+            if (shooter.isUsingItem()) return;
+
+            CrossbowUserAccess access = (CrossbowUserAccess) shooter;
+            access.ascendant_arcana$beginCrossbowUse();
+            shooter.startUsingItem(hand);
+
+            if (!shooter.isUsingItem()) {
+                access.ascendant_arcana$endCrossbowUse();
+                return;
+            }
+            if (!level.isClientSide && !level.addFreshEntity(LensingEntity.beginCharge(shooter, level, weapon, velocity, inaccuracy))) {
+                shooter.stopUsingItem();
+            }
+            return;
+        }
+        original.call(instance, level, shooter, hand, weapon, velocity, inaccuracy, target);
+    }
+
     @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ChargedProjectiles;isEmpty()Z"))
     private boolean ascendant_arcana$loadMultiple(ChargedProjectiles instance, Operation<Boolean> original,
             @Local(argsOnly = true) Player player, @Local(argsOnly = true) InteractionHand hand) {
@@ -65,6 +104,27 @@ public class CrossbowItemMixin implements CrossbowAccess {
         return true;
     }
 
+    @Inject(method = "releaseUsing", at = @At("HEAD"), cancellable = true)
+    private void ascendant_arcana$releaseLensing(ItemStack stack, Level level, LivingEntity entity, int timeLeft, CallbackInfo ci) {
+        if (((CrossbowUserAccess) entity).ascendant_arcana$getCrossbowUseId() != 0) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "getUseDuration", at = @At("HEAD"), cancellable = true)
+    private void ascendant_arcana$getLensingUseDuration(ItemStack stack, LivingEntity entity, CallbackInfoReturnable<Integer> cir) {
+        if (((CrossbowUserAccess) entity).ascendant_arcana$getCrossbowUseId() != 0) {
+            cir.setReturnValue(72000);
+        }
+    }
+
+    @Inject(method = "onUseTick", at = @At("HEAD"), cancellable = true)
+    private void ascendant_arcana$preventChannelingLoad(Level level, LivingEntity entity, ItemStack stack, int count, CallbackInfo ci) {
+        if (((CrossbowUserAccess) entity).ascendant_arcana$getCrossbowUseId() != 0) {
+            ci.cancel();
+        }
+    }
+
     @WrapOperation(method = "performShooting", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ChargedProjectiles;getItems()Ljava/util/List;"))
     private List<ItemStack> ascendant_arcana$repeatingFiresOne(ChargedProjectiles instance, Operation<List<ItemStack>> original,
             @Local(argsOnly = true) ItemStack weapon) {
@@ -72,6 +132,7 @@ public class CrossbowItemMixin implements CrossbowAccess {
         if (items.size() <= 1) return items;
         if (AArcanaEnchantmentHelper.processEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()) > 0) {
             int projectilesPerShot = Mth.floor(AArcanaEnchantmentHelper.processEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()));
+            projectilesPerShot = Mth.clamp(projectilesPerShot, 0, items.size());
             if (projectilesPerShot == 0) return items;
 
             weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(List.copyOf(items.subList(projectilesPerShot, items.size()))));
@@ -118,14 +179,14 @@ public class CrossbowItemMixin implements CrossbowAccess {
     @Inject(method = "createProjectile", at = @At("HEAD"), cancellable = true)
     private void ascendant_arcana$createCustomProjectiles(Level level, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, boolean bl, CallbackInfoReturnable<Projectile> cir) {
         if (!itemStack2.is(Items.BLAZE_ROD) && !itemStack2.is(Items.AMETHYST_SHARD)) return;
-        if (livingEntity.level().isClientSide) return;
+        if (level.isClientSide) return;
 
         if (itemStack2.is(Items.BLAZE_ROD)) {
-            cir.setReturnValue(new BlazeboltEntity(livingEntity, livingEntity.level(), itemStack));
+            cir.setReturnValue(new BlazeboltEntity(livingEntity, level, itemStack));
         }
-//        else if (itemStack2.is(Items.AMETHYST_SHARD)) {
-//            ascendant_arcana$fireShattershot(livingEntity, damageMultiplier);
-//        }
+        else if (itemStack2.is(Items.AMETHYST_SHARD)) {
+            cir.setReturnValue(new LensingEntity(livingEntity, level, itemStack));
+        }
     }
 
     @Inject(method = "createProjectile", at = @At("RETURN"))
@@ -152,5 +213,43 @@ public class CrossbowItemMixin implements CrossbowAccess {
     @Override
     public int ascendant_arcana$getChargedProjectilesCount(ItemStack itemStack) {
         return itemStack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).getItems().size();
+    }
+
+    @Unique
+    private static boolean ascendant_arcana$isAmethystLoaded(ItemStack stack) {
+        ChargedProjectiles projectiles = stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+        return !projectiles.isEmpty() && projectiles.getItems().getFirst().is(Items.AMETHYST_SHARD);
+    }
+
+    @Unique
+    private boolean ascendant_arcana$willFireAmethyst(ItemStack weapon) {
+        ChargedProjectiles projectiles = weapon.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+
+        if (!projectiles.contains(Items.AMETHYST_SHARD)) return false;
+
+        List<ItemStack> items = projectiles.getItems();
+        int count = items.size();
+
+        if (AArcanaEnchantmentHelper.processEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.MAX_PROJECTILE_COUNT.get()) > 0) {
+            int projectilesPerShot = Mth.floor(AArcanaEnchantmentHelper.processEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.PROJECTILES_PER_SHOT.get()));
+            if (projectilesPerShot > 0) count = Math.min(count, projectilesPerShot);
+        }
+
+        for (int i = 0; i < count; i++) {
+            if (items.get(i).is(Items.AMETHYST_SHARD)) return true;
+        }
+
+        return false;
+    }
+
+    @Unique
+    private static boolean ascendant_arcana$consumeAmethyst(ItemStack stack) {
+        List<ItemStack> projectiles = stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).getItems();
+
+        if (projectiles.isEmpty() || !projectiles.getFirst().is(Items.AMETHYST_SHARD)) return false;
+
+        stack.set(DataComponents.CHARGED_PROJECTILES,
+                projectiles.size() == 1 ? ChargedProjectiles.EMPTY : ChargedProjectiles.of(projectiles.subList(1, projectiles.size())));
+        return true;
     }
 }

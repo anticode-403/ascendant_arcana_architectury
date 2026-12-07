@@ -3,10 +3,7 @@ package me.anticode.ascendant_arcana.init;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import me.anticode.ascendant_arcana.AscendantArcana;
-import me.anticode.ascendant_arcana.entity.BlazeboltEntity;
-import me.anticode.ascendant_arcana.entity.GlacioclasmEntity;
-import me.anticode.ascendant_arcana.entity.LightningTurretEntity;
-import me.anticode.ascendant_arcana.entity.WhirlpoolEntity;
+import me.anticode.ascendant_arcana.entity.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +18,7 @@ public class AArcanaEntities {
     public static final RegistrySupplier<EntityType<GlacioclasmEntity>> GLACIOCLASM_ENTITY = register("glacioclasm", () -> EntityType.Builder.<GlacioclasmEntity>of(GlacioclasmEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build("glacioclasm"));
     public static final RegistrySupplier<EntityType<LightningTurretEntity>> LIGHTNING_TURRET_ENTITY = register("lightning_turret", () -> EntityType.Builder.<LightningTurretEntity>of(LightningTurretEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build("lightning_turret"));
     public static final RegistrySupplier<EntityType<WhirlpoolEntity>> WHIRLPOOL_ENTITY = register("whirlpool", () -> EntityType.Builder.<WhirlpoolEntity>of(WhirlpoolEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build("whirlpool"));
+    public static final RegistrySupplier<EntityType<LensingEntity>> LENSING_ENTITY = register("lensing", () -> EntityType.Builder.<LensingEntity>of(LensingEntity::new, MobCategory.MISC).sized(EntityType.ARROW.getWidth(), EntityType.ARROW.getHeight()).build("lensing"));
 
     public static <T extends Entity> RegistrySupplier<EntityType<T>> register(String name, Supplier<EntityType<T>> entityType) {
         return ENTITIES.register(name, entityType);

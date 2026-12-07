@@ -1,7 +1,7 @@
 {
   "anvil_cost": 2,
   "description": {
-    "translate": "enchantment.ascendant_arcana.shattershot"
+    "translate": "enchantment.ascendant_arcana.lensing"
   },
   "effects": {
     "ascendant_arcana:replace_ammo_type": {

@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.client.render.types.AArcanaRenderTypes;
 import me.anticode.ascendant_arcana.entity.BlazeboltEntity;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
@@ -14,16 +13,17 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.NotNull;
 
 public class BlazeboltEntityRenderer extends ArrowRenderer<BlazeboltEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.tryBuild(AscendantArcana.MOD_ID, "textures/entity/blazebolt.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/entity/blazebolt.png");
 
     public BlazeboltEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(BlazeboltEntity entity) {
+    public @NotNull ResourceLocation getTextureLocation(BlazeboltEntity entity) {
         return TEXTURE;
     }
 

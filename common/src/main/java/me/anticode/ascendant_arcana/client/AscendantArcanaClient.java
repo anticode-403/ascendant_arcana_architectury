@@ -1,5 +1,6 @@
 package me.anticode.ascendant_arcana.client;
 
+import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.client.level.entity.EntityModelLayerRegistry;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
@@ -9,10 +10,8 @@ import me.anticode.ascendant_arcana.api.AArcanaPlayer;
 import me.anticode.ascendant_arcana.client.model.entity.GlacioclasmModel;
 import me.anticode.ascendant_arcana.client.model.entity.LightningTurretModel;
 import me.anticode.ascendant_arcana.client.model.entity.WhirlpoolModel;
-import me.anticode.ascendant_arcana.client.render.entity.BlazeboltEntityRenderer;
-import me.anticode.ascendant_arcana.client.render.entity.GlacioclasmEntityRenderer;
-import me.anticode.ascendant_arcana.client.render.entity.LightningTurretEntityRenderer;
-import me.anticode.ascendant_arcana.client.render.entity.WhirlpoolEntityRenderer;
+import me.anticode.ascendant_arcana.client.render.entity.*;
+import me.anticode.ascendant_arcana.client.sound.LensingSoundHandler;
 import me.anticode.ascendant_arcana.init.AArcanaEntities;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.api.EnchantedTrident;
@@ -99,6 +98,9 @@ public class AscendantArcanaClient {
         EntityRendererRegistry.register(AArcanaEntities.LIGHTNING_TURRET_ENTITY, LightningTurretEntityRenderer::new);
         EntityModelLayerRegistry.register(GlacioclasmModel.LAYER_LOCATION, GlacioclasmModel::createBodyLayer);
         EntityRendererRegistry.register(AArcanaEntities.GLACIOCLASM_ENTITY, GlacioclasmEntityRenderer::new);
+        EntityRendererRegistry.register(AArcanaEntities.LENSING_ENTITY, LensingEntityRenderer::new);
+
+        ClientTickEvent.CLIENT_POST.register(LensingSoundHandler::tick);
 
         ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "damage_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.DAMAGE) ? 1 : 0));
         ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "durability_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.DURABILITY) ? 1 : 0));

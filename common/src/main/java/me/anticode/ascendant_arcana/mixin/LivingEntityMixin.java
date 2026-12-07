@@ -4,11 +4,16 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import me.anticode.ascendant_arcana.api.CrossbowUserAccess;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Holder;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -35,8 +40,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.*;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin {
-
+public abstract class LivingEntityMixin implements CrossbowUserAccess {
     @Shadow
     public abstract AttributeMap getAttributes();
 
@@ -71,11 +75,19 @@ public abstract class LivingEntityMixin {
     @Shadow
     public abstract boolean removeEffect(Holder<MobEffect> arg);
 
-    @Shadow
-    public abstract double getAttributeBaseValue(Holder<Attribute> arg);
+    @Unique
+    private int ascendant_arcana$crossbowUseId;
+
+    @Unique
+    private static final EntityDataAccessor<Integer> CROSSBOW_USE_ID = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
 
     @Unique
     private Map<TagKey<DamageType>, Integer> heartAttackers = new HashMap<>();
+
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void ascendant_arcana$defineCrossbowData(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(CROSSBOW_USE_ID, 0);
+    }
 
     @Inject(method = "setLastHurtMob", at = @At("HEAD"))
     private void removeCrossCounterOnAttack(Entity entity, CallbackInfo ci) {
@@ -117,7 +129,7 @@ public abstract class LivingEntityMixin {
 
     @WrapOperation(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;is(Lnet/minecraft/tags/TagKey;)Z"))
     private boolean bypassCooldownSameAttacker(DamageSource instance, TagKey<DamageType> tag, Operation<Boolean> original) {
-        if (tag.equals(DamageTypeTags.BYPASSES_COOLDOWN)) return original.call(instance, tag) || (instance.is(DamageTypes.ARROW) && Objects.equals(instance.getEntity(), getLastAttacker()));
+        if (tag.equals(DamageTypeTags.BYPASSES_COOLDOWN)) return original.call(instance, tag) || (instance.is(AArcanaTags.DamageTypes.BYPASSES_HIT_IMMUNITY) && Objects.equals(instance.getEntity(), getLastAttacker()));
         else return original.call(instance, tag);
     }
 
@@ -228,5 +240,34 @@ public abstract class LivingEntityMixin {
     @ModifyConstant(method = "isBlocking", constant = @Constant(intValue = 5))
     private int noShieldDelay(int value) {
         return 0;
+    }
+
+    @Inject(method = "stopUsingItem", at = @At("HEAD"))
+    private void ascendant_arcana$endCrossbowChannel(CallbackInfo ci) {
+        if (ascendant_arcana$getCrossbowUseId() != 0 && (Object) this instanceof ServerPlayer player) {
+            ItemStack stack = player.getUseItem();
+
+            if (!stack.isEmpty()) {
+                player.getCooldowns().addCooldown(stack.getItem(), 60);
+            }
+        }
+
+        ascendant_arcana$endCrossbowUse();
+    }
+
+    @Override
+    public int ascendant_arcana$getCrossbowUseId() {
+        return ((LivingEntity) (Object) this).getEntityData().get(CROSSBOW_USE_ID);
+    }
+
+    @Override
+    public void ascendant_arcana$beginCrossbowUse() {
+        if (++ascendant_arcana$crossbowUseId == 0) ++ascendant_arcana$crossbowUseId;
+        ((LivingEntity) (Object) this).getEntityData().set(CROSSBOW_USE_ID, ascendant_arcana$crossbowUseId);
+    }
+
+    @Override
+    public void ascendant_arcana$endCrossbowUse() {
+        ((LivingEntity) (Object) this).getEntityData().set(CROSSBOW_USE_ID, 0);
     }
 }

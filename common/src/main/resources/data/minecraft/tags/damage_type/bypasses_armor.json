@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "ascendant_arcana:jolted",
-    "ascendant_arcana:echoing"
+    "ascendant_arcana:echoing",
+    "ascendant_arcana:lensing"
   ]
 }

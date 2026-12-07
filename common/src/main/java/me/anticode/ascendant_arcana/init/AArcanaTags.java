@@ -4,6 +4,7 @@ import me.anticode.ascendant_arcana.AscendantArcana;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
@@ -25,6 +26,14 @@ public class AArcanaTags {
 
         private static TagKey<Block> createBlockTag(String name) {
             return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, name));
+        }
+    }
+
+    public static class DamageTypes {
+        public static final TagKey<DamageType> BYPASSES_HIT_IMMUNITY = createDamageTypeTag("bypasses_hit_immunity");
+
+        private static TagKey<DamageType> createDamageTypeTag(String name) {
+            return TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, name));
         }
     }
 
