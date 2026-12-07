@@ -17,9 +17,11 @@ import me.anticode.ascendant_arcana.networking.ServerboundWhirlwindSync;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -36,6 +38,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer {
@@ -269,6 +272,20 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
             ascendant_arcana$shieldBashDirection = Vec3.ZERO;
             player.setDeltaMovement(player.getDeltaMovement().multiply(0, 1, 0));
         }
+    }
+
+    @Inject(method = "getProjectile", at = @At("RETURN"), cancellable = true)
+    private void infinityProjectile(ItemStack weapon, CallbackInfoReturnable<ItemStack> cir) {
+        if (!cir.getReturnValue().isEmpty() || !(weapon.getItem() instanceof ProjectileWeaponItem)) return;
+        if (!EnchantmentHelper.has(weapon, EnchantmentEffectComponents.AMMO_USE)) return;
+
+        Player player = (Player) (Object) this;
+        ItemStack projectile = new ItemStack(Items.ARROW);
+
+        if (player.level() instanceof ServerLevel level && EnchantmentHelper.processAmmoUse(level, weapon, projectile, 1) > 0) return;
+
+        projectile.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
+        cir.setReturnValue(projectile);
     }
 
     @Override
