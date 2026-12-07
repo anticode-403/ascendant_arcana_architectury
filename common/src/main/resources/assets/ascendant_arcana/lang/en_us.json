@@ -226,6 +226,8 @@
   "entity.ascendant_arcana.blazebolt": "Blazebolt",
   "entity.ascendant_arcana.lightning_turret": "Storm Anchor",
   "entity.ascendant_arcana.whirlpool": "Whirlpool",
+  "entity.ascendant_arcana.lensing": "Lensing Beam",
+  "entity.ascendant_arcana.glacioclasm": "Freezing Burst",
   "gui.anvil.max_capacity": "No Capacity!",
   "gui.emi.ascendant_arcana.capacity_cost": "Required Enchantment Capacity",
   "gui.emi.ascendant_arcana.enchanting_power": "Required Enchanting Table power",
