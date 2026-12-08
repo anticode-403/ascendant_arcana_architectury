@@ -72,10 +72,7 @@ public final class AscendantArcanaNeoForge {
 
         AscendantArcana.initialize();
 
-        modContainer.registerExtensionPoint(
-                IConfigScreenFactory.class,
-                (container, parent) -> AArcanaConfigScreen.create(parent)
-        );
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> AArcanaConfigScreen.create(parent));
     }
 
     @EventBusSubscriber(modid = AscendantArcana.MOD_ID)
@@ -227,14 +224,13 @@ public final class AscendantArcanaNeoForge {
                     VanillaGuiLayers.ARMOR_LEVEL
             );
             if (layersToMove.contains(event.getName())) {
-                if (AscendantArcana.config.disable_xp || !AscendantArcana.clientConfig.hide_xp_bar || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.jumpableVehicle() != null)) {
-                    GuiGraphics graphics = event.getGuiGraphics();
-                    event.setCanceled(true);
-                    graphics.pose().pushPose();
-                    graphics.pose().translate(0, 6, 0);
-                    event.getLayer().render(graphics, event.getPartialTick());
-                    graphics.pose().popPose();
-                }
+                if (!AscendantArcana.config.disable_xp || !AscendantArcana.clientConfig.hide_xp_bar || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.jumpableVehicle() != null)) return;
+                GuiGraphics graphics = event.getGuiGraphics();
+                event.setCanceled(true);
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, 6, 0);
+                event.getLayer().render(graphics, event.getPartialTick());
+                graphics.pose().popPose();
             }
         }
     }
