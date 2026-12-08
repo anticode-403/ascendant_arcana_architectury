@@ -20,6 +20,12 @@
     "chest"
   ],
   "effects": {
-    "ascendant_arcana:nether_heart": {}
+    "ascendant_arcana:buff_indirect_damage": [
+      {
+        "damage_type": "#minecraft:is_fire",
+        "duration": 300,
+        "amount": 1.5
+      }
+    ]
   }
 }

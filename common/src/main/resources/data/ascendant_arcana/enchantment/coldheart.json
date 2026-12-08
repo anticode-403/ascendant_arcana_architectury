@@ -20,6 +20,12 @@
     "chest"
   ],
   "effects": {
-    "ascendant_arcana:coldheart": {}
+    "ascendant_arcana:buff_indirect_damage": [
+      {
+        "damage_type": "#minecraft:is_freezing",
+        "duration": 300,
+        "amount": 2
+      }
+    ]
   }
 }

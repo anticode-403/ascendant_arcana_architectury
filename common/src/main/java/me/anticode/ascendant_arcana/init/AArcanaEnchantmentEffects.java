@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import me.anticode.ascendant_arcana.AscendantArcana;
+import me.anticode.ascendant_arcana.enchantment.BuffIndirectDamageType;
+import me.anticode.ascendant_arcana.enchantment.conditional.ReplaceAttackActionConditionalEffect;
 import me.anticode.ascendant_arcana.enchantment.effects.*;
 import me.anticode.ascendant_arcana.enchantment.conditional.DamageTakenConditionalEffect;
 import me.anticode.ascendant_arcana.enchantment.conditional.ProjectileHitConditionalEffect;
@@ -45,6 +47,8 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<List<EnchantmentEntityEffect>>> DIES = register("dies", (builder) -> builder.persistent(EnchantmentEntityEffect.CODEC.listOf()));
     public static final RegistrySupplier<DataComponentType<List<ProjectileHitConditionalEffect<EnchantmentEntityEffect>>>> PROJECTILE_BLOCK_HIT = register("projectile_block_hit", (builder) -> builder.persistent(ProjectileHitConditionalEffect.codec(EnchantmentEntityEffect.CODEC).listOf()));
     public static final RegistrySupplier<DataComponentType<List<TargetedConditionalEffect<EnchantmentEntityEffect>>>> TRIDENT_STICK_TICK = register("trident_stick_tick", (builder) -> builder.persistent(TargetedConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
+    public static final RegistrySupplier<DataComponentType<List<ReplaceAttackActionConditionalEffect<EnchantmentEntityEffect>>>> REPLACE_ATTACK = register("replace_attack", (builder) -> builder.persistent(ReplaceAttackActionConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
+    public static final RegistrySupplier<DataComponentType<List<BuffIndirectDamageType>>> BUFF_INDIRECT_DAMAGE = register("buff_indirect_damage", (builder) -> builder.persistent(BuffIndirectDamageType.CODEC.codec().listOf()));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> USE_ITEM_MOVEMENT_SPEED_PENALTY_RESISTANCE = register("use_item_movement_speed_penalty_resistance", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> MOVEMENT_PENALTY_RESISTANCE = register("movement_penalty_resistance", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> PROJECTILE_INACCURACY = register("projectile_inaccuracy", (builder) -> builder.persistent(LevelBasedValue.CODEC));
@@ -70,9 +74,6 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<Unit>> SMELT_BLOCKS = register("smelt_blocks", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> REJUVENATING_SHOT = register("rejuvenating_shot", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> ALCHEMISTS_HEART = register("alchemists_heart", (builder) -> builder.persistent(Unit.CODEC));
-    public static final RegistrySupplier<DataComponentType<Unit>> NETHER_HEART = register("nether_heart", (builder) -> builder.persistent(Unit.CODEC));
-    public static final RegistrySupplier<DataComponentType<Unit>> COLDHEART = register("coldheart", (builder) -> builder.persistent(Unit.CODEC));
-    public static final RegistrySupplier<DataComponentType<Unit>> STORM_HEART = register("storm_heart", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> TURTLE_HEART = register("turtle_heart", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> WITCH_HEART = register("witch_heart", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> BLADEHEART = register("bladeheart", (builder) -> builder.persistent(Unit.CODEC));

@@ -1,6 +1,7 @@
 package me.anticode.ascendant_arcana.logic;
 
 import dev.architectury.networking.NetworkManager;
+import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.api.EnchantedArrow;
@@ -10,6 +11,7 @@ import me.anticode.ascendant_arcana.particle.ChainingLightningParticleOption;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,7 +44,7 @@ public class AArcanaEnchantmentHelper {
     public static final ResourceKey<Enchantment> EMPTY_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "empty"));
     public static HolderOwner<?> HOLDER_OWNER = null;
 
-    private static final Map<LivingEntity, Map<TagKey<DamageType>, Integer>> heartAttackers = new WeakHashMap<>();
+    private static final Map<LivingEntity, Map<HolderSet<DamageType>, Pair<Integer, Float>>> heartAttackers = new WeakHashMap<>();
 
     public static ItemEnchantments getEnchantments(ItemStack stack) {
         if (stack.is(Items.ENCHANTED_BOOK)) return stack.get(DataComponents.STORED_ENCHANTMENTS);
@@ -372,24 +374,16 @@ public class AArcanaEnchantmentHelper {
         if (damage <= 0F || livingEntity.level().isClientSide()) return damage;
 
         if (source.getEntity() instanceof LivingEntity attacker) {
-            TagKey<DamageType> heartType = null;
+            processEffectType(attacker, AArcanaEnchantmentEffects.BUFF_INDIRECT_DAMAGE.get(), (indirectBuff, level, stack, equipmentSlot) -> {
+                heartAttackers.computeIfAbsent(livingEntity, entity -> new HashMap<>()).put(indirectBuff.damageTypes(), Pair.of(livingEntity.tickCount + Mth.floor(indirectBuff.duration().calculate(level)), indirectBuff.amount().calculate(level)));
+            });
 
-            if (getEffect(attacker, AArcanaEnchantmentEffects.NETHER_HEART.get()) != null)
-                heartType = DamageTypeTags.IS_FIRE;
-            else if (getEffect(attacker, AArcanaEnchantmentEffects.COLDHEART.get()) != null)
-                heartType = DamageTypeTags.IS_FREEZING;
-            else if (getEffect(attacker, AArcanaEnchantmentEffects.STORM_HEART.get()) != null)
-                heartType = DamageTypeTags.IS_LIGHTNING;
-            else if (getEffect(attacker, AArcanaEnchantmentEffects.TURTLE_HEART.get()) != null)
+            if (getEffect(attacker, AArcanaEnchantmentEffects.TURTLE_HEART.get()) != null)
                 damage *= 0.75F;
             else if (getEffect(attacker, AArcanaEnchantmentEffects.WITCH_HEART.get()) != null && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)))
                 damage *= 1.2F;
             else if (getEffect(attacker, AArcanaEnchantmentEffects.BLADEHEART.get()) != null && (source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypes.PLAYER_ATTACK)))
                 damage *= 1.2F;
-
-            if (heartType != null) {
-                heartAttackers.computeIfAbsent(livingEntity, entity -> new HashMap<>()).put(heartType, livingEntity.tickCount + 300);
-            }
 
             if (getEffect(attacker, AArcanaEnchantmentEffects.PINCUSHION.get()) != null) {
                 damage *= 0.9F + (0.1F * livingEntity.getArrowCount());
@@ -401,11 +395,11 @@ public class AArcanaEnchantmentHelper {
         if (!source.is(DamageTypeTags.BYPASSES_EFFECTS) && damage < 1.1342745E38F) {
             damage *= (float) livingEntity.getAttributeValue(AArcanaAttributes.DAMAGE_TAKEN);
 
-            Map<TagKey<DamageType>, Integer> vulnerabilities = heartAttackers.get(livingEntity);
+            Map<HolderSet<DamageType>, Pair<Integer, Float>> vulnerabilities = heartAttackers.get(livingEntity);
             if (vulnerabilities != null) {
-                vulnerabilities.entrySet().removeIf(entry -> entry.getValue() <= livingEntity.tickCount);
-                for (TagKey<DamageType> damageType : vulnerabilities.keySet()) {
-                    if (source.is(damageType)) damage *= 2F;
+                vulnerabilities.entrySet().removeIf(entry -> entry.getValue().left() <= livingEntity.tickCount);
+                for (Map.Entry<HolderSet<DamageType>, Pair<Integer, Float>> entry : vulnerabilities.entrySet()) {
+                    if (entry.getKey().contains(source.typeHolder())) damage *= entry.getValue().right();
                 }
                 if (vulnerabilities.isEmpty()) heartAttackers.remove(livingEntity);
             }

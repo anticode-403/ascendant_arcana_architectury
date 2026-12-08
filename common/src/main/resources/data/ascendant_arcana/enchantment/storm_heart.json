@@ -20,6 +20,12 @@
     "chest"
   ],
   "effects": {
-    "ascendant_arcana:storm_heart": {}
+    "ascendant_arcana:buff_indirect_damage": [
+      {
+        "damage_type": "#minecraft:is_lightning",
+        "duration": 300,
+        "amount": 1.5
+      }
+    ]
   }
 }
