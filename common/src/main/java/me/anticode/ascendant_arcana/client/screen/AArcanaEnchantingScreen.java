@@ -190,7 +190,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         capacityRatio = Mth.clamp(capacityRatio, 0.0F, 1.0F);
 
         int filledHeight = Mth.floor(32.0F * capacityRatio);
-        context.blit(OVERLAYS, 11, 85 - filledHeight, 84, 44 - Mth.floor(31.0F * capacityRatio), 5, filledHeight);
+        context.blit(OVERLAYS, 11, 85 - filledHeight, 84, 44 - Mth.floor(32.0F * capacityRatio), 5, filledHeight);
     }
 
     private void updateEnchantmentTiles(boolean targetChanged) {
@@ -237,8 +237,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     }
 
     private void renderSelectedEnchantment(GuiGraphics context, ItemStack stack, boolean update) {
-        if (!anySelected || enchantments.isEmpty() || selectedTile < 0
-                || selectedTile >= enchantments.size() || selectedTile >= recipes.size()) {
+        if (!anySelected || enchantments.isEmpty() || selectedTile < 0 || selectedTile >= enchantments.size() || selectedTile >= recipes.size()) {
             removeEnchantingButton();
             renderEmptySelection(context, stack);
             return;
@@ -247,8 +246,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         EnchantmentTile tile = enchantments.get(selectedTile);
         EnchantmentRecipe recipe = tile.recipeHolder.value();
         EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe = tile.levelRecipe;
-        boolean withinCapacity = AArcanaEnchantmentHelper.testEnchantmentCost(
-                stack, AArcanaEnchantmentHelper.getEnchantmentCost(recipe.enchantment()));
+        boolean withinCapacity = AArcanaEnchantmentHelper.testEnchantmentCost(stack, AArcanaEnchantmentHelper.getEnchantmentCost(recipe.enchantment()));
 
         renderSelectionStatus(context, tile, recipe, withinCapacity);
 
@@ -265,12 +263,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         }
     }
 
-    private void renderSelectionStatus(
-            GuiGraphics context,
-            EnchantmentTile tile,
-            EnchantmentRecipe recipe,
-            boolean withinCapacity
-    ) {
+    private void renderSelectionStatus(GuiGraphics context, EnchantmentTile tile, EnchantmentRecipe recipe, boolean withinCapacity) {
         int panelX = 161;
         int panelY = 9;
 
@@ -298,11 +291,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         }
     }
 
-    private MutableComponent getSelectionRestriction(
-            EnchantmentTile tile,
-            EnchantmentRecipe recipe,
-            boolean withinCapacity
-    ) {
+    private MutableComponent getSelectionRestriction(EnchantmentTile tile, EnchantmentRecipe recipe, boolean withinCapacity) {
         if (recipe.enchantment().is(EnchantmentTags.TREASURE) && tile.locked) {
             return Component.translatable("gui.enchanting.treasure");
         }
@@ -318,22 +307,14 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         return Component.empty();
     }
 
-    private void renderSelectedEnchantmentText(
-            GuiGraphics context,
-            EnchantmentTile tile,
-            EnchantmentRecipe recipe,
-            EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe,
-            boolean withinCapacity
-    ) {
+    private void renderSelectedEnchantmentText(GuiGraphics context, EnchantmentTile tile, EnchantmentRecipe recipe, EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe, boolean withinCapacity) {
         int panelX = 322;
         int panelY = 18;
         int panelWidth = 112;
 
-        MutableComponent title = recipe.enchantment().value().description().plainCopy()
-                .withStyle(ChatFormatting.UNDERLINE);
+        MutableComponent title = recipe.enchantment().value().description().plainCopy().withStyle(ChatFormatting.UNDERLINE);
         ResourceLocation enchantmentId = recipe.enchantment().unwrapKey().orElseThrow().location();
-        MutableComponent description = Component.translatable(
-                "enchantment." + enchantmentId.getNamespace() + "." + enchantmentId.getPath() + ".desc");
+        MutableComponent description = Component.translatable("enchantment." + enchantmentId.getNamespace() + "." + enchantmentId.getPath() + ".desc");
 
         if (tile.locked) {
             title.withStyle(ChatFormatting.OBFUSCATED);
@@ -352,16 +333,13 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         ItemStack secondaryStack = getMenu().getSlot(3).getItem();
 
         if (!tile.bypassScrap && levelRecipe.scrapStack() != null) {
-            renderIngredientCost(context, levelRecipe.scrapStack().ingredient(), levelRecipe.scrapStack().count(),
-                    scrapStack, panelX + 42, panelY + 102);
+            renderIngredientCost(context, levelRecipe.scrapStack().ingredient(), levelRecipe.scrapStack().count(), scrapStack, panelX + 42, panelY + 102);
         }
         if (levelRecipe.primaryIngredientStack() != null) {
-            renderIngredientCost(context, levelRecipe.primaryIngredientStack().ingredient(),
-                    levelRecipe.primaryIngredientStack().count(), primaryStack, panelX + 42, panelY + 138);
+            renderIngredientCost(context, levelRecipe.primaryIngredientStack().ingredient(), levelRecipe.primaryIngredientStack().count(), primaryStack, panelX + 42, panelY + 138);
         }
         if (levelRecipe.secondaryIngredientStack() != null) {
-            renderIngredientCost(context, levelRecipe.secondaryIngredientStack().ingredient(),
-                    levelRecipe.secondaryIngredientStack().count(), secondaryStack, panelX + 42, panelY + 174);
+            renderIngredientCost(context, levelRecipe.secondaryIngredientStack().ingredient(), levelRecipe.secondaryIngredientStack().count(), secondaryStack, panelX + 42, panelY + 174);
         }
 
         int enchantmentCost = AArcanaEnchantmentHelper.getEnchantmentCost(recipe.enchantment());
@@ -373,40 +351,20 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
         }
     }
 
-    private void renderIngredientCost(
-            GuiGraphics context,
-            Ingredient ingredient,
-            int count,
-            ItemStack inventoryStack,
-            int x,
-            int y
-    ) {
+    private void renderIngredientCost(GuiGraphics context, Ingredient ingredient, int count, ItemStack inventoryStack, int x, int y) {
         int color = ingredient.test(inventoryStack) ? 16777215 : 11141120;
         ItemStack[] matchingItems = ingredient.getItems();
-        Component itemName = matchingItems.length == 0
-                ? Component.empty()
-                : Component.translatable(matchingItems[0].getDescriptionId());
+        Component itemName = matchingItems.length == 0 ? Component.empty() : Component.translatable(matchingItems[0].getDescriptionId());
         Component cost = Component.translatable("gui.enchanting.item_cost", count, itemName);
         context.drawWordWrap(font, cost, x, y, 76, color);
     }
 
-    private void drawOutlinedCost(
-            GuiGraphics context,
-            int cost,
-            int x,
-            int y,
-            int color
-    ) {
+    private void drawOutlinedCost(GuiGraphics context, int cost, int x, int y, int color) {
         font.drawInBatch8xOutline(Component.literal(String.valueOf(cost)).getVisualOrderText(), x, y, color, 0, context.pose().last().pose(), context.bufferSource(), 15728880);
     }
 
-    private void updateEnchantingButton(
-            EnchantmentTile tile,
-            EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe,
-            boolean update
-    ) {
-        boolean buttonEnabled = isXpDisabled()
-                || levelRecipe.levelCost() <= getMenu().player.experienceLevel;
+    private void updateEnchantingButton(EnchantmentTile tile, EnchantmentRecipe.EnchantmentLevelRecipe levelRecipe, boolean update) {
+        boolean buttonEnabled = isXpDisabled() || levelRecipe.levelCost() <= getMenu().player.experienceLevel;
 
         if (!tile.bypassScrap && levelRecipe.scrapStack() != null) {
             buttonEnabled &= levelRecipe.scrapStack().test(getMenu().getSlot(1).getItem());
@@ -529,9 +487,7 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             for (EnchantmentTile tile : enchantments) {
-                if (tile.visible && tile.active
-                        && tile.getHeight() > 0
-                        && tile.clicked(mouseX, mouseY)) {
+                if (tile.visible && tile.active && tile.getHeight() > 0 && tile.clicked(mouseX, mouseY)) {
                     tile.onPress();
                     return true;
                 }
