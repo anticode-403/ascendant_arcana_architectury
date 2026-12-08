@@ -173,7 +173,12 @@ public final class AscendantArcanaNeoForge {
     }
 
     @EventBusSubscriber(modid = AscendantArcana.MOD_ID, value = Dist.CLIENT)
-    public static class AscendantArcanaForgeClient {
+    @Mod(value = AscendantArcana.MOD_ID, dist = Dist.CLIENT)
+    public static class AscendantArcanaNeoForgeClient {
+        public AscendantArcanaNeoForgeClient(ModContainer modContainer) {
+            modContainer.registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> AArcanaConfigScreen.create(parent));
+        }
+
         @SubscribeEvent
         public static void onClientSetup(final FMLClientSetupEvent event) {
             AscendantArcanaClient.initialize();
