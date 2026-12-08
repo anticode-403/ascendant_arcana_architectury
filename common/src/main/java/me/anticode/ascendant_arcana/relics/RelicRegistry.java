@@ -41,15 +41,15 @@ public class RelicRegistry {
     }
 
     public static void createCreativeTab() {
-        List<Map.Entry<ResourceLocation, RelicEntry>> relicEntrySet = registrations.entrySet().stream().toList();
-        for (int i = 0; i < relicEntrySet.size() * 5; i++) {
-            int index = Mth.floor((double) i / 5);
-            int strength = i + 1 - (index * 5);
-            RelicEntry relicType = relicEntrySet.get(index).getValue();
-            ItemStack relic = new ItemStack(AArcanaItems.RELIC.get());
-            RelicItem.writeRelicData(relic, relicType, strength);
-            CreativeTabRegistry.appendStack(AscendantArcana.ASCENDANT_ARCANA_TAB, relic);
-        }
+        CreativeTabRegistry.modify(AscendantArcana.ASCENDANT_ARCANA_TAB, (flags, output, permissions) -> {
+            for (RelicEntry relicType : registrations.values()) {
+                for (int strength = 1; strength <= 5; strength++) {
+                    ItemStack relic = new ItemStack(AArcanaItems.RELIC.get());
+                    RelicItem.writeRelicData(relic, relicType, strength);
+                    output.accept(relic);
+                }
+            }
+        });
     }
 
     public static void loadRelics(ResourceManager resourceManager) {
@@ -72,6 +72,5 @@ public class RelicRegistry {
 
     public static void fromNetwork(RelicRegistrySync packet) {
         registrations = packet.registrations();
-        createCreativeTab();
     }
 }

@@ -12,6 +12,7 @@ import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.networking.*;
 import me.anticode.ascendant_arcana.recipe.EnchantmentRecipe;
+import me.anticode.ascendant_arcana.relics.RelicRegistry;
 import me.anticode.ascendant_arcana.screenhandler.AArcanaEnchantingMenu;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.JanksonConfigSerializer;
@@ -60,6 +61,7 @@ public final class AscendantArcana {
         AArcanaSoundEvents.initialize();
         AArcanaParticles.initialize();
         ServerConfigFingerprint.initialize();
+        RelicRegistry.createCreativeTab();
         TABS.register();
 
         if (Platform.getEnvironment() == Env.SERVER) {
