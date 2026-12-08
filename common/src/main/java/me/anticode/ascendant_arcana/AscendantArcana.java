@@ -7,10 +7,7 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import dev.architectury.utils.Env;
 import me.anticode.ascendant_arcana.api.AArcanaPlayer;
-import me.anticode.ascendant_arcana.config.ClientConfig;
-import me.anticode.ascendant_arcana.config.ClientConfigWrapper;
-import me.anticode.ascendant_arcana.config.ServerConfig;
-import me.anticode.ascendant_arcana.config.ServerConfigWrapper;
+import me.anticode.ascendant_arcana.config.*;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.networking.*;
@@ -62,6 +59,7 @@ public final class AscendantArcana {
         AArcanaEntities.initialize();
         AArcanaSoundEvents.initialize();
         AArcanaParticles.initialize();
+        ServerConfigFingerprint.initialize();
         TABS.register();
 
         if (Platform.getEnvironment() == Env.SERVER) {

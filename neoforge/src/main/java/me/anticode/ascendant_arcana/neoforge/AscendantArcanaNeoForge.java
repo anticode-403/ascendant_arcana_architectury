@@ -71,8 +71,6 @@ public final class AscendantArcanaNeoForge {
         AArcanaAttributes.initialize();
 
         AscendantArcana.initialize();
-
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> AArcanaConfigScreen.create(parent));
     }
 
     @EventBusSubscriber(modid = AscendantArcana.MOD_ID)

@@ -6,6 +6,7 @@
   "client": [
     "AbstractClientPlayerMixin",
     "AnvilScreenMixin",
+    "ClientHandshakePacketListenerImplMixin",
     "GuiMixin",
     "HorseRendererMixin",
     "HumanoidArmorLayerMixin",

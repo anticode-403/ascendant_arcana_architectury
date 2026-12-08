@@ -37,6 +37,7 @@
     "RegistryFixedCodecMixin",
     "RegistryMixin",
     "ResourceArgumentMixin",
+    "ServerLoginPacketListenerImplMixin",
     "ServerPlayerGameModeMixin",
     "SetEnchantmentsFunctionMixin",
     "TagEntryAccessor",
