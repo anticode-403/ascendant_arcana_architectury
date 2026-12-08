@@ -69,7 +69,7 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<Unit>> WHIRLWIND = register("whirlwind", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> PREPARED_SHOT = register("prepared_shot", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> ROCKETRY = register("rocketry", (builder) -> builder.persistent(Unit.CODEC));
-    public static final RegistrySupplier<DataComponentType<Unit>> ROCKET_RIDING = register("rocket_riding", (builder) -> builder.persistent(Unit.CODEC));
+    public static final RegistrySupplier<DataComponentType<Unit>> ALLOW_ELYTRA_ROCKET = register("allow_elytra_rocket", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> STRAFE = register("strafe", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> SMELT_BLOCKS = register("smelt_blocks", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> REJUVENATING_SHOT = register("rejuvenating_shot", (builder) -> builder.persistent(Unit.CODEC));

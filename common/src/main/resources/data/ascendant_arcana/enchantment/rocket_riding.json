@@ -19,6 +19,6 @@
     "chest"
   ],
   "effects": {
-    "ascendant_arcana:rocket_riding": {}
+    "ascendant_arcana:allow_elytra_rocket": {}
   }
 }

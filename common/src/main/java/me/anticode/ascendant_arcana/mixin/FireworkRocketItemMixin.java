@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public class FireworkRocketItemMixin {
     @WrapOperation(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isFallFlying()Z"))
     private boolean doNotRocketFlyWithoutRocketRiding(Player instance, Operation<Boolean> original) {
-        return original.call(instance) && AArcanaEnchantmentHelper.getEffect(instance, AArcanaEnchantmentEffects.ROCKET_RIDING.get()) != null;
+        return original.call(instance) && AArcanaEnchantmentHelper.getEffect(instance, AArcanaEnchantmentEffects.ALLOW_ELYTRA_ROCKET.get()) != null;
     }
 }
