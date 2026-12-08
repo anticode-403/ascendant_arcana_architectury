@@ -20,9 +20,6 @@ public class ServerConfig implements ConfigData {
     @Comment("If XP is enabled, should enchantments require XP to obtain?")
     public boolean recipes_use_xp = true;
 
-    @Comment("Hiding the XP bar can sometimes cause issues with other mods that modify the HUD, this mitigates those issues.")
-    public boolean hide_xp_bar = true;
-
     @Comment("Levels are linear if enabled. This adjusts the XP required to level up each time. Setting this to 0 disables it.")
     public int xp_per_level = 30;
 
@@ -48,18 +45,6 @@ public class ServerConfig implements ConfigData {
             While this is enabled all infusion type recipes will be ignored, relic infusion cannot be done at the
             Smithing Table, and the Infusion Smithing Template item will not be registered.""")
     public boolean anvil_relics = false;
-
-    @Comment("The minimum amount of power (bookshelves and enchanted books within range of an enchanting table) to enchant.")
-    public int minimum_enchanting_power = 0;
-
-    @Comment("The minimum amount of power required to enchant uncommon enchantments.")
-    public int uncommon_enchanting_power = 22;
-
-    @Comment("The minimum amount of power required to enchant rare enchantments.")
-    public int rare_enchanting_power = 55;
-
-    @Comment("The minimum amount of power required to enchant very rare enchantments.")
-    public int very_rare_enchanting_power = 100;
 
     @Comment("Enchanted Books can only have one enchantment on them. Otherwise, they use the regular capacity system.")
     public boolean single_enchantment_books = true;
@@ -116,29 +101,6 @@ public class ServerConfig implements ConfigData {
             "minecraft:trident",
             15
     ));
-
-    // TODO: Redo this via datapack
-//    @Comment("Enchantments which have their base rarity overwritten. Common is 1, Uncommon is 2, Rare is 3, Very Rare is 4. This might not work on modded enchantments.")
-//    public Map<String, Integer> overwritten_rarities = new HashMap<>(Map.ofEntries(
-//            Map.entry("minecraft:knockback", 1),
-//            Map.entry("minecraft:fire_aspect", 2),
-//            Map.entry("minecraft:punch", 1),
-//            Map.entry("minecraft:flame", 2),
-//            Map.entry("minecraft:respiration", 1),
-//            Map.entry("minecraft:sweeping", 1),
-//            Map.entry("minecraft:fortune", 4),
-//            Map.entry("minecraft:looting", 4),
-//            Map.entry("minecraft:infinity", 3),
-//            Map.entry("minecraft:lure", 1),
-//            Map.entry("minecraft:frost_walker", 2),
-//            Map.entry("minecraft:thorns", 2),
-//            Map.entry("minecraft:aqua_affinity", 2),
-//            Map.entry("minecraft:channeling", 2),
-//            Map.entry("minecraft:feather_falling", 1),
-//            Map.entry("minecraft:swift_sneak", 3),
-//            Map.entry("minecraft:soul_speed", 3),
-//            Map.entry("veinmining:vein_mining", 1)
-//    ));
 
     @Override
     public void validatePostLoad() throws ValidationException {

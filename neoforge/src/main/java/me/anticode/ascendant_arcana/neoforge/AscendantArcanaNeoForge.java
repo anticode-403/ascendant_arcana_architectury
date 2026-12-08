@@ -3,6 +3,7 @@ package me.anticode.ascendant_arcana.neoforge;
 import dev.architectury.networking.NetworkManager;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.client.AscendantArcanaClient;
+import me.anticode.ascendant_arcana.client.config.AArcanaConfigScreen;
 import me.anticode.ascendant_arcana.client.model.entity.GlacioclasmModel;
 import me.anticode.ascendant_arcana.client.model.entity.LightningTurretModel;
 import me.anticode.ascendant_arcana.client.model.entity.WhirlpoolModel;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
@@ -45,6 +47,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
@@ -63,11 +66,16 @@ import java.util.function.Predicate;
 
 @Mod(AscendantArcana.MOD_ID)
 public final class AscendantArcanaNeoForge {
-    public AscendantArcanaNeoForge() {
+    public AscendantArcanaNeoForge(ModContainer modContainer) {
         // Run our common setup.
         AArcanaAttributes.initialize();
 
         AscendantArcana.initialize();
+
+        modContainer.registerExtensionPoint(
+                IConfigScreenFactory.class,
+                (container, parent) -> AArcanaConfigScreen.create(parent)
+        );
     }
 
     @EventBusSubscriber(modid = AscendantArcana.MOD_ID)
@@ -219,7 +227,7 @@ public final class AscendantArcanaNeoForge {
                     VanillaGuiLayers.ARMOR_LEVEL
             );
             if (layersToMove.contains(event.getName())) {
-                if (AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.jumpableVehicle() != null)) {
+                if (AscendantArcana.config.disable_xp || !AscendantArcana.clientConfig.hide_xp_bar || (Minecraft.getInstance().player != null && Minecraft.getInstance().player.jumpableVehicle() != null)) {
                     GuiGraphics graphics = event.getGuiGraphics();
                     event.setCanceled(true);
                     graphics.pose().pushPose();

@@ -178,7 +178,7 @@ public class AArcanaEnchantingMenu extends AbstractContainerMenu {
                     }
 
                     if (level.getBlockState(tablePos).is(AArcanaBlocks.COPPER_ENCHANTING_TABLE.get())) {
-                        power = Math.min(power, AscendantArcana.config.uncommon_enchanting_power);
+                        power = Math.min(power, 35);
                     }
 
                     enchantmentPower[0] = power;

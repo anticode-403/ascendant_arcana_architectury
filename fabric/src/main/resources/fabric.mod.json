@@ -27,6 +27,9 @@
     ],
     "emi": [
       "me.anticode.ascendant_arcana.client.emi.AscendantArcanaEmi"
+    ],
+    "modmenu": [
+      "me.anticode.ascendant_arcana.fabric.client.AArcanaModMenu"
     ]
   },
   "mixins": [
@@ -50,6 +53,14 @@
     "cloth-config": ">=15.0.140"
   },
   "suggests": {
-    "emi": "*"
+    "emi": "*",
+    "modmenu": ">=11.0.5"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modemenu.discord": "https://discord.gg/2BQSqVpmPG"
+      }
+    }
   }
 }

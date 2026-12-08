@@ -20,7 +20,7 @@ public class GuiMixin {
 
     @WrapOperation(method = "renderHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHeart(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Gui$HeartType;IIZZZ)V"))
     private void moveHealthBarDown(Gui instance, GuiGraphics context, Gui.HeartType type, int x, int y, boolean v, boolean blinking, boolean halfHeart, Operation<Void> original) {
-        if (!AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) {
+        if (!AscendantArcana.config.disable_xp || !AscendantArcana.clientConfig.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) {
             original.call(instance, context, type, x, y, v, blinking, halfHeart);
             return;
         }
@@ -30,19 +30,19 @@ public class GuiMixin {
 
     @ModifyArg(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"), index = 2)
     private int moveAirBarDown(int i) {
-        if (!AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) return i;
+        if (!AscendantArcana.config.disable_xp || !AscendantArcana.clientConfig.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) return i;
         return i + 6;
     }
 
     @ModifyArg(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderArmor(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIII)V"), index = 2)
     private int moveArmorBarDown(int i) {
-        if (!AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) return i;
+        if (!AscendantArcana.config.disable_xp || !AscendantArcana.clientConfig.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) return i;
         return i + 6;
     }
 
     @ModifyArg(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderFood(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;II)V"), index = 2)
     private int moveFoodBarDown(int i) {
-        if (!AscendantArcana.config.disable_xp || !AscendantArcana.config.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) return i;
+        if (!AscendantArcana.config.disable_xp || !AscendantArcana.clientConfig.hide_xp_bar || (minecraft.player != null && minecraft.player.jumpableVehicle() != null)) return i;
         return i + 6;
     }
 }

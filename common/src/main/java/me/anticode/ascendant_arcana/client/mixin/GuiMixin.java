@@ -36,13 +36,13 @@ public abstract class GuiMixin {
 
     @WrapOperation(method = "isExperienceBarVisible", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;hasExperience()Z"))
     private boolean doesNotHaveXpBar(MultiPlayerGameMode instance, Operation<Boolean> original) {
-        if (AscendantArcana.config.disable_xp && AscendantArcana.config.hide_xp_bar) return false;
+        if (AscendantArcana.config.disable_xp && AscendantArcana.clientConfig.hide_xp_bar) return false;
         return original.call(instance);
     }
 
     @Inject(method = "renderExperienceBar", at = @At("HEAD"), cancellable = true)
     private void doesNotHaveXpBar(GuiGraphics context, int x, CallbackInfo ci) {
-        if (AscendantArcana.config.disable_xp && AscendantArcana.config.hide_xp_bar) ci.cancel();
+        if (AscendantArcana.config.disable_xp && AscendantArcana.clientConfig.hide_xp_bar) ci.cancel();
     }
 
     @ModifyVariable(method = "renderExperienceBar", at = @At("STORE"), ordinal = 2)

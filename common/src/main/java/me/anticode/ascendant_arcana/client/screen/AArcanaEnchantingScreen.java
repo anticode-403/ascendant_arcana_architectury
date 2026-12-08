@@ -165,36 +165,21 @@ public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnch
     }
 
     private int getEnchantingProgress(int power) {
-        int uncommonPower = AscendantArcana.config.uncommon_enchanting_power;
-        int rarePower = AscendantArcana.config.rare_enchanting_power;
-        int veryRarePower = AscendantArcana.config.very_rare_enchanting_power;
+        int uncommonPower = 20;
+        int rarePower = 50;
+        int veryRarePower = 100;
 
         if (power >= veryRarePower) {
             return 123;
         }
-
         if (power >= rarePower) {
             int range = veryRarePower - rarePower;
-            if (range <= 0) {
-                return 123;
-            }
-
             return 82 + Mth.floor((float) (power - rarePower) / range * 41.0F);
         }
-
         if (power >= uncommonPower) {
             int range = rarePower - uncommonPower;
-            if (range <= 0) {
-                return 82;
-            }
-
             return 41 + Mth.floor((float) (power - uncommonPower) / range * 41.0F);
         }
-
-        if (uncommonPower <= 0) {
-            return 0;
-        }
-
         return Mth.floor((float) power / uncommonPower * 41.0F);
     }
 

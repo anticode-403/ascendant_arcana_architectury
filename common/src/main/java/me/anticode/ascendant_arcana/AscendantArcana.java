@@ -7,6 +7,8 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import dev.architectury.utils.Env;
 import me.anticode.ascendant_arcana.api.AArcanaPlayer;
+import me.anticode.ascendant_arcana.config.ClientConfig;
+import me.anticode.ascendant_arcana.config.ClientConfigWrapper;
 import me.anticode.ascendant_arcana.config.ServerConfig;
 import me.anticode.ascendant_arcana.config.ServerConfigWrapper;
 import me.anticode.ascendant_arcana.init.*;
@@ -33,6 +35,7 @@ public final class AscendantArcana {
     public static final String MOD_ID = "ascendant_arcana";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static ServerConfig config;
+    public static ClientConfig clientConfig;
 
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(MOD_ID, Registries.CREATIVE_MODE_TAB);
     public static final RegistrySupplier<CreativeModeTab> ASCENDANT_ARCANA_TAB = TABS.register("ascendant_arcana", () -> CreativeTabRegistry.create(
@@ -42,6 +45,8 @@ public final class AscendantArcana {
 
     public static void initialize() {
         initializeConfigIfNull();
+        AutoConfig.register(ClientConfigWrapper.class, PartitioningSerializer.wrap(JanksonConfigSerializer::new));
+        clientConfig = AutoConfig.getConfigHolder(ClientConfigWrapper.class).getConfig().clientConfig;
 
         AArcanaEvents.initialize();
         AArcanaBlocks.initialize();
