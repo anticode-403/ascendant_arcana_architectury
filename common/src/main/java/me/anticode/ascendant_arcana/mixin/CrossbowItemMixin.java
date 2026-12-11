@@ -156,7 +156,9 @@ public class CrossbowItemMixin implements CrossbowAccess {
         RandomSource random = livingEntity.getRandom();
 
         float inaccuracy = AArcanaEnchantmentHelper.processEffect(livingEntity, AArcanaEnchantmentEffects.PROJECTILE_INACCURACY.get());
-        if (inaccuracy > 0) {
+        if (projectile instanceof LensingEntity lensing) {
+            lensing.setDriftInaccuracy((g / 2) + Math.max(0F, inaccuracy) * 2F);
+        } else if (inaccuracy > 0) {
             float rand_pitch = random.nextFloat();
             float rand_yaw = random.nextFloat();
             float total = Math.abs(rand_pitch) + Math.abs(rand_yaw);

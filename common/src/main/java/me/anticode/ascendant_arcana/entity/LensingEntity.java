@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -30,10 +31,20 @@ public class LensingEntity extends AbstractArrow {
     private static final float CHARGE_MULTIPLIER = 1.5F;
     private static final float ORIGIN_OFFSET = 0.3F;
     private static final int MAX_BEAM_DURATION = 120;
+    private static final float DRIFT_SPEED = 0.12F;
+    private static final float DRIFT_TURN = 35F;
+    private static final float DRIFT_BOUNDARY_START = 0.75F;
+    private static final float DRIFT_BOUNDARY_TURN = 40F;
+    private static final float DRIFT_RETURN_START = 0.75F;
+    private static final float DRIFT_RETURN_END = 0.35F;
+    private static final float DRIFT_RETURN_TURN = 10F;
+    private static final int DRIFT_SUBSTEPS = 4;
 
     private static final EntityDataAccessor<Float> CHARGE = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Vector3f> DIRECTION = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Long> DRIFT_START = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> INACCURACY = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.FLOAT);
 
     private ChargedProjectiles chargeAmmo;
     private float chargeVelocity;
@@ -80,6 +91,8 @@ public class LensingEntity extends AbstractArrow {
         builder.define(CHARGE, 1F);
         builder.define(LENGTH, 0F);
         builder.define(DIRECTION, new Vector3f(0, 0, 1));
+        builder.define(DRIFT_START, -1L);
+        builder.define(INACCURACY, 0F);
     }
 
     @Override
@@ -95,12 +108,14 @@ public class LensingEntity extends AbstractArrow {
 
     @Override
     public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
-        super.shoot(x, y, z, velocity, inaccuracy);
+        super.shoot(x, y, z, velocity, 0F);
 
         if (getOwner() instanceof LivingEntity owner) {
-            setRelativeDirection(getDeltaMovement(), owner.getViewXRot(1F), owner.getViewYRot(1F));
+            setRelativeDirection(new Vec3(x, y, z), owner.getViewXRot(1F), owner.getViewYRot(1F));
         }
 
+        setDriftInaccuracy(inaccuracy);
+        entityData.set(DRIFT_START, level().getGameTime());
         setDeltaMovement(Vec3.ZERO);
     }
 
@@ -110,10 +125,7 @@ public class LensingEntity extends AbstractArrow {
         float y = -Mth.sin((pitch + roll) * Mth.DEG_TO_RAD);
         float z = Mth.cos(yaw * Mth.DEG_TO_RAD) * Mth.cos(pitch * Mth.DEG_TO_RAD);
 
-        super.shoot(x, y, z, velocity, inaccuracy);
-
-        setRelativeDirection(getDeltaMovement(), entity.getXRot(), entity.getYRot());
-        setDeltaMovement(Vec3.ZERO);
+        shoot(x, y, z, velocity, inaccuracy);
     }
 
     @Override
@@ -145,6 +157,108 @@ public class LensingEntity extends AbstractArrow {
         }
 
         tickBeam(owner, age++);
+    }
+
+    public void setDriftInaccuracy(float inaccuracy) {
+        entityData.set(INACCURACY, Mth.clamp(inaccuracy, 0F, 89F));
+    }
+
+    private Vec3 getDriftDirection(Vec3 direction, float tickDelta) {
+        float inaccuracy = entityData.get(INACCURACY);
+        long start = entityData.get(DRIFT_START);
+
+        if (inaccuracy <= 0F || start < 0L) return direction;
+
+        double cone = inaccuracy * Mth.DEG_TO_RAD;
+        if (cone < 0.00001D) return direction;
+
+        double speed = cone * DRIFT_SPEED;
+        double time = Mth.clamp(level().getGameTime() - start - 1D + tickDelta, 0D, MAX_BEAM_DURATION);
+
+        long seed = getUUID().getMostSignificantBits() ^ getUUID().getLeastSignificantBits();
+        RandomSource random = RandomSource.create(seed);
+
+        Vec3 axis = Math.abs(direction.y) > 0.99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+        Vec3 right = axis.cross(direction).normalize();
+        Vec3 up = direction.cross(right).normalize();
+
+        double heading = random.nextDouble() * Math.PI * 2;
+
+        Vec3 point = direction;
+        Vec3 tangent = right.scale(Math.cos(heading)).add(up.scale(Math.sin(heading)));
+
+        double stepDistance = speed / DRIFT_SUBSTEPS;
+
+        boolean returning = false;
+        for (int i = 0; i < time; i++) {
+            double turn = (random.nextDouble() * 2D - 1D) * DRIFT_TURN * Mth.DEG_TO_RAD / DRIFT_SUBSTEPS;
+
+            for (int j = 0; j < DRIFT_SUBSTEPS; j++) {
+                double progress = Mth.clamp((time - i) * DRIFT_SUBSTEPS - j, 0D, 1D);
+                if (progress <= 0D) break;
+
+                tangent = tangent.scale(Math.cos(turn)).add(point.cross(tangent).scale(Math.sin(turn))).normalize();
+
+                DriftState state = advanceDrift(point, tangent, direction, cone, stepDistance, progress, returning);
+
+                point = state.point();
+                tangent = state.tangent();
+                returning = state.returning();
+            }
+        }
+
+        return point;
+    }
+
+    private static DriftState advanceDrift(Vec3 point, Vec3 tangent, Vec3 center, double cone, double distance, double progress, boolean returning) {
+        double dot = Mth.clamp(point.dot(center), -1D, 1D);
+        double radialDistance = Math.acos(dot);
+        double radius = radialDistance / cone;
+
+        if (returning) {
+            if (radius <= DRIFT_RETURN_END) returning = false;
+        } else if (radius >= DRIFT_RETURN_START) {
+            returning = true;
+        }
+
+        Vec3 inward = center.subtract(point.scale(dot));
+        double inwardLength = inward.length();
+
+        if (inwardLength > 0.0000000001D) {
+            inward = inward.scale(1D / inwardLength);
+
+            Vec3 side = point.cross(inward).normalize();
+
+            double heading = Math.atan2(tangent.dot(side), tangent.dot(inward));
+            double strength = Mth.clamp((radialDistance / cone - DRIFT_BOUNDARY_START) / (1D - DRIFT_BOUNDARY_START), 0D, 1D);
+            strength = strength * strength * (3D - 2D * strength);
+
+            double preferredHeading = Math.PI * (0.5D - strength / 6D);
+            double targetHeading = returning ? 0D : Mth.clamp(heading, -preferredHeading, preferredHeading);
+            double turn = DRIFT_BOUNDARY_TURN * strength;
+
+            if (returning) turn = Math.max(turn, DRIFT_RETURN_TURN);
+
+            turn *= Mth.DEG_TO_RAD / DRIFT_SUBSTEPS;
+
+            heading += Mth.clamp(targetHeading - heading, -turn, turn);
+
+            double limit = (Math.cos(cone) - dot * Math.cos(distance)) / (inwardLength * Math.sin(distance));
+            double safeHeading = Math.acos(Mth.clamp(limit, -1D, 1D));
+
+            heading = Mth.clamp(heading, -safeHeading, safeHeading);
+
+            tangent = inward.scale(Math.cos(heading))
+                    .add(side.scale(Math.sin(heading)))
+                    .normalize();
+        }
+
+        distance *= progress;
+
+        Vec3 next = point.scale(Math.cos(distance)).add(tangent.scale(Math.sin(distance))).normalize();
+        tangent = tangent.scale(Math.cos(distance)).subtract(point.scale(Math.sin(distance))).normalize();
+
+        return new DriftState(next, tangent, returning);
     }
 
     private boolean isChannelValid(LivingEntity owner) {
@@ -236,15 +350,15 @@ public class LensingEntity extends AbstractArrow {
     }
 
     public Vec3 getBeamDirection(LivingEntity owner) {
-        return getBeamDirection(owner, owner.getXRot(), owner.getYRot());
+        return getBeamDirection(owner, 1F);
     }
 
     public Vec3 getBeamDirection(LivingEntity owner, float tickDelta) {
-        return getBeamDirection(owner, owner.getViewXRot(tickDelta), owner.getViewYRot(tickDelta));
-    }
+        Vector3f relativeDirection = entityData.get(DIRECTION);
+        Vec3 direction = getDriftDirection(new Vec3(relativeDirection.x, relativeDirection.y, relativeDirection.z).normalize(), tickDelta);
 
-    private Vec3 getBeamDirection(LivingEntity owner, float pitch, float yaw) {
-        Vector3f direction = entityData.get(DIRECTION);
+        float pitch = owner.getViewXRot(tickDelta);
+        float yaw = owner.getViewYRot(tickDelta);
 
         Vec3 forward = Vec3.directionFromRotation(pitch, yaw);
         Vec3 right = Vec3.directionFromRotation(0F, yaw - 90F);
@@ -264,4 +378,6 @@ public class LensingEntity extends AbstractArrow {
     public boolean isFiring() {
         return getChargeProgress() >= 1F;
     }
+
+    private record DriftState(Vec3 point, Vec3 tangent, boolean returning) {}
 }
