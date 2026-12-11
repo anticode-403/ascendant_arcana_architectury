@@ -77,11 +77,13 @@ public record EnchantmentRecipe(List<EnchantmentLevelRecipe> levels,
     }
 
     public static class Serializer implements RecipeSerializer<EnchantmentRecipe> {
+        private static final StreamCodec<RegistryFriendlyByteBuf, Holder<Enchantment>> ENCHANTMENT_STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.ENCHANTMENT);
+        private static final StreamCodec<RegistryFriendlyByteBuf, Holder<Enchantment>> RESOLVED_ENCHANTMENT_STREAM_CODEC = StreamCodec.of((buf, enchantment) -> ENCHANTMENT_STREAM_CODEC.encode(buf, buf.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment.unwrapKey().orElseThrow())), ENCHANTMENT_STREAM_CODEC);
         public static final MapCodec<EnchantmentRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(EnchantmentLevelRecipe.CODEC.codec().listOf().fieldOf("levels").forGetter(EnchantmentRecipe::levels), RegistryFixedCodec.create(Registries.ENCHANTMENT).fieldOf("enchantment").forGetter(EnchantmentRecipe::enchantment), Codec.INT.fieldOf("required_power").forGetter(EnchantmentRecipe::requiredPower)).apply(instance, EnchantmentRecipe::new));
         public static final StreamCodec<RegistryFriendlyByteBuf, EnchantmentRecipe> STREAM_CODEC = StreamCodec.composite(
                 EnchantmentLevelRecipe.STREAM_CODEC.apply(ByteBufCodecs.list()),
                 EnchantmentRecipe::levels,
-                ByteBufCodecs.holderRegistry(Registries.ENCHANTMENT),
+                RESOLVED_ENCHANTMENT_STREAM_CODEC,
                 EnchantmentRecipe::enchantment,
                 ByteBufCodecs.INT,
                 EnchantmentRecipe::requiredPower,
