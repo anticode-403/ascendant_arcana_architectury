@@ -17,7 +17,9 @@ import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
@@ -158,7 +160,10 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                 }
                 Vec3 movement = ascendant_arcana$shieldBashDirection.scale(stepLength);
                 player.setDeltaMovement(movement.x, player.getDeltaMovement().y, movement.z);
-                player.hurtMarked = true;
+
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(player));
+                }
                 ascendant_arcana$shieldBashTicks--;
                 if (ascendant_arcana$shieldBashTicks == 0) {
                     if (player.level() instanceof ServerLevel serverLevel) {
