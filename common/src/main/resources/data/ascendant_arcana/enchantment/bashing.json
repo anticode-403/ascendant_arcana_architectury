@@ -20,15 +20,23 @@
     "hand"
   ],
   "effects": {
-    "ascendant_arcana:bashing_distance": {
-      "type": "minecraft:linear",
-      "base": 3,
-      "per_level_above_first": 2
-    },
-    "ascendant_arcana:bashing_knockback": {
-      "type": "minecraft:linear",
-      "base": 0.8,
-      "per_level_above_first": 0.6
-    }
+    "ascendant_arcana:replace_attack": [
+      {
+        "while_using_only": true,
+        "effect": {
+          "type": "ascendant_arcana:shield_bash",
+          "distance": {
+            "type": "minecraft:linear",
+            "base": 3,
+            "per_level_above_first": 2
+          },
+          "knockback": {
+            "type": "minecraft:linear",
+            "base": 0.8,
+            "per_level_above_first": 0.6
+          }
+        }
+      }
+    ]
   }
 }

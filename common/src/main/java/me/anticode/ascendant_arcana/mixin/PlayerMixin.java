@@ -12,7 +12,6 @@ import me.anticode.ascendant_arcana.init.AArcanaSoundEvents;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.networking.ClientboundShieldBashPacket;
-import me.anticode.ascendant_arcana.networking.ServerboundShieldBashPacket;
 import me.anticode.ascendant_arcana.networking.ServerboundWhirlwindSync;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Direction;
@@ -47,6 +46,12 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
 
     @Unique
     private int ascendant_arcana$shieldBashTicks = 0;
+
+    @Unique
+    private float ascendant_arcana$shieldBashKnockback = 0;
+
+    @Unique
+    private float ascendant_arcana$shieldBashDistance = 0;
 
     @Unique
     private boolean ascendant_arcana$shieldBashing = false;
@@ -99,7 +104,7 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     private void giveMeganeuraEffect(Entity entity, CallbackInfo ci) {
         Player player = (Player)(Object)this;
         if (player.level().isClientSide()) return;
-        if (!(entity instanceof LivingEntity livingEntity)) return;
+        if (!(entity instanceof LivingEntity)) return;
         ServerLevel serverLevel = (ServerLevel) player.level();
         ItemStack stack = player.getWeaponItem();
         ItemEnchantments enchantments = stack.getEnchantments();
@@ -122,15 +127,11 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;tick()V"))
     private void shieldBash(CallbackInfo ci) {
         Player player = (Player)(Object)this;
-        if (ascendant_arcana$shieldBashing) {
-            float shieldBashKnockback = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.BASHING_KNOCKBACK.get());
-            float shieldBashDistance = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.BASHING_DISTANCE.get());
-            if (shieldBashDistance <= 0) {
+        if (ascendant_arcana$shieldBashing && !player.level().isClientSide()) {
+            if (ascendant_arcana$shieldBashDistance <= 0) {
                 if (player.level() instanceof ServerLevel serverLevel) {
                     NetworkManager.sendToPlayers(serverLevel.players(), new ClientboundShieldBashPacket(player.getUUID(), false));
-                    ascendant_arcana$setShieldBashStatus(false);
-                } else {
-                    NetworkManager.sendToServer(new ServerboundShieldBashPacket(false));
+                    ascendant_arcana$stopShieldBash();
                 }
             } else {
                 AABB shieldbashBox = player.getBoundingBox().move(ascendant_arcana$shieldBashDirection.scale(player.getBoundingBox().getXsize())).inflate(0.75);
@@ -141,35 +142,28 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
                         if (entity == player) continue;
                         if (entity instanceof LivingEntity livingEntity) {
                             livingEntity.hurt(player.damageSources().playerAttack(player), 4);
-                            livingEntity.knockback(0.8 * shieldBashKnockback, -ascendant_arcana$shieldBashDirection.x, -ascendant_arcana$shieldBashDirection.z);
+                            livingEntity.knockback(0.8 * ascendant_arcana$shieldBashKnockback, -ascendant_arcana$shieldBashDirection.x, -ascendant_arcana$shieldBashDirection.z);
                         }
                         if (player.level() instanceof ServerLevel serverLevel) {
                             NetworkManager.sendToPlayers(serverLevel.players(), new ClientboundShieldBashPacket(player.getUUID(), false));
-                            ascendant_arcana$setShieldBashStatus(false);
-                        } else {
-                            NetworkManager.sendToServer(new ServerboundShieldBashPacket(false));
+                            ascendant_arcana$stopShieldBash();
                         }
                         doBreak = true;
-                        if (!player.level().isClientSide()) {
-                            player.getUseItem().hurtAndBreak(2, player, player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-                        }
+                        player.getUseItem().hurtAndBreak(2, player, player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                     }
                     if (doBreak) {
-                        if (!player.level().isClientSide()) {
-                            player.level().playSound(null, player.position().x, player.position().y, player.position().z, AArcanaSoundEvents.SHIELD_BASH_HIT.get(), SoundSource.PLAYERS, 1f, 1f);
-                        }
+                        player.level().playSound(null, player.position().x, player.position().y, player.position().z, AArcanaSoundEvents.SHIELD_BASH_HIT.get(), SoundSource.PLAYERS, 1f, 1f);
                         break;
                     }
                 }
-                player.move(MoverType.SELF, ascendant_arcana$shieldBashDirection.scale(stepLength));
-                player.hasImpulse = true;
+                Vec3 movement = ascendant_arcana$shieldBashDirection.scale(stepLength);
+                player.setDeltaMovement(movement.x, player.getDeltaMovement().y, movement.z);
+                player.hurtMarked = true;
                 ascendant_arcana$shieldBashTicks--;
                 if (ascendant_arcana$shieldBashTicks == 0) {
                     if (player.level() instanceof ServerLevel serverLevel) {
                         NetworkManager.sendToPlayers(serverLevel.players(), new ClientboundShieldBashPacket(player.getUUID(), false));
-                        ascendant_arcana$setShieldBashStatus(false);
-                    } else {
-                        NetworkManager.sendToServer(new ServerboundShieldBashPacket(false));
+                        ascendant_arcana$stopShieldBash();
                     }
                 }
             }
@@ -246,23 +240,37 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
     }
 
     @Override
-    public void ascendant_arcana$setShieldBashStatus(boolean status) {
-        if (ascendant_arcana$shieldBashing == status) return;
+    public void ascendant_arcana$startShieldBash(float distance, float knockback) {
+        if (ascendant_arcana$shieldBashing) return;
         Player player = (Player)(Object)this;
-        ascendant_arcana$shieldBashing = status;
-        if (ascendant_arcana$shieldBashing) {
-            if (!(player.getUseItem().getItem() instanceof ShieldItem)) {
-                ascendant_arcana$shieldBashing = false;
-                return;
-            }
-            float shieldBashDistance = AArcanaEnchantmentHelper.processEffect(player.getUseItem(), EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.BASHING_DISTANCE.get());
-            ascendant_arcana$shieldBashTicks = 1 + (shieldBashDistance < 3 ? Mth.floor(shieldBashDistance) * 2 : 5);
-            ascendant_arcana$shieldBashDirection = player.getLookAngle().with(Direction.Axis.Y, 0).normalize();
-            if (!player.level().isClientSide()) {
-                player.level().playSound(null, player, AArcanaSoundEvents.SHIELD_BASH_START.get(), SoundSource.PLAYERS, 1f, 2f);
-                player.getUseItem().hurtAndBreak(3, player, player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-            }
-        } else {
+        ascendant_arcana$shieldBashing = true;
+        if (!(player.getUseItem().getItem() instanceof ShieldItem)) {
+            ascendant_arcana$shieldBashing = false;
+            return;
+        }
+        ascendant_arcana$shieldBashTicks = 1 + (distance < 3 ? Mth.floor(distance) * 2 : 5);
+        ascendant_arcana$shieldBashDirection = player.getLookAngle().with(Direction.Axis.Y, 0).normalize();
+        ascendant_arcana$shieldBashKnockback = knockback;
+        ascendant_arcana$shieldBashDistance = distance;
+        if (!player.level().isClientSide()) {
+            player.level().playSound(null, player, AArcanaSoundEvents.SHIELD_BASH_START.get(), SoundSource.PLAYERS, 1f, 2f);
+            player.getUseItem().hurtAndBreak(3, player, player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+        }
+    }
+
+    @Override
+    public void ascendant_arcana$startShieldBash() {
+        // This should never be called by the server
+        if (ascendant_arcana$shieldBashing) return;
+        ascendant_arcana$shieldBashing = true;
+    }
+
+    @Override
+    public void ascendant_arcana$stopShieldBash() {
+        if (!ascendant_arcana$shieldBashing) return;
+        Player player = (Player)(Object)this;
+        ascendant_arcana$shieldBashing = false;
+        if (!player.level().isClientSide()) {
             player.getCooldowns().addCooldown(Items.SHIELD, 400);
             player.stopUsingItem();
             if (ascendant_arcana$shieldBashTicks != 0) {

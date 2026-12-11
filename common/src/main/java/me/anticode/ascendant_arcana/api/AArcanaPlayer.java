@@ -3,7 +3,11 @@ package me.anticode.ascendant_arcana.api;
 import net.minecraft.world.phys.Vec3;
 
 public interface AArcanaPlayer {
-    void ascendant_arcana$setShieldBashStatus(boolean status);
+    void ascendant_arcana$startShieldBash(float distance, float knockback);
+
+    void ascendant_arcana$startShieldBash();
+
+    void ascendant_arcana$stopShieldBash();
 
     boolean ascendant_arcana$getShieldBashStatus();
 

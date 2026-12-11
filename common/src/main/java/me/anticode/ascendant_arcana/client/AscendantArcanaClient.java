@@ -73,7 +73,8 @@ public class AscendantArcanaClient {
             Player player = context.getPlayer().level().getPlayerByUUID(packet.playerId());
             if (player == null) return;
             AArcanaPlayer aPlayer = (AArcanaPlayer) player;
-            aPlayer.ascendant_arcana$setShieldBashStatus(packet.status());
+            if (packet.status()) aPlayer.ascendant_arcana$startShieldBash();
+            else aPlayer.ascendant_arcana$stopShieldBash();
         });
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, RelicRegistrySync.TYPE, RelicRegistrySync.CODEC, (packet, context) -> {
             RelicRegistry.fromNetwork(packet);

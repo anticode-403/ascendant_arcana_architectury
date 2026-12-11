@@ -6,7 +6,6 @@ import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import dev.architectury.utils.Env;
-import me.anticode.ascendant_arcana.api.AArcanaPlayer;
 import me.anticode.ascendant_arcana.config.*;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
@@ -20,12 +19,14 @@ import me.shedaniel.autoconfig.serializer.PartitioningSerializer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,6 +73,7 @@ public final class AscendantArcana {
             NetworkManager.registerS2CPayloadType(RelicRegistrySync.TYPE, RelicRegistrySync.CODEC);
             NetworkManager.registerS2CPayloadType(ChargingSync.TYPE, ChargingSync.CODEC);
             NetworkManager.registerS2CPayloadType(ClientboundWhirlwindSync.TYPE, ClientboundWhirlwindSync.CODEC);
+            NetworkManager.registerS2CPayloadType(ServerboundAttackReplacementPacket.TYPE, ServerboundAttackReplacementPacket.CODEC);
         }
 
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, EnchantingScreenRemoveRecipe.TYPE, EnchantingScreenRemoveRecipe.CODEC, (packet, packetContext) -> {
@@ -89,15 +91,6 @@ public final class AscendantArcana {
             screenHandler.recipeHolder = (RecipeHolder<EnchantmentRecipe>) player.level().getRecipeManager().byKey(packet.recipe()).get();
         });
 
-        NetworkManager.registerReceiver(NetworkManager.Side.C2S, ServerboundShieldBashPacket.TYPE, ServerboundShieldBashPacket.CODEC, (packet, packetContext) -> {
-            Player player = packetContext.getPlayer();
-            if (!player.isUsingItem()) return;
-            AArcanaPlayer aPlayer = (AArcanaPlayer) player;
-            aPlayer.ascendant_arcana$setShieldBashStatus(packet.status());
-            ServerLevel serverLevel = (ServerLevel) packetContext.getPlayer().level();
-            NetworkManager.sendToPlayers(serverLevel.players(), new ClientboundShieldBashPacket(player.getUUID(), packet.status()));
-        });
-
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, ServerboundWhirlwindSync.TYPE, ServerboundWhirlwindSync.CODEC, (packet, packetContext) -> {
             Player player = packetContext.getPlayer();
             if (player == null) return;
@@ -111,6 +104,15 @@ public final class AscendantArcana {
             Entity attacker = serverLevel.getEntity(packet.attacker());
             Entity indirectEntity = serverLevel.getEntity(packet.indirectEntity());
             AArcanaEnchantmentHelper.joltTargets(livingEntity, attacker, indirectEntity, packet.chainLength());
+        });
+
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, ServerboundAttackReplacementPacket.TYPE, ServerboundAttackReplacementPacket.CODEC, (packet, packetContext) -> {
+            ServerPlayer player = (ServerPlayer) packetContext.getPlayer();
+            AArcanaEnchantmentHelper.processEffectType(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get(), (conditional, level, itemStack, slot) -> {
+                if (!conditional.whileUsingOnly() || player.isUsingItem()) {
+                    conditional.effect().apply((ServerLevel) player.level(), level, new EnchantedItemInUse(itemStack, slot, player), player, player.position());
+                }
+            });
         });
     }
 

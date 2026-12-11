@@ -40,6 +40,7 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<MapCodec<WhirlpoolEffect>> WHIRLPOOL_EFFECT = register("whirlpool", WhirlpoolEffect.CODEC);
     public static final RegistrySupplier<MapCodec<TeleportToTargetEffect>> TELEPORT_EFFECT = register("teleport_to_target", TeleportToTargetEffect.CODEC);
     public static final RegistrySupplier<MapCodec<HealEffect>> HEAL_EFFECT = register("heal", HealEffect.CODEC);
+    public static final RegistrySupplier<MapCodec<ShieldBashEffect>> SHIELD_BASH_EFFECT = register("shield_bash", ShieldBashEffect.CODEC);
 
     public static final RegistrySupplier<DataComponentType<List<DamageTakenConditionalEffect<EnchantmentEntityEffect>>>> DAMAGE_TAKEN = register("damage_taken", (builder) -> builder.persistent(DamageTakenConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     public static final RegistrySupplier<DataComponentType<List<TargetedConditionalEffect<EnchantmentEntityEffect>>>> PERFECT_HIT = register("perfect_hit", (builder) -> builder.persistent(TargetedConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
@@ -56,8 +57,6 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> PROJECTILES_PER_SHOT = register("projectiles_per_shot", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> PROJECTILE_DAMAGE_MULTIPLIER = register("projectile_damage_multiplier", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> LAUNCHING_CHARGE = register("launching_charge", (builder) -> builder.persistent(LevelBasedValue.CODEC));
-    public static final RegistrySupplier<DataComponentType<LevelBasedValue>> BASHING_KNOCKBACK = register("bashing_knockback", (builder) -> builder.persistent(LevelBasedValue.CODEC));
-    public static final RegistrySupplier<DataComponentType<LevelBasedValue>> BASHING_DISTANCE = register("bashing_distance", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> RICOCHET = register("ricochet", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> BLAZEBOLT_LENGTH = register("blazebolt_length", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> STOPPING_POWER = register("stopping_power", (builder) -> builder.persistent(LevelBasedValue.CODEC));
