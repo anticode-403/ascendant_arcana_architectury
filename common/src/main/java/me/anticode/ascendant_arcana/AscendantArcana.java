@@ -37,9 +37,10 @@ public final class AscendantArcana {
     public static ClientConfig clientConfig;
 
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(MOD_ID, Registries.CREATIVE_MODE_TAB);
-    public static final RegistrySupplier<CreativeModeTab> ASCENDANT_ARCANA_TAB = TABS.register("ascendant_arcana", () -> CreativeTabRegistry.create(
-            Component.translatable("category.ascendant_arcana"),
-            () -> new ItemStack(AArcanaBlocks.COPPER_ENCHANTING_TABLE.get())
+    public static final RegistrySupplier<CreativeModeTab> ASCENDANT_ARCANA_TAB = TABS.register("ascendant_arcana", () -> CreativeTabRegistry.create(builder -> builder
+            .title(Component.translatable("category.ascendant_arcana"))
+            .icon(() -> new ItemStack(AArcanaBlocks.COPPER_ENCHANTING_TABLE.get()))
+            .displayItems((parameters, output) -> RelicRegistry.createCreativeTab(output))
     ));
 
     public static void initialize() {
@@ -62,7 +63,6 @@ public final class AscendantArcana {
         AArcanaSoundEvents.initialize();
         AArcanaParticles.initialize();
         ServerConfigFingerprint.initialize();
-        RelicRegistry.createCreativeTab();
         TABS.register();
 
         if (Platform.getEnvironment() == Env.SERVER) {

@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
 import java.io.InputStreamReader;
@@ -40,16 +41,14 @@ public class RelicRegistry {
         return entry.map(Map.Entry::getKey).orElse(null);
     }
 
-    public static void createCreativeTab() {
-        CreativeTabRegistry.modify(AscendantArcana.ASCENDANT_ARCANA_TAB, (flags, output, permissions) -> {
-            for (RelicEntry relicType : registrations.values()) {
-                for (int strength = 1; strength <= 5; strength++) {
-                    ItemStack relic = new ItemStack(AArcanaItems.RELIC.get());
-                    RelicItem.writeRelicData(relic, relicType, strength);
-                    output.accept(relic);
-                }
+    public static void createCreativeTab(CreativeModeTab.Output output) {
+        for (RelicEntry relicType : registrations.values()) {
+            for (int strength = 1; strength <= 5; strength++) {
+                ItemStack relic = new ItemStack(AArcanaItems.RELIC.get());
+                RelicItem.writeRelicData(relic, relicType, strength);
+                output.accept(relic);
             }
-        });
+        }
     }
 
     public static void loadRelics(ResourceManager resourceManager) {
