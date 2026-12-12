@@ -229,7 +229,7 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
             ItemStack stack = player.getUseItem();
 
             if (!stack.isEmpty()) {
-                player.getCooldowns().addCooldown(stack.getItem(), 60);
+                player.getCooldowns().addCooldown(stack.getItem(), 20);
             }
         }
 
