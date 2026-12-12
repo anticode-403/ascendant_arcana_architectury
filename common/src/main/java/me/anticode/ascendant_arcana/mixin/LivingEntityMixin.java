@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import it.unimi.dsi.fastutil.Pair;
 import me.anticode.ascendant_arcana.api.CrossbowUserAccess;
 import me.anticode.ascendant_arcana.enchantment.conditional.ReplaceUseActionConditionalEffect;
 import me.anticode.ascendant_arcana.init.*;
@@ -96,11 +97,11 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
 
         ItemStack stack = entity.getUseItem();
 
-        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
-            ascendant_arcana$replacementUse = action;
-            ascendant_arcana$replacementUseStack = stack;
-            ascendant_arcana$replacementUseHand = hand;
-        });
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
+        ascendant_arcana$replacementUse = enchant.left();
+        ascendant_arcana$replacementUseStack = stack;
+        ascendant_arcana$replacementUseHand = hand;
     }
 
     @Inject(method = "stopUsingItem", at = @At("HEAD"))
@@ -113,13 +114,13 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
         ascendant_arcana$replacementUse = null;
         ascendant_arcana$replacementUseStack = ItemStack.EMPTY;
         ascendant_arcana$replacementUseHand = null;
-        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
-            if (!livingEntity.level().isClientSide()) {
-                for (EnchantmentEntityEffect effect : action.stopUsing()) {
-                    effect.apply((ServerLevel) livingEntity.level(), enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
-                }
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
+        if (!livingEntity.level().isClientSide()) {
+            for (EnchantmentEntityEffect effect : enchant.left().stopUsing()) {
+                effect.apply((ServerLevel) livingEntity.level(), enchant.right(), new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
             }
-        });
+        }
     }
 
     @Inject(method = "updateUsingItem", at = @At("HEAD"), cancellable = true)
@@ -128,12 +129,12 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
 
         if (ascendant_arcana$replacementUse == null) return;
 
-        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
-            if (!ascendant_arcana$replacementUse.equals(action)) {
-                ci.cancel();
-                livingEntity.stopUsingItem();
-            }
-        });
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
+        if (!ascendant_arcana$replacementUse.equals(enchant.left())) {
+            ci.cancel();
+            livingEntity.stopUsingItem();
+        }
     }
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))

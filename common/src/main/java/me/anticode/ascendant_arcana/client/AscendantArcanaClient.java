@@ -116,6 +116,8 @@ public class AscendantArcanaClient {
         EntityRendererRegistry.register(AArcanaEntities.LENSING_ENTITY, LensingEntityRenderer::new);
         EntityRendererRegistry.register(AArcanaEntities.COIN_ENTITY, CoinEntityRenderer::new);
 
+        AArcanaUseAnimations.initialize();
+
         ClientTickEvent.CLIENT_POST.register(LensingSoundHandler::tick);
 
         ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "damage_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.DAMAGE) ? 1 : 0));

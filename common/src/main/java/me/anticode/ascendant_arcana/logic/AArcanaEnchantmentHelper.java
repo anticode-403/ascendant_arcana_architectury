@@ -22,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -51,13 +50,13 @@ public class AArcanaEnchantmentHelper {
         else return stack.get(DataComponents.ENCHANTMENTS);
     }
 
-    public static <T> T getItemEffect(ItemStack stack, EquipmentSlot slot, DataComponentType<T> effectGroup) {
+    public static <T> Pair<T, Integer> getItemEffect(ItemStack stack, EquipmentSlot slot, DataComponentType<T> effectGroup) {
         ItemEnchantments enchantments = stack.getEnchantments();
         if (!enchantments.isEmpty()) {
             for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
                 Enchantment enchantment = entry.getKey().value();
                 T effect = enchantment.effects().get(effectGroup);
-                if (effect != null && enchantment.matchingSlot(slot)) return effect;
+                if (effect != null && enchantment.matchingSlot(slot)) return Pair.of(effect, entry.getIntValue());
             }
         }
         return null;
@@ -87,28 +86,25 @@ public class AArcanaEnchantmentHelper {
         return effects;
     }
 
-    public static <T> T getEffect(LivingEntity livingEntity, DataComponentType<T> effectGroup) {
+    public static <T> Pair<T, Integer> getEffect(LivingEntity livingEntity, DataComponentType<T> effectGroup) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = livingEntity.getItemBySlot(slot);
             if (stack.isEmpty()) continue;
-            T itemEffect = getItemEffect(stack, slot, effectGroup);
+            Pair<T, Integer> itemEffect = getItemEffect(stack, slot, effectGroup);
             if (itemEffect != null) return itemEffect;
         }
         return null;
     }
 
     public static float processEffect(ItemStack stack, EquipmentSlot slot, DataComponentType<LevelBasedValue> effectGroup) {
-        LevelBasedValue itemEffect = getItemEffect(stack, slot, effectGroup);
         float total = 0;
-        if (itemEffect != null) {
-            ItemEnchantments enchantments = stack.getEnchantments();
-            if (!enchantments.isEmpty()) {
-                for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
-                    Enchantment enchantment = entry.getKey().value();
-                    LevelBasedValue effect = enchantment.effects().get(effectGroup);
-                    if (effect != null && enchantment.matchingSlot(slot)) {
-                        total += effect.calculate(entry.getIntValue());
-                    }
+        ItemEnchantments enchantments = stack.getEnchantments();
+        if (!enchantments.isEmpty()) {
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+                Enchantment enchantment = entry.getKey().value();
+                LevelBasedValue effect = enchantment.effects().get(effectGroup);
+                if (effect != null && enchantment.matchingSlot(slot)) {
+                    total += effect.calculate(entry.getIntValue());
                 }
             }
         }
@@ -366,9 +362,9 @@ public class AArcanaEnchantmentHelper {
     }
 
     public static Predicate<ItemStack> getAmmoItems(ItemStack weapon) {
-        Ingredient ammo = getItemEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_AMMO_TYPE.get());
+        Pair<Ingredient, Integer> ammo = getItemEffect(weapon, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_AMMO_TYPE.get());
         if (ammo == null) return ((ProjectileWeaponItem) weapon.getItem()).getAllSupportedProjectiles();
-        return ammo;
+        return ammo.left();
     }
 
     public static float modifyDamageTaken(LivingEntity livingEntity, DamageSource source, float damage) {

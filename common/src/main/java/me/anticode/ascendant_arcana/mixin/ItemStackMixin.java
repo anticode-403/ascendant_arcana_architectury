@@ -1,7 +1,9 @@
 package me.anticode.ascendant_arcana.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import it.unimi.dsi.fastutil.Pair;
 import me.anticode.ascendant_arcana.AscendantArcana;
+import me.anticode.ascendant_arcana.enchantment.conditional.ReplaceUseActionConditionalEffect;
 import me.anticode.ascendant_arcana.init.AArcanaDataComponents;
 import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
@@ -47,78 +49,98 @@ public abstract class ItemStackMixin {
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
     private void replaceUseActions(Level level, Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
         ItemStack stack = (ItemStack)(Object)this;
-        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
-            if (player.isUsingItem() || player.getCooldowns().isOnCooldown(getItem())) {
-                cir.setReturnValue(InteractionResultHolder.consume(stack));
-                return;
-            }
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
 
-            if (action.useDuration().calculate(enchantLevel) > 0) {
-                player.startUsingItem(interactionHand);
-                cir.setReturnValue(player.isUsingItem() ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack));
-            } else {
-                cir.setReturnValue(InteractionResultHolder.sidedSuccess(stack, level.isClientSide()));
+        ReplaceUseActionConditionalEffect<EnchantmentEntityEffect> action = enchant.left();
+        int enchantLevel = enchant.right();
+
+        if (player.isUsingItem() || player.getCooldowns().isOnCooldown(getItem())) {
+            cir.setReturnValue(InteractionResultHolder.fail(stack));
+            return;
+        }
+
+        if (action.useDuration().calculate(enchantLevel) > 0) {
+            player.startUsingItem(interactionHand);
+            cir.setReturnValue(InteractionResultHolder.consume(stack));
+        } else {
+            cir.setReturnValue(InteractionResultHolder.sidedSuccess(stack, level.isClientSide()));
+        }
+        if (!level.isClientSide()) {
+            for (EnchantmentEntityEffect effect : action.startUsing()) {
+                effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, player), player, player.position());
             }
-            if (!level.isClientSide()) {
-                for (EnchantmentEntityEffect effect : action.startUsing()) {
-                    effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, player), player, player.position());
-                }
-            }
-        });
+        }
     }
 
     @Inject(method = "getUseDuration", at = @At("HEAD"), cancellable = true)
     private void replaceUseDuration(LivingEntity livingEntity, CallbackInfoReturnable<Integer> cir) {
         ItemStack stack = (ItemStack)(Object)this;
-        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
-            cir.setReturnValue(Math.clamp(Mth.floor(action.useDuration().calculate(enchantLevel)), 0, 72000));
-        });
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
+        cir.setReturnValue(Math.clamp(Mth.floor(enchant.left().useDuration().calculate(enchant.right())), 0, 72000));
     }
 
     @Inject(method = "onUseTick", at = @At("HEAD"), cancellable = true)
     private void replaceUseTick(Level level, LivingEntity livingEntity, int i, CallbackInfo ci) {
         ItemStack stack = (ItemStack)(Object)this;
-        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
-            if (!ci.isCancelled()) ci.cancel();
-            if (!level.isClientSide()) {
-                for (EnchantmentEntityEffect effect : action.useTick()) {
-                    effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
-                }
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
+        if (!ci.isCancelled()) ci.cancel();
+        if (!level.isClientSide()) {
+            for (EnchantmentEntityEffect effect : enchant.left().useTick()) {
+                effect.apply((ServerLevel) level, enchant.right(), new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
             }
-        });
+        }
     }
 
     @Inject(method = "releaseUsing", at = @At("HEAD"), cancellable = true)
     private void replaceReleaseUsing(Level level, LivingEntity livingEntity, int i, CallbackInfo ci) {
         ItemStack stack = (ItemStack)(Object)this;
-        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
-            if (!ci.isCancelled()) ci.cancel();
-            if (!level.isClientSide()) {
-                for (EnchantmentEntityEffect effect : action.releaseUsing()) {
-                    effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
-                }
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
+        if (!ci.isCancelled()) ci.cancel();
+        if (!level.isClientSide()) {
+            for (EnchantmentEntityEffect effect : enchant.left().releaseUsing()) {
+                effect.apply((ServerLevel) level, enchant.right(), new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
             }
-        });
+        }
     }
 
     @Inject(method = "finishUsingItem", at = @At("HEAD"), cancellable = true)
     private void replaceFinishUsing(Level level, LivingEntity livingEntity, CallbackInfoReturnable<ItemStack> cir) {
         ItemStack stack = (ItemStack)(Object)this;
-        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
-            if (!cir.isCancelled()) cir.setReturnValue(stack);
-            if (!level.isClientSide()) {
-                for (EnchantmentEntityEffect effect : action.finishUsing()) {
-                    effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
-                }
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
+        if (!cir.isCancelled()) cir.setReturnValue(stack);
+        if (!level.isClientSide()) {
+            for (EnchantmentEntityEffect effect : enchant.left().finishUsing()) {
+                effect.apply((ServerLevel) level, enchant.right(), new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
             }
-        });
+        }
     }
 
     @Inject(method = "useOnRelease", at = @At("HEAD"), cancellable = true)
     private void replaceUseOnRelease(CallbackInfoReturnable<Boolean> cir) {
-        if (!AArcanaEnchantmentHelper.getItemEffects((ItemStack)(Object)this, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get()).isEmpty()) {
+        if (AArcanaEnchantmentHelper.getItemEffect((ItemStack)(Object)this, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get()) != null) {
             cir.setReturnValue(false);
         }
+    }
+
+    @Inject(method = "getUseAnimation", at = @At("HEAD"), cancellable = true)
+    private void replaceUseAnimation(CallbackInfoReturnable<UseAnim> cir) {
+        ItemStack stack = (ItemStack)(Object)this;
+        Pair<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>, Integer> enchant = AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get());
+        if (enchant == null) return;
+        ReplaceUseActionConditionalEffect<EnchantmentEntityEffect> action = enchant.left();
+        if (action.useAnim().isEmpty()) cir.setReturnValue(UseAnim.NONE);
+        else if (action.useAnim().get().getNamespace().equals("minecraft")) {
+            try {
+                cir.setReturnValue(UseAnim.valueOf(action.useAnim().get().getPath().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                cir.setReturnValue(UseAnim.NONE);
+            }
+        } else cir.setReturnValue(UseAnim.NONE);
     }
 
     @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))

@@ -10,6 +10,7 @@
     "GuiMixin",
     "HorseRendererMixin",
     "HumanoidArmorLayerMixin",
+    "HumanoidModelMixin",
     "ItemInHandRendererMixin",
     "ItemPropertiesMixin",
     "LivingEntityAccessor",
