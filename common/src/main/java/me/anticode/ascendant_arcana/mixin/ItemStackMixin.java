@@ -49,9 +49,7 @@ public abstract class ItemStackMixin {
 
     @ModifyReturnValue(method = "getMaxDamage", at = @At("RETURN"))
     private int implementDurabilityRelic(int maxDamage) {
-        return Mth.floor(
-                RelicHelper.applyAllRelicsOfType(RelicTypes.DURABILITY, maxDamage, (ItemStack)(Object)this)
-        );
+        return Mth.floor(RelicHelper.applyAllRelicsOfType(RelicTypes.DURABILITY, maxDamage, (ItemStack)(Object)this));
     }
 
     @Inject(method = "getTooltipLines", at = @At(value = "RETURN"))
