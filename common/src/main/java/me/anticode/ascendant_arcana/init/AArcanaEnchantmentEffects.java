@@ -42,6 +42,7 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<MapCodec<TeleportToTargetEffect>> TELEPORT_EFFECT = register("teleport_to_target", TeleportToTargetEffect.CODEC);
     public static final RegistrySupplier<MapCodec<HealEffect>> HEAL_EFFECT = register("heal", HealEffect.CODEC);
     public static final RegistrySupplier<MapCodec<ShieldBashEffect>> SHIELD_BASH_EFFECT = register("shield_bash", ShieldBashEffect.CODEC);
+    public static final RegistrySupplier<MapCodec<ApplyItemCooldown>> ITEM_COOLDOWN_EFFECT = register("item_cooldown", ApplyItemCooldown.CODEC);
 
     public static final RegistrySupplier<DataComponentType<List<DamageTakenConditionalEffect<EnchantmentEntityEffect>>>> DAMAGE_TAKEN = register("damage_taken", (builder) -> builder.persistent(DamageTakenConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     public static final RegistrySupplier<DataComponentType<List<TargetedConditionalEffect<EnchantmentEntityEffect>>>> PERFECT_HIT = register("perfect_hit", (builder) -> builder.persistent(TargetedConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
@@ -83,7 +84,6 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<Unit>> DEFLECT = register("deflect", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> TRIDENT_STICK_ON_HIT = register("trident_stick_on_hit", (builder) -> builder.persistent(Unit.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> SONIC_BLAST = register("sonic_blast", (builder) -> builder.persistent(Unit.CODEC));
-    public static final RegistrySupplier<DataComponentType<Unit>> CLEANSE = register("cleanse", (builder) -> builder.persistent(Unit.CODEC));
 
 
     public static <T extends EnchantmentEntityEffect> RegistrySupplier<MapCodec<T>> register(String id, MapCodec<T> codec) {

@@ -27,6 +27,7 @@ public class AArcanaSoundEvents {
     public static final RegistrySupplier<SoundEvent> LENSING_BEAM = register("lensing_beam");
     public static final RegistrySupplier<SoundEvent> LENSING_COOLDOWN = register("lensing_cooldown");
     public static final RegistrySupplier<SoundEvent> LENSING_STOP = register("lensing_stop");
+    public static final RegistrySupplier<SoundEvent> CLEANSE = register("cleanse");
 
     public static RegistrySupplier<SoundEvent> register(String id) {
         return SOUND_EVENTS.register(id, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.tryBuild(AscendantArcana.MOD_ID, id)));

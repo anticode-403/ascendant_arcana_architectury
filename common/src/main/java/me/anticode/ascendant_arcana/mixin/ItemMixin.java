@@ -35,19 +35,7 @@ public class ItemMixin {
         if (!(user instanceof Player player)) return;
         int usageTicks = 72000 - remainingUseTicks;
         if ((Object) this instanceof ShieldItem) {
-            if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.CLEANSE.get()) != null) {
-                if (usageTicks >= 20 && !user.getActiveEffects().isEmpty()) {
-                    boolean cleanse = false;
-                    for (MobEffectInstance statusEffect : user.getActiveEffects()) {
-                        if (!statusEffect.getEffect().value().isBeneficial()) cleanse = true;
-                    }
-                    if (!cleanse) return;
-                    user.removeAllEffects();
-                    player.stopUsingItem();
-                    player.getCooldowns().addCooldown(stack.getItem(), 200);
-                    level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, player.getSoundSource(), 0.7F, 2);
-                }
-            } else if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.SONIC_BLAST.get()) != null) {
+            if (AArcanaEnchantmentHelper.getItemEffect(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.SONIC_BLAST.get()) != null) {
                 if (usageTicks == 20) {
                     level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, player.getSoundSource(), 2F, 0.8F);
                 } else if (usageTicks >= 54) {

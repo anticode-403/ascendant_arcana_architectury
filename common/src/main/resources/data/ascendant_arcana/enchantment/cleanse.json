@@ -19,6 +19,28 @@
     "hand"
   ],
   "effects": {
-    "ascendant_arcana:cleanse": {}
+    "ascendant_arcana:replace_attack": [
+      {
+        "while_using_only": true,
+        "effect": {
+          "type": "minecraft:all_of",
+          "effects": [
+            {
+              "type": "ascendant_arcana:cleanse_mob_effect"
+            },
+            {
+              "type": "minecraft:play_sound",
+              "sound": "ascendant_arcana:cleanse",
+              "volume": 1,
+              "pitch": 1
+            },
+            {
+              "type": "ascendant_arcana:item_cooldown",
+              "cooldown": 200
+            }
+          ]
+        }
+      }
+    ]
   }
 }
