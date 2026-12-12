@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.anticode.ascendant_arcana.api.CrossbowUserAccess;
+import me.anticode.ascendant_arcana.enchantment.conditional.ReplaceUseActionConditionalEffect;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
@@ -13,10 +14,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
@@ -27,6 +30,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -72,6 +77,64 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
 
     @Unique
     private static final EntityDataAccessor<Integer> CROSSBOW_USE_ID = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
+
+    @Unique
+    private ReplaceUseActionConditionalEffect<EnchantmentEntityEffect> ascendant_arcana$replacementUse;
+
+    @Unique
+    private ItemStack ascendant_arcana$replacementUseStack = ItemStack.EMPTY;
+
+    @Unique
+    private InteractionHand ascendant_arcana$replacementUseHand;
+
+
+    @Inject(method = "startUsingItem", at = @At("RETURN"))
+    private void startReplacementUse(InteractionHand hand, CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity)(Object)this;
+
+        if (entity.level().isClientSide() || !entity.isUsingItem() || entity.getUsedItemHand() != hand || ascendant_arcana$replacementUse != null) return;
+
+        ItemStack stack = entity.getUseItem();
+
+        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
+            ascendant_arcana$replacementUse = action;
+            ascendant_arcana$replacementUseStack = stack;
+            ascendant_arcana$replacementUseHand = hand;
+        });
+    }
+
+    @Inject(method = "stopUsingItem", at = @At("HEAD"))
+    private void stopReplacementUse(CallbackInfo ci) {
+        LivingEntity livingEntity = (LivingEntity)(Object)this;
+
+        if (ascendant_arcana$replacementUse == null) return;
+        ItemStack stack = ascendant_arcana$replacementUseStack;
+
+        ascendant_arcana$replacementUse = null;
+        ascendant_arcana$replacementUseStack = ItemStack.EMPTY;
+        ascendant_arcana$replacementUseHand = null;
+        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
+            if (!livingEntity.level().isClientSide()) {
+                for (EnchantmentEntityEffect effect : action.stopUsing()) {
+                    effect.apply((ServerLevel) livingEntity.level(), enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
+                }
+            }
+        });
+    }
+
+    @Inject(method = "updateUsingItem", at = @At("HEAD"), cancellable = true)
+    private void validateReplacementUse(ItemStack stack, CallbackInfo ci) {
+        LivingEntity livingEntity = (LivingEntity)(Object)this;
+
+        if (ascendant_arcana$replacementUse == null) return;
+
+        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
+            if (!ascendant_arcana$replacementUse.equals(action)) {
+                ci.cancel();
+                livingEntity.stopUsingItem();
+            }
+        });
+    }
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void ascendant_arcana$defineCrossbowData(SynchedEntityData.Builder builder, CallbackInfo ci) {

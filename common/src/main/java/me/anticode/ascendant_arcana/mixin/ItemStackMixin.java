@@ -3,6 +3,7 @@ package me.anticode.ascendant_arcana.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.init.AArcanaDataComponents;
+import me.anticode.ascendant_arcana.init.AArcanaEnchantmentEffects;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicContents;
@@ -11,17 +12,26 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
@@ -33,6 +43,83 @@ public abstract class ItemStackMixin {
 
     @Shadow
     public abstract boolean is(Item item);
+
+    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
+    private void replaceUseActions(Level level, Player player, InteractionHand interactionHand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+        ItemStack stack = (ItemStack)(Object)this;
+        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
+            if (player.isUsingItem() || player.getCooldowns().isOnCooldown(getItem())) {
+                cir.setReturnValue(InteractionResultHolder.consume(stack));
+                return;
+            }
+
+            if (action.useDuration().calculate(enchantLevel) > 0) {
+                player.startUsingItem(interactionHand);
+                cir.setReturnValue(player.isUsingItem() ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack));
+            } else {
+                cir.setReturnValue(InteractionResultHolder.sidedSuccess(stack, level.isClientSide()));
+            }
+            if (!level.isClientSide()) {
+                for (EnchantmentEntityEffect effect : action.startUsing()) {
+                    effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, player), player, player.position());
+                }
+            }
+        });
+    }
+
+    @Inject(method = "getUseDuration", at = @At("HEAD"), cancellable = true)
+    private void replaceUseDuration(LivingEntity livingEntity, CallbackInfoReturnable<Integer> cir) {
+        ItemStack stack = (ItemStack)(Object)this;
+        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
+            cir.setReturnValue(Math.clamp(Mth.floor(action.useDuration().calculate(enchantLevel)), 0, 72000));
+        });
+    }
+
+    @Inject(method = "onUseTick", at = @At("HEAD"), cancellable = true)
+    private void replaceUseTick(Level level, LivingEntity livingEntity, int i, CallbackInfo ci) {
+        ItemStack stack = (ItemStack)(Object)this;
+        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
+            if (!ci.isCancelled()) ci.cancel();
+            if (!level.isClientSide()) {
+                for (EnchantmentEntityEffect effect : action.useTick()) {
+                    effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
+                }
+            }
+        });
+    }
+
+    @Inject(method = "releaseUsing", at = @At("HEAD"), cancellable = true)
+    private void replaceReleaseUsing(Level level, LivingEntity livingEntity, int i, CallbackInfo ci) {
+        ItemStack stack = (ItemStack)(Object)this;
+        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
+            if (!ci.isCancelled()) ci.cancel();
+            if (!level.isClientSide()) {
+                for (EnchantmentEntityEffect effect : action.releaseUsing()) {
+                    effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
+                }
+            }
+        });
+    }
+
+    @Inject(method = "finishUsingItem", at = @At("HEAD"), cancellable = true)
+    private void replaceFinishUsing(Level level, LivingEntity livingEntity, CallbackInfoReturnable<ItemStack> cir) {
+        ItemStack stack = (ItemStack)(Object)this;
+        AArcanaEnchantmentHelper.processEffectType(stack, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get(), (action, enchantLevel) -> {
+            if (!cir.isCancelled()) cir.setReturnValue(stack);
+            if (!level.isClientSide()) {
+                for (EnchantmentEntityEffect effect : action.finishUsing()) {
+                    effect.apply((ServerLevel) level, enchantLevel, new EnchantedItemInUse(stack, EquipmentSlot.MAINHAND, livingEntity), livingEntity, livingEntity.position());
+                }
+            }
+        });
+    }
+
+    @Inject(method = "useOnRelease", at = @At("HEAD"), cancellable = true)
+    private void replaceUseOnRelease(CallbackInfoReturnable<Boolean> cir) {
+        if (!AArcanaEnchantmentHelper.getItemEffects((ItemStack)(Object)this, EquipmentSlot.MAINHAND, AArcanaEnchantmentEffects.REPLACE_USE.get()).isEmpty()) {
+            cir.setReturnValue(false);
+        }
+    }
 
     @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
     private float modifyBaseMiningSpeed(float original) {
