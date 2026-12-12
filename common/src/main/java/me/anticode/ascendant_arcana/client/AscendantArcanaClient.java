@@ -1,6 +1,8 @@
 package me.anticode.ascendant_arcana.client;
 
+import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientTickEvent;
+import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.client.level.entity.EntityModelLayerRegistry;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
@@ -10,8 +12,10 @@ import me.anticode.ascendant_arcana.api.AArcanaPlayer;
 import me.anticode.ascendant_arcana.client.model.entity.GlacioclasmModel;
 import me.anticode.ascendant_arcana.client.model.entity.LightningTurretModel;
 import me.anticode.ascendant_arcana.client.model.entity.WhirlpoolModel;
+import me.anticode.ascendant_arcana.client.render.anim.AArcanaUseAnimations;
 import me.anticode.ascendant_arcana.client.render.entity.*;
 import me.anticode.ascendant_arcana.client.sound.LensingSoundHandler;
+import me.anticode.ascendant_arcana.entity.CoinEntity;
 import me.anticode.ascendant_arcana.init.AArcanaEntities;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.api.EnchantedTrident;
@@ -21,8 +25,10 @@ import me.anticode.ascendant_arcana.networking.*;
 import me.anticode.ascendant_arcana.relics.RelicRegistry;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import me.anticode.ascendant_arcana.screenhandler.AArcanaEnchantingMenu;
+import me.anticode.ascendant_arcana.sound.CoinSoundInstance;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -90,6 +96,14 @@ public class AscendantArcanaClient {
             AArcanaPlayer aPlayer = (AArcanaPlayer) player;
             aPlayer.ascendant_arcana$setWhirlwindCharge(packet.charging());
             aPlayer.ascendant_arcana$setWhirlwinding(packet.whirlwinding());
+        });
+
+        EntityEvent.ADD.register((entity, level) -> {
+            if (level.isClientSide() && entity instanceof CoinEntity coin) {
+                Minecraft.getInstance().getSoundManager().play(new CoinSoundInstance(coin));
+            }
+
+            return EventResult.pass();
         });
 
         EntityRendererRegistry.register(AArcanaEntities.BLAZEBOLT_ENTITY, BlazeboltEntityRenderer::new);

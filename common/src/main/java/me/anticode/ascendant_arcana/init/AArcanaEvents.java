@@ -66,15 +66,6 @@ public class AArcanaEvents {
             return EventResult.pass();
         }));
 
-        EntityEvent.ADD.register((entity, level) -> {
-            if (level.isClientSide() && entity instanceof CoinEntity coin) {
-                Minecraft.getInstance().getSoundManager().play(new CoinSoundInstance(coin));
-            }
-
-            return EventResult.pass();
-        });
-
-
         LootEvent.MODIFY_LOOT_TABLE.register((resourceKey, context, builtin) -> {
             ServerConfig config = AscendantArcana.config;
             ResourceLocation resourceLocation = resourceKey.location();
