@@ -38,4 +38,8 @@ public class LensingSoundInstance extends AbstractTickableSoundInstance {
         y = position.y;
         z = position.z;
     }
+
+    public void setPitch(float pitch) {
+        this.pitch = pitch;
+    }
 }

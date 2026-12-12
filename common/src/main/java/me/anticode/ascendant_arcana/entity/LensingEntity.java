@@ -26,7 +26,10 @@ import org.joml.Vector3f;
 
 public class LensingEntity extends AbstractArrow {
     private static final float RANGE = 24F;
-    private static final float DAMAGE = 1.5F;
+    private static final float DAMAGE = 0.75F;
+    private static final float MAX_DAMAGE_MULTIPLIER = 4F;
+    private static final int DAMAGE_BUILDUP_TIME = 40;
+    private static final int DAMAGE_DECAY_TIME = 20;
     private static final int DAMAGE_INTERVAL = 5;
     private static final float CHARGE_MULTIPLIER = 1.5F;
     private static final float ORIGIN_OFFSET = 0.3F;
@@ -45,6 +48,8 @@ public class LensingEntity extends AbstractArrow {
     private static final EntityDataAccessor<Vector3f> DIRECTION = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Long> DRIFT_START = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> INACCURACY = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DAMAGE_BUILDUP = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> BASE_BEAM_DAMAGE = SynchedEntityData.defineId(LensingEntity.class, EntityDataSerializers.FLOAT);
 
     private ChargedProjectiles chargeAmmo;
     private float chargeVelocity;
@@ -93,6 +98,8 @@ public class LensingEntity extends AbstractArrow {
         builder.define(DIRECTION, new Vector3f(0, 0, 1));
         builder.define(DRIFT_START, -1L);
         builder.define(INACCURACY, 0F);
+        builder.define(DAMAGE_BUILDUP, 0F);
+        builder.define(BASE_BEAM_DAMAGE, DAMAGE);
     }
 
     @Override
@@ -157,6 +164,23 @@ public class LensingEntity extends AbstractArrow {
         }
 
         tickBeam(owner, age++);
+    }
+
+    private void updateDamageBuildup(boolean hitting) {
+        float buildup = getDamageBuildup();
+
+        buildup += hitting ? 1F / DAMAGE_BUILDUP_TIME : -1F / DAMAGE_DECAY_TIME;
+
+        entityData.set(DAMAGE_BUILDUP, Mth.clamp(buildup, 0F, 1F));
+        entityData.set(BASE_BEAM_DAMAGE, (float) getBaseDamage());
+    }
+
+    public float getDamageBuildup() {
+        return entityData.get(DAMAGE_BUILDUP);
+    }
+
+    public float getBeamDamage() {
+        return entityData.get(BASE_BEAM_DAMAGE) * Mth.lerp(getDamageBuildup(), 1F, MAX_DAMAGE_MULTIPLIER);
     }
 
     public void setDriftInaccuracy(float inaccuracy) {
@@ -248,9 +272,7 @@ public class LensingEntity extends AbstractArrow {
 
             heading = Mth.clamp(heading, -safeHeading, safeHeading);
 
-            tangent = inward.scale(Math.cos(heading))
-                    .add(side.scale(Math.sin(heading)))
-                    .normalize();
+            tangent = inward.scale(Math.cos(heading)).add(side.scale(Math.sin(heading))).normalize();
         }
 
         distance *= progress;
@@ -281,12 +303,13 @@ public class LensingEntity extends AbstractArrow {
         end = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
 
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level(), this, start, end, new AABB(start, end).inflate(1), entity -> entity != owner && entity.isAlive() && entity.isPickable() && !entity.isSpectator());
+        updateDamageBuildup(hit != null);
 
         if (hit != null) {
             end = hit.getLocation();
 
             if (ticks % DAMAGE_INTERVAL == 0) {
-                hit.getEntity().hurt(AArcanaDamage.source(level(), AArcanaDamage.LENSING, this, getOwner()), (float) getBaseDamage());
+                hit.getEntity().hurt(AArcanaDamage.source(level(), AArcanaDamage.LENSING, this, owner), getBeamDamage());
             }
         }
 

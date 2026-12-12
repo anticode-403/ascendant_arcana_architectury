@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -16,7 +17,9 @@ import java.util.Map;
 
 public class LensingSoundHandler {
     private static final Map<ChannelKey, ChannelSound> activeSounds = new HashMap<>();
-    private static final Map<ChannelKey, Boolean> activeChannels = new HashMap<>();
+    private static final Map<ChannelKey, ChannelState> activeChannels = new HashMap<>();
+    private static final float MIN_BEAM_PITCH = 1F;
+    private static final float MAX_BEAM_PITCH = 1.8F;
 
     private static ClientLevel lastLevel;
 
@@ -42,28 +45,45 @@ public class LensingSoundHandler {
             if (useId == 0) continue;
 
             ChannelKey key = new ChannelKey(owner, useId);
-            activeChannels.merge(key, lensing.isFiring(), (a, b) -> a || b);
+            boolean firing = lensing.isFiring();
+            float damage = firing ? lensing.getBeamDamage() : 0F;
+            float pitch = firing ? Mth.lerp(lensing.getDamageBuildup(), MIN_BEAM_PITCH, MAX_BEAM_PITCH) : 1F;
+
+            activeChannels.merge(key, new ChannelState(firing, damage, pitch), (a, b) -> {
+                if (a.firing() != b.firing()) return a.firing() ? a : b;
+                if (a.damage() == b.damage()) return a.pitch() >= b.pitch() ? a : b;
+                return a.damage() > b.damage() ? a : b;
+            });
         }
 
         activeSounds.entrySet().removeIf(entry -> {
-            Boolean firing = activeChannels.get(entry.getKey());
+            ChannelState channelState = activeChannels.get(entry.getKey());
 
-            if (firing != null && firing == entry.getValue().firing()) return false;
+            if (channelState != null && channelState.firing() == entry.getValue().firing()) return false;
 
             manager.stop(entry.getValue().instance());
             return true;
         });
 
-        activeChannels.forEach((key, firing) -> {
-            if (activeSounds.containsKey(key)) return;
+        activeChannels.forEach((key, state) -> {
+            ChannelSound active = activeSounds.get(key);
 
-            SoundEvent sound = firing ? AArcanaSoundEvents.LENSING_BEAM.get() : AArcanaSoundEvents.LENSING_CHARGE.get();
-            LensingSoundInstance instance = new LensingSoundInstance(sound, key.owner(), firing);
+            if (active != null) {
+                active.instance().setPitch(state.pitch());
+                return;
+            }
+
+            SoundEvent sound = state.firing() ? AArcanaSoundEvents.LENSING_BEAM.get() : AArcanaSoundEvents.LENSING_CHARGE.get();
+            LensingSoundInstance instance = new LensingSoundInstance(sound, key.owner(), state.firing());
+
+            instance.setPitch(state.pitch());
 
             manager.play(instance);
-            activeSounds.put(key, new ChannelSound(instance, firing));
+            activeSounds.put(key, new ChannelSound(instance, state.firing()));
         });
     }
+
+    private record ChannelState(boolean firing, float damage, float pitch) {}
 
     private record ChannelKey(LivingEntity owner, int useId) {}
 
