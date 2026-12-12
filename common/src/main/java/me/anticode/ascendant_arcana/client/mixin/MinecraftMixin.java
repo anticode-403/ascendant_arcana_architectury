@@ -28,8 +28,8 @@ public class MinecraftMixin {
     @Inject(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z", ordinal = 0, shift = At.Shift.AFTER))
     private void injectShieldBashAction(CallbackInfo ci) {
         assert player != null;
-        while (options.keyAttack.consumeClick()) {
-            if (!AArcanaEnchantmentHelper.getEffects(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get()).isEmpty()) {
+        if (!AArcanaEnchantmentHelper.getEffects(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get()).isEmpty()) {
+            while (options.keyAttack.consumeClick()) {
                 NetworkManager.sendToServer(new ServerboundAttackReplacementPacket());
             }
         }
