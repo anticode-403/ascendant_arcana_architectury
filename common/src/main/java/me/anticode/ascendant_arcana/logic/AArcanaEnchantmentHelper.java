@@ -335,6 +335,7 @@ public class AArcanaEnchantmentHelper {
             chain.add(indirectEntity.getId());
             chainEntity.add(indirectEntity);
         }
+        serverLevel.playSound(null, victim.getX(), victim.getY(), victim.getZ(), AArcanaSoundEvents.LIGHTNING_ZAP.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
         chain.add(victim.getId());
         chainEntity.add(victim);
         if (indirectEntity != null) victim.hurt(AArcanaDamage.source(serverLevel, AArcanaDamage.JOLTED, indirectEntity, attacker), 4);
