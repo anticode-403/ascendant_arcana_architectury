@@ -16,3 +16,4 @@ accessible field net/minecraft/world/level/storage/loot/entries/LootPoolEntryCon
 accessible field net/minecraft/world/level/storage/loot/LootPool conditions Ljava/util/List;
 accessible field net/minecraft/world/level/storage/loot/LootPool functions Ljava/util/List;
 mutable field net/minecraft/world/level/storage/loot/LootPool entries Ljava/util/List;
+accessible method net/minecraft/world/entity/projectile/Projectile <init> (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V

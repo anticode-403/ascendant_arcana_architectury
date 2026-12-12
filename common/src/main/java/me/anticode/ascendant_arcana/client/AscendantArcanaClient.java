@@ -100,6 +100,7 @@ public class AscendantArcanaClient {
         EntityModelLayerRegistry.register(GlacioclasmModel.LAYER_LOCATION, GlacioclasmModel::createBodyLayer);
         EntityRendererRegistry.register(AArcanaEntities.GLACIOCLASM_ENTITY, GlacioclasmEntityRenderer::new);
         EntityRendererRegistry.register(AArcanaEntities.LENSING_ENTITY, LensingEntityRenderer::new);
+        EntityRendererRegistry.register(AArcanaEntities.COIN_ENTITY, CoinEntityRenderer::new);
 
         ClientTickEvent.CLIENT_POST.register(LensingSoundHandler::tick);
 

@@ -1,0 +1,44 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.trickshot"
+  },
+  "supported_items": "#minecraft:enchantable/bow",
+  "primary_items": "#minecraft:enchantable/bow",
+  "weight": 2,
+  "max_level": 1,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 10
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "ascendant_arcana:replace_attack": [
+      {
+        "while_using_only": false,
+        "effect": {
+          "type": "minecraft:all_of",
+          "effects": [
+            {
+              "type": "ascendant_arcana:throw_coin",
+              "chain_length": 0,
+              "chain_count": 2
+            },
+            {
+              "type": "minecraft:play_sound",
+              "sound": "ascendant_arcana:coin_throw",
+              "volume": 1,
+              "pitch": 1
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

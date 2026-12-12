@@ -6,9 +6,12 @@ import dev.architectury.event.events.common.LootEvent;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.config.ServerConfig;
 import me.anticode.ascendant_arcana.enchantment.effects.DamageScalingEnchantmentEntityEffect;
+import me.anticode.ascendant_arcana.entity.CoinEntity;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.loot.PopulateRelicLootFunction;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
+import me.anticode.ascendant_arcana.sound.CoinSoundInstance;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +65,14 @@ public class AArcanaEvents {
             }
             return EventResult.pass();
         }));
+
+        EntityEvent.ADD.register((entity, level) -> {
+            if (level.isClientSide() && entity instanceof CoinEntity coin) {
+                Minecraft.getInstance().getSoundManager().play(new CoinSoundInstance(coin));
+            }
+
+            return EventResult.pass();
+        });
 
 
         LootEvent.MODIFY_LOOT_TABLE.register((resourceKey, context, builtin) -> {
