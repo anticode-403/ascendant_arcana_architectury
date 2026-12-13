@@ -52,4 +52,9 @@ public class HeavyAttackUseAnim implements CustomUseAnim {
             passiveArm.zRot = Mth.lerp(progress, passiveArm.zRot, side * 0.20F);
         }
     }
+
+    @Override
+    public boolean holdForTransition() {
+        return true;
+    }
 }

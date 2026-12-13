@@ -73,7 +73,7 @@ public final class AscendantArcana {
             NetworkManager.registerS2CPayloadType(RelicRegistrySync.TYPE, RelicRegistrySync.CODEC);
             NetworkManager.registerS2CPayloadType(ChargingSync.TYPE, ChargingSync.CODEC);
             NetworkManager.registerS2CPayloadType(ClientboundWhirlwindSync.TYPE, ClientboundWhirlwindSync.CODEC);
-            NetworkManager.registerS2CPayloadType(ServerboundAttackReplacementPacket.TYPE, ServerboundAttackReplacementPacket.CODEC);
+            NetworkManager.registerS2CPayloadType(ClientboundPlayAnimationPacket.TYPE, ClientboundPlayAnimationPacket.STREAM_CODEC);
         }
 
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, EnchantingScreenRemoveRecipe.TYPE, EnchantingScreenRemoveRecipe.CODEC, (packet, packetContext) -> {

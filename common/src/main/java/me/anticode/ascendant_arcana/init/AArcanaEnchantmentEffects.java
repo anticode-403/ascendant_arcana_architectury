@@ -44,6 +44,8 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<MapCodec<ShieldBashEffect>> SHIELD_BASH_EFFECT = register("shield_bash", ShieldBashEffect.CODEC);
     public static final RegistrySupplier<MapCodec<ApplyItemCooldown>> ITEM_COOLDOWN_EFFECT = register("item_cooldown", ApplyItemCooldown.CODEC);
     public static final RegistrySupplier<MapCodec<ThrowCoinEffect>> THROW_COIN_EFFECT = register("throw_coin", ThrowCoinEffect.CODEC);
+    public static final RegistrySupplier<MapCodec<PlayAnimationEffect>> PLAY_ANIMATION_EFFECT = register("play_animation", PlayAnimationEffect.CODEC);
+    public static final RegistrySupplier<MapCodec<SwingHandEffect>> SWING_HAND_EFFECT = register("swing_hand", SwingHandEffect.CODEC);
 
     public static final RegistrySupplier<DataComponentType<List<DamageTakenConditionalEffect<EnchantmentEntityEffect>>>> DAMAGE_TAKEN = register("damage_taken", (builder) -> builder.persistent(DamageTakenConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     public static final RegistrySupplier<DataComponentType<List<TargetedConditionalEffect<EnchantmentEntityEffect>>>> PERFECT_HIT = register("perfect_hit", (builder) -> builder.persistent(TargetedConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));

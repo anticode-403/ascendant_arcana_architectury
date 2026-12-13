@@ -33,7 +33,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.Items;
@@ -97,6 +99,13 @@ public class AscendantArcanaClient {
             aPlayer.ascendant_arcana$setWhirlwindCharge(packet.charging());
             aPlayer.ascendant_arcana$setWhirlwinding(packet.whirlwinding());
         });
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundPlayAnimationPacket.TYPE, ClientboundPlayAnimationPacket.STREAM_CODEC, (packet, context) -> context.queue(() -> {
+            if (Minecraft.getInstance().level == null) return;
+            Entity entity = Minecraft.getInstance().level.getEntity(packet.entityId());
+            if (entity instanceof LivingEntity livingEntity) {
+                AArcanaUseAnimations.play(livingEntity, packet.animation(), packet.duration(), packet.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+            }
+        }));
 
         EntityEvent.ADD.register((entity, level) -> {
             if (level.isClientSide() && entity instanceof CoinEntity coin) {

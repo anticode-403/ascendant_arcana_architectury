@@ -27,23 +27,23 @@ public abstract class ItemInHandRendererMixin {
 
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void customUseAnimation(AbstractClientPlayer abstractClientPlayer, float f, float g, InteractionHand interactionHand, float h, ItemStack itemStack, float i, PoseStack poseStack, MultiBufferSource multiBufferSource, int j, CallbackInfo ci) {
-        if (abstractClientPlayer.isScoping() || !abstractClientPlayer.isUsingItem() || abstractClientPlayer.getUsedItemHand() != interactionHand || itemStack.isEmpty()) return;
+        if (abstractClientPlayer.isScoping() || itemStack.isEmpty()) return;
 
-        if (!ItemStack.isSameItem(itemStack, abstractClientPlayer.getUseItem())) return;
+        var frame = AArcanaUseAnimations.getFrame(abstractClientPlayer, f);
 
-        CustomUseAnim animation = AArcanaUseAnimations.get(itemStack);
+        if (frame == null || frame.hand() != interactionHand) return;
 
-        if (animation == null) return;
-
-        HumanoidArm arm = interactionHand == InteractionHand.MAIN_HAND ? abstractClientPlayer.getMainArm() : abstractClientPlayer.getMainArm().getOpposite();
-
+        HumanoidArm arm = frame.arm(abstractClientPlayer);
         boolean right = arm == HumanoidArm.RIGHT;
-        float useTicks = abstractClientPlayer.getTicksUsingItem() + f;
 
         poseStack.pushPose();
 
         applyItemArmTransform(poseStack, arm, i);
-        animation.firstPerson(poseStack, abstractClientPlayer, arm, useTicks, i);
+        if (frame.timed()) {
+            frame.animation().firstPersonTimed(poseStack, abstractClientPlayer, arm, frame.elapsedTicks(), frame.duration(), i);
+        } else {
+            frame.animation().firstPerson(poseStack, abstractClientPlayer, arm, frame.elapsedTicks(), i);
+        }
 
         ((ItemInHandRenderer)(Object)this).renderItem(abstractClientPlayer, itemStack, right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, !right, poseStack, multiBufferSource, j);
 

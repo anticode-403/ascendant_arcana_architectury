@@ -10,6 +10,18 @@ public interface CustomUseAnim {
 
     default void thirdPerson(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm, float useTicks) {}
 
+    default void firstPersonTimed(PoseStack poseStack, LivingEntity entity, HumanoidArm arm, float elapsedTicks, float duration, float equipProgress) {
+        firstPerson(poseStack, entity, arm, elapsedTicks, equipProgress);
+    }
+
+    default void thirdPersonTimed(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm, float elapsedTicks, float duration) {
+        thirdPerson(model, entity, arm, elapsedTicks);
+    }
+
+    default boolean holdForTransition() {
+        return false;
+    }
+
     default boolean twoHanded() {
         return false;
     }
