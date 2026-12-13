@@ -24,7 +24,6 @@
     "FireworkRocketEntityMixin",
     "FireworkRocketItemMixin",
     "GrindstoneMenuMixin",
-    "HolderReferenceMixin",
     "ItemEnchantmentsMutableMixin",
     "ItemMixin",
     "ItemStackMixin",

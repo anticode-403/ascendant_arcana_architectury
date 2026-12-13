@@ -21,10 +21,11 @@ public interface RegistryMixin <T> {
     Optional<Holder.Reference<T>> getHolder(ResourceKey<T> resourceKey);
 
     @ModifyExpressionValue(method = "getHolderOrThrow", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Registry;getHolder(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;"))
-    private Optional<Holder.Reference<T>> disableEnchantment(Optional<Holder.Reference<T>> original) {
-        if (original.isEmpty() && key().equals(Registries.ENCHANTMENT)) {
+    private Optional<Holder.Reference<T>> disableEnchantment(Optional<Holder.Reference<T>> original, ResourceKey<T> resourceKey) {
+        if (original.isEmpty() && key().equals(Registries.ENCHANTMENT) && !AArcanaEnchantmentHelper.isEnchantmentEnabled(resourceKey.location())) {
             return getHolder((ResourceKey<T>) AArcanaEnchantmentHelper.EMPTY_ENCHANTMENT);
         }
+
         return original;
     }
 }

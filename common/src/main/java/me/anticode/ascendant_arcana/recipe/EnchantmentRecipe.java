@@ -22,8 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Optional;
 
-public record EnchantmentRecipe(List<EnchantmentLevelRecipe> levels,
-                                Holder<Enchantment> enchantment, int requiredPower) implements Recipe<EnchantingTableInput> {
+public record EnchantmentRecipe(List<EnchantmentLevelRecipe> levels, Holder<Enchantment> enchantment, int requiredPower) implements Recipe<EnchantingTableInput> {
     @Override
     public boolean matches(EnchantingTableInput inventory, Level level) {
         return false;
@@ -59,8 +58,7 @@ public record EnchantmentRecipe(List<EnchantmentLevelRecipe> levels,
         return AArcanaRecipes.ENCHANTMENT_RECIPE_TYPE.get();
     }
 
-    public record EnchantmentLevelRecipe(IngredientStack scrapStack, IngredientStack primaryIngredientStack,
-                                         IngredientStack secondaryIngredientStack, int levelCost) {
+    public record EnchantmentLevelRecipe(IngredientStack scrapStack, IngredientStack primaryIngredientStack, IngredientStack secondaryIngredientStack, int levelCost) {
 
         public static final MapCodec<EnchantmentLevelRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(IngredientStack.CODEC.codec().optionalFieldOf("scrap_stack").forGetter(recipe -> Optional.ofNullable(recipe.scrapStack())), IngredientStack.CODEC.codec().optionalFieldOf("primary_ingredient").forGetter(recipe -> Optional.ofNullable(recipe.primaryIngredientStack())), IngredientStack.CODEC.codec().optionalFieldOf("secondary_ingredient").forGetter(recipe -> Optional.ofNullable(recipe.secondaryIngredientStack())), Codec.INT.optionalFieldOf("level_cost", 0).forGetter(EnchantmentLevelRecipe::levelCost)).apply(instance, (scrap, primary, secondary, cost) -> new EnchantmentLevelRecipe(scrap.orElse(null), primary.orElse(null), secondary.orElse(null), cost)));
         public static final StreamCodec<RegistryFriendlyByteBuf, EnchantmentLevelRecipe> STREAM_CODEC = StreamCodec.composite(
@@ -77,13 +75,11 @@ public record EnchantmentRecipe(List<EnchantmentLevelRecipe> levels,
     }
 
     public static class Serializer implements RecipeSerializer<EnchantmentRecipe> {
-        private static final StreamCodec<RegistryFriendlyByteBuf, Holder<Enchantment>> ENCHANTMENT_STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.ENCHANTMENT);
-        private static final StreamCodec<RegistryFriendlyByteBuf, Holder<Enchantment>> RESOLVED_ENCHANTMENT_STREAM_CODEC = StreamCodec.of((buf, enchantment) -> ENCHANTMENT_STREAM_CODEC.encode(buf, buf.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment.unwrapKey().orElseThrow())), ENCHANTMENT_STREAM_CODEC);
         public static final MapCodec<EnchantmentRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(EnchantmentLevelRecipe.CODEC.codec().listOf().fieldOf("levels").forGetter(EnchantmentRecipe::levels), RegistryFixedCodec.create(Registries.ENCHANTMENT).fieldOf("enchantment").forGetter(EnchantmentRecipe::enchantment), Codec.INT.fieldOf("required_power").forGetter(EnchantmentRecipe::requiredPower)).apply(instance, EnchantmentRecipe::new));
         public static final StreamCodec<RegistryFriendlyByteBuf, EnchantmentRecipe> STREAM_CODEC = StreamCodec.composite(
                 EnchantmentLevelRecipe.STREAM_CODEC.apply(ByteBufCodecs.list()),
                 EnchantmentRecipe::levels,
-                RESOLVED_ENCHANTMENT_STREAM_CODEC,
+                ByteBufCodecs.holderRegistry(Registries.ENCHANTMENT),
                 EnchantmentRecipe::enchantment,
                 ByteBufCodecs.INT,
                 EnchantmentRecipe::requiredPower,

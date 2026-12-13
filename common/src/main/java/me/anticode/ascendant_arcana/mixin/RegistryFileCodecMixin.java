@@ -11,10 +11,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+
+import java.util.Optional;
 
 @Mixin(RegistryFileCodec.class)
 public class RegistryFileCodecMixin<T> {
@@ -24,13 +27,14 @@ public class RegistryFileCodecMixin<T> {
 
     @ModifyReturnValue(method = "decode", at = @At("RETURN"))
     private <S> DataResult<Pair<Holder<T>, S>> disableEnchantments(DataResult<Pair<Holder<T>, S>> original, DynamicOps<S> dynamicOps, S object) {
-        if (!original.hasResultOrPartial() && registryKey.equals(Registries.ENCHANTMENT) && dynamicOps instanceof RegistryOps<S> registryOps) {
-            return registryOps
-                    .getter(registryKey)
-                    .flatMap(lookup -> lookup.get((ResourceKey<T>) AArcanaEnchantmentHelper.EMPTY_ENCHANTMENT))
-                    .map(entry -> DataResult.success(Pair.of((Holder<T>) entry, object)))
-                    .orElseThrow();
+        if (original.hasResultOrPartial() || !registryKey.equals(Registries.ENCHANTMENT) || !(dynamicOps instanceof RegistryOps<S> registryOps)) {
+            return original;
         }
-        return original;
+
+        Optional<ResourceLocation> id = ResourceLocation.CODEC.parse(dynamicOps, object).result();
+
+        if (id.isEmpty() || AArcanaEnchantmentHelper.isEnchantmentEnabled(id.get())) return original;
+
+        return registryOps.getter(registryKey).flatMap(lookup -> lookup.get((ResourceKey<T>) AArcanaEnchantmentHelper.EMPTY_ENCHANTMENT)).map(entry -> DataResult.success(Pair.of((Holder<T>) entry, object))).orElse(original);
     }
 }

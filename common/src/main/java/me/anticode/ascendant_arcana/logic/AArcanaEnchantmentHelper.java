@@ -41,7 +41,6 @@ import java.util.function.Predicate;
 public class AArcanaEnchantmentHelper {
     public static final List<Holder<Enchantment>> ENCHANTMENTS = new ArrayList<>();
     public static final ResourceKey<Enchantment> EMPTY_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "empty"));
-    public static HolderOwner<?> HOLDER_OWNER = null;
 
     private static final Map<LivingEntity, Map<HolderSet<DamageType>, Pair<Integer, Float>>> heartAttackers = new WeakHashMap<>();
 

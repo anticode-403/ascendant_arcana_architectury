@@ -13,8 +13,17 @@ public class TagEntryAccessor implements TagEntryAccess {
     @Final
     private ResourceLocation id;
 
+    @Shadow
+    @Final
+    private boolean tag;
+
     @Override
     public ResourceLocation ascendant_arcana$getId() {
         return id;
+    }
+
+    @Override
+    public boolean ascendant_arcana$isTag() {
+        return tag;
     }
 }

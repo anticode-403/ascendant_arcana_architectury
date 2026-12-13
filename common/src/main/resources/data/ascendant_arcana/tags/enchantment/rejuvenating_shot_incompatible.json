@@ -1,0 +1,10 @@
+{
+  "values": [
+    "ascendant_arcana:prepared_shot",
+    "ascendant_arcana:hobbling_shot",
+    "minecraft:infinity",
+    "ascendant_arcana:ricochet",
+    "ascendant_arcana:guiding",
+    "#ascendant_arcana:crossbow_ammo_types"
+  ]
+}
