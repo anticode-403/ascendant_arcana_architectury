@@ -23,7 +23,7 @@ import java.util.List;
 
 public class CoinEntity extends Projectile {
     private static final int CROSSHAIR_TICKS = 30;
-    private static final int MAX_LIFETIME = 300;
+    private static final int MAX_LIFETIME = 1000;
 
     private static final double GRAVITY = 0.02;
     private static final double CROSSHAIR_DISTANCE = 8.0;
