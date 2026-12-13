@@ -7,7 +7,6 @@ import me.anticode.ascendant_arcana.init.AArcanaEntities;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
@@ -22,7 +21,6 @@ public record ThrowCoinEffect(LevelBasedValue chainCount, LevelBasedValue chainL
     public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
         if (entity instanceof ServerPlayer serverPlayer) {
             CoinEntity coin = new CoinEntity(AArcanaEntities.COIN_ENTITY.get(), serverPlayer.level());
-            serverPlayer.swing(InteractionHand.MAIN_HAND, true);
 
             coin.launch(serverPlayer, Mth.floor(chainCount().calculate(i)), Mth.floor(chainLength().calculate(i)));
             serverPlayer.level().addFreshEntity(coin);

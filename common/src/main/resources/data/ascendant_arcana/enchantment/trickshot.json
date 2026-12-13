@@ -36,6 +36,9 @@
               "sound": "ascendant_arcana:coin_throw",
               "volume": 1,
               "pitch": 1
+            },
+            {
+              "type": "ascendant_arcana:swing_hand"
             }
           ]
         }
