@@ -24,11 +24,7 @@ public class HeavyAttackUseAnim implements CustomUseAnim {
 
         float bob = Mth.sin(useTicks * 0.12F) * 0.0075F * progress;
 
-        poseStack.translate(
-                -side * 0.80F * progress,
-                -0.10F * progress + bob,
-                0.15F * progress
-        );
+        poseStack.translate(-side * 0.80F * progress, -0.10F * progress + bob, 0.15F * progress);
 
         poseStack.mulPose(Axis.ZP.rotationDegrees(side * 65.0F * progress));
         poseStack.mulPose(Axis.YP.rotationDegrees(side * 25.0F * progress));
@@ -46,12 +42,11 @@ public class HeavyAttackUseAnim implements CustomUseAnim {
 
         float bob = Mth.sin(useTicks * 0.12F) * 0.015F;
 
-        activeArm.xRot = Mth.lerp(progress, activeArm.xRot, -0.65F + bob);
-        activeArm.yRot = Mth.lerp(progress, activeArm.yRot, -side * 0.85F);
-        activeArm.zRot = Mth.lerp(progress, activeArm.zRot, -side * 0.65F);
+        activeArm.xRot = Mth.lerp(progress, activeArm.xRot, -2.72F + bob);
+        activeArm.yRot = Mth.lerp(progress, activeArm.yRot, side * 0.16F);
+        activeArm.zRot = Mth.lerp(progress, activeArm.zRot, side * 2.04F);
 
-        if (entity.getItemInHand(entity.getUsedItemHand() == InteractionHand.MAIN_HAND
-                ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND).isEmpty()) {
+        if (entity.getItemInHand(entity.getUsedItemHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND).isEmpty()) {
             passiveArm.xRot = Mth.lerp(progress, passiveArm.xRot, 0.35F);
             passiveArm.yRot = Mth.lerp(progress, passiveArm.yRot, -side * 0.15F);
             passiveArm.zRot = Mth.lerp(progress, passiveArm.zRot, side * 0.20F);

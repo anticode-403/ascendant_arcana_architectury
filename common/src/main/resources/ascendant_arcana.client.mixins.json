@@ -18,6 +18,7 @@
     "LocalPlayerMixin",
     "MinecraftMixin",
     "ModelPartCubeMixin",
+    "PlayerModelMixin",
     "PlayerRendererMixin",
     "SpinAttackEffectLayerMixin",
     "ThrownTridentRendererMixin"
