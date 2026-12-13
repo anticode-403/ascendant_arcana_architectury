@@ -30,6 +30,9 @@ public class MinecraftMixin {
         assert player != null;
         if (!AArcanaEnchantmentHelper.getEffects(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get()).isEmpty()) {
             while (options.keyAttack.consumeClick()) {
+                AArcanaEnchantmentHelper.processEffectType(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get(), (conditional, enchantLevel, stack, slot) -> {
+                    if ((!player.isUsingItem() || conditional.whileUsingOnly()) && (player.getAttackStrengthScale(0.5F) >= 0.9F || !conditional.requireAttackCooldown()) && conditional.resetAttackCooldown()) player.resetAttackStrengthTicker();
+                });
                 NetworkManager.sendToServer(new ServerboundAttackReplacementPacket());
             }
         }

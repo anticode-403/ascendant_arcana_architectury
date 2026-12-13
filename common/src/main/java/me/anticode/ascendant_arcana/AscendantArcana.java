@@ -109,8 +109,9 @@ public final class AscendantArcana {
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, ServerboundAttackReplacementPacket.TYPE, ServerboundAttackReplacementPacket.CODEC, (packet, packetContext) -> {
             ServerPlayer player = (ServerPlayer) packetContext.getPlayer();
             AArcanaEnchantmentHelper.processEffectType(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get(), (conditional, level, itemStack, slot) -> {
-                if (!conditional.whileUsingOnly() || player.isUsingItem()) {
+                if ((!player.isUsingItem() || conditional.whileUsingOnly()) && (player.getAttackStrengthScale(0.5F) >= 0.9F || !conditional.requireAttackCooldown())) {
                     conditional.effect().apply((ServerLevel) player.level(), level, new EnchantedItemInUse(itemStack, slot, player), player, player.position());
+                    if (conditional.resetAttackCooldown()) player.resetAttackStrengthTicker();
                 }
             });
         });

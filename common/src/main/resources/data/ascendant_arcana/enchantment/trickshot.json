@@ -21,7 +21,8 @@
   "effects": {
     "ascendant_arcana:replace_attack": [
       {
-        "while_using_only": false,
+        "require_attack_cooldown": true,
+        "reset_attack_cooldown": true,
         "effect": {
           "type": "minecraft:all_of",
           "effects": [
@@ -38,6 +39,14 @@
             }
           ]
         }
+      }
+    ],
+    "minecraft:attributes": [
+      {
+        "attribute": "minecraft:generic.attack_speed",
+        "id": "ascendant_arcana:reduce_attack_speed",
+        "amount": -3,
+        "operation": "add_value"
       }
     ]
   }
