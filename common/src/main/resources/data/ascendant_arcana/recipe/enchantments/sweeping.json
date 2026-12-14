@@ -1,6 +1,6 @@
 {
   "type": "ascendant_arcana:enchantment_recipe",
-  "enchantment": "minecraft:sweeping",
+  "enchantment": "minecraft:sweeping_edge",
   "required_power": 15,
   "levels": [
     {
