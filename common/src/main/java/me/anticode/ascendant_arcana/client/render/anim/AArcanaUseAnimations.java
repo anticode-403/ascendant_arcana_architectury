@@ -24,7 +24,7 @@ public class AArcanaUseAnimations {
     private static final Map<ResourceLocation, CustomUseAnim> ANIMATIONS = new HashMap<>();
     private static final Map<LivingEntity, AnimationPlayback> PLAYING = new WeakHashMap<>();
     private static final Map<LivingEntity, HeldAnimationFrame> LAST_HELD = new WeakHashMap<>();
-    private static final int TRANSITION_GRACE_PERIOD = 5;
+    private static final int TRANSITION_GRACE_PERIOD = 2;
 
     public static void register(ResourceLocation id, CustomUseAnim animation) {
         ANIMATIONS.put(id, animation);
