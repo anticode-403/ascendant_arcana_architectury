@@ -103,5 +103,15 @@ public abstract class GuiMixin {
             guiGraphics.blit(CROSSHAIR_INDICATORS, x, y, 0, 0, 9, 5, pixelCooldown, 16, 16);
             guiGraphics.blit(CROSSHAIR_INDICATORS, x, y + pixelCooldown, 0, 5, 9 + pixelCooldown, 5, 5 - pixelCooldown, 16, 16);
         }
+        float eviscerateCharge = AArcanaEnchantmentHelper.getChargedResource(minecraft.player, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "eviscerate"), 0F);
+        if (eviscerateCharge > 0) {
+            int x = (guiGraphics.guiWidth() / 2) - 4;
+            int y = (guiGraphics.guiHeight() / 2) + 25;
+            for (int i = 0; i < 3; i++) {
+                float partialCharge = Math.min(eviscerateCharge - i, 1);
+                guiGraphics.blit(CROSSHAIR_INDICATORS, x, y - (i * 3), 0, 0, 14, 9, 2, 16, 16);
+                guiGraphics.blit(CROSSHAIR_INDICATORS, x + 1, y - (i * 3), 0, 9, 14, Mth.floor(7 * partialCharge), 2, 16, 16);
+            }
+        }
     }
 }

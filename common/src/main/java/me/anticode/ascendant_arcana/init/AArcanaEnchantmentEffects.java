@@ -46,6 +46,10 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<MapCodec<ThrowCoinEffect>> THROW_COIN_EFFECT = register("throw_coin", ThrowCoinEffect.CODEC);
     public static final RegistrySupplier<MapCodec<PlayAnimationEffect>> PLAY_ANIMATION_EFFECT = register("play_animation", PlayAnimationEffect.CODEC);
     public static final RegistrySupplier<MapCodec<SwingHandEffect>> SWING_HAND_EFFECT = register("swing_hand", SwingHandEffect.CODEC);
+    public static final RegistrySupplier<MapCodec<AoEMeleeAttack>> AOE_ATTACK_EFFECT = register("aoe_melee_attack", AoEMeleeAttack.CODEC);
+    public static final RegistrySupplier<MapCodec<ChargeConditionalEffect>> CHARGE_CONDITIONAL_EFFECT = register("require_charge", ChargeConditionalEffect.CODEC);
+    public static final RegistrySupplier<MapCodec<ClearCharge>> CLEAR_CHARGE_EFFECT = register("clear_charge", ClearCharge.CODEC);
+    public static final RegistrySupplier<MapCodec<ModifyCharge>> MODIFY_CHARGE_EFFECT = register("modify_charge", ModifyCharge.CODEC);
 
     public static final RegistrySupplier<DataComponentType<List<DamageTakenConditionalEffect<EnchantmentEntityEffect>>>> DAMAGE_TAKEN = register("damage_taken", (builder) -> builder.persistent(DamageTakenConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     public static final RegistrySupplier<DataComponentType<List<TargetedConditionalEffect<EnchantmentEntityEffect>>>> PERFECT_HIT = register("perfect_hit", (builder) -> builder.persistent(TargetedConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));

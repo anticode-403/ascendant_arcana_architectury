@@ -30,6 +30,10 @@ public class AArcanaSoundEvents {
     public static final RegistrySupplier<SoundEvent> CLEANSE = register("cleanse");
     public static final RegistrySupplier<SoundEvent> COIN_THROW = register("coin_throw");
     public static final RegistrySupplier<SoundEvent> COIN_SPIN = register("coin_spins");
+    public static final RegistrySupplier<SoundEvent> EVISCERATE_GAINS_CHARGE = register("eviscerate_gains_charge");
+    public static final RegistrySupplier<SoundEvent> EVISCERATE_HITS = register("eviscerate_hits");
+    public static final RegistrySupplier<SoundEvent> EVISCERATE_SWING = register("eviscerate_swing");
+    public static final RegistrySupplier<SoundEvent> EVISCERATE_MAX_SWING = register("eviscerate_max_swing");
 
     public static RegistrySupplier<SoundEvent> register(String id) {
         return SOUND_EVENTS.register(id, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.tryBuild(AscendantArcana.MOD_ID, id)));

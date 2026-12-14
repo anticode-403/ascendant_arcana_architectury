@@ -1,0 +1,126 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.eviscerating"
+  },
+  "supported_items": "#minecraft:enchantable/sword",
+  "weight": 4,
+  "max_level": 1,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 30,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "ascendant_arcana:replace_use": {
+      "use_duration": 80,
+      "animation": "ascendant_arcana:heavy_attack",
+      "use_tick": [
+        {
+          "type": "ascendant_arcana:modify_charge",
+          "id": "ascendant_arcana:eviscerate",
+          "change": 0.05,
+          "maximum": 3,
+          "minimum": 0
+        },
+        {
+          "type": "ascendant_arcana:require_charge",
+          "id": "ascendant_arcana:eviscerate",
+          "required": 0.9,
+          "range": 0.02,
+          "effects": [
+            {
+              "type": "minecraft:play_sound",
+              "sound": "ascendant_arcana:eviscerate_gains_charge",
+              "volume": 1,
+              "pitch": 1.3
+            }
+          ]
+        },
+        {
+          "type": "ascendant_arcana:require_charge",
+          "id": "ascendant_arcana:eviscerate",
+          "required": 1.9,
+          "range": 0.02,
+          "effects": [
+            {
+              "type": "minecraft:play_sound",
+              "sound": "ascendant_arcana:eviscerate_gains_charge",
+              "volume": 1,
+              "pitch": 1.6
+            }
+          ]
+        },
+        {
+          "type": "ascendant_arcana:require_charge",
+          "id": "ascendant_arcana:eviscerate",
+          "required": 2.9,
+          "range": 0.02,
+          "effects": [
+            {
+              "type": "minecraft:play_sound",
+              "sound": "ascendant_arcana:eviscerate_gains_charge",
+              "volume": 1,
+              "pitch": 2
+            }
+          ]
+        }
+      ],
+      "stop_using": [
+        {
+          "type": "ascendant_arcana:require_charge",
+          "id": "ascendant_arcana:eviscerate",
+          "required": 1,
+          "effects": [
+            {
+              "type": "ascendant_arcana:play_animation",
+              "animation": "ascendant_arcana:heavy_swing",
+              "duration": 10,
+              "animate_owner": true
+            },
+            {
+              "type": "ascendant_arcana:aoe_melee_attack",
+              "charge": {
+                "id": "ascendant_arcana:eviscerate",
+                "multiplier": 1,
+                "maximum": 3,
+                "minimum": 0
+              }
+            },
+            {
+              "type": "ascendant_arcana:require_charge",
+              "id": "ascendant_arcana:eviscerate",
+              "required": 2.99,
+              "effects": [
+                {
+                  "type": "minecraft:play_sound",
+                  "sound": "ascendant_arcana:eviscerate_max_swing",
+                  "volume": 1,
+                  "pitch": 1
+                }
+              ],
+              "else": [
+                {
+                  "type": "minecraft:play_sound",
+                  "sound": "ascendant_arcana:eviscerate_swing",
+                  "volume": 1,
+                  "pitch": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ascendant_arcana:clear_charge",
+          "id": "ascendant_arcana:eviscerate"
+        }
+      ]
+    }
+  }
+}

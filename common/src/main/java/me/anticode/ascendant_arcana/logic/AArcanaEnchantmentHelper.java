@@ -10,7 +10,6 @@ import me.anticode.ascendant_arcana.networking.JoltTargetsPacket;
 import me.anticode.ascendant_arcana.particle.ChainingLightningParticleOption;
 import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderOwner;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -43,6 +42,7 @@ public class AArcanaEnchantmentHelper {
     public static final ResourceKey<Enchantment> EMPTY_ENCHANTMENT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "empty"));
 
     private static final Map<LivingEntity, Map<HolderSet<DamageType>, Pair<Integer, Float>>> heartAttackers = new WeakHashMap<>();
+    private static final Map<LivingEntity, Map<ResourceLocation, Float>> chargedResources = new WeakHashMap<>();
 
     public static ItemEnchantments getEnchantments(ItemStack stack) {
         if (stack.is(Items.ENCHANTED_BOOK)) return stack.get(DataComponents.STORED_ENCHANTMENTS);
@@ -416,6 +416,25 @@ public class AArcanaEnchantmentHelper {
         }
 
         return Math.max(0F, damage);
+    }
+
+    public static float getChargedResource(LivingEntity entity, ResourceLocation id, float defaultValue) {
+        if (chargedResources.containsKey(entity)) {
+            return chargedResources.get(entity).getOrDefault(id, defaultValue);
+        }
+        return defaultValue;
+    }
+
+    public static void setChargedResource(LivingEntity entity, ResourceLocation id, float value) {
+        chargedResources.computeIfAbsent(entity, k -> new HashMap<>()).put(id, value);
+    }
+
+    public static void clearChargedResource(LivingEntity entity, ResourceLocation id) {
+        if (chargedResources.containsKey(entity)) {
+            Map<ResourceLocation, Float> resources = chargedResources.get(entity);
+            resources.remove(id);
+            if (resources.isEmpty()) chargedResources.remove(entity);
+        }
     }
 
     @FunctionalInterface
