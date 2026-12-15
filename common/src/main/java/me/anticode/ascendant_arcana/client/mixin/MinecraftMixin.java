@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
     @Shadow
@@ -29,10 +31,14 @@ public class MinecraftMixin {
     private void injectShieldBashAction(CallbackInfo ci) {
         assert player != null;
         if (!AArcanaEnchantmentHelper.getEffects(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get()).isEmpty()) {
-            while (options.keyAttack.consumeClick()) {
-                AArcanaEnchantmentHelper.processEffectType(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get(), (conditional, enchantLevel, stack, slot) -> {
-                    if ((!player.isUsingItem() || conditional.whileUsingOnly()) && (player.getAttackStrengthScale(0.5F) >= 0.9F || !conditional.requireAttackCooldown()) && conditional.resetAttackCooldown()) player.resetAttackStrengthTicker();
-                });
+            AtomicBoolean sendPacket = new AtomicBoolean(false);
+            AArcanaEnchantmentHelper.processEffectType(player, AArcanaEnchantmentEffects.REPLACE_ATTACK.get(), (conditional, enchantLevel, stack, slot) -> {
+                if (((!player.isUsingItem() && !conditional.whileUsingOnly()) || (conditional.whileUsingOnly() && player.isUsingItem())) && (player.getAttackStrengthScale(0.5F) >= 0.9F || !conditional.requireAttackCooldown()) && options.keyAttack.consumeClick()) {
+                    sendPacket.set(true);
+                    if (conditional.resetAttackCooldown()) player.resetAttackStrengthTicker();
+                }
+            });
+            if (sendPacket.get()) {
                 NetworkManager.sendToServer(new ServerboundAttackReplacementPacket());
             }
         }
