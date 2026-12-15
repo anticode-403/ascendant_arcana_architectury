@@ -151,13 +151,23 @@ public abstract class LivingEntityMixin implements CrossbowUserAccess {
 
     @Inject(method = "blockUsingShield", at = @At("HEAD"))
     private void addCrossCounterOnParry(LivingEntity attacker, CallbackInfo ci) {
-        int duration = Mth.ceil(AArcanaEnchantmentHelper.processEffect((LivingEntity)(Object)this, AArcanaEnchantmentEffects.CROSS_COUNTER.get()));
-        if (duration <= 0) return;
+        LivingEntity livingEntity = (LivingEntity)(Object)this;
+        if (livingEntity.level().isClientSide()) return;
+        ServerLevel serverLevel = (ServerLevel)livingEntity.level();
         int useTime = getTicksUsingItem();
         if (useTime <= 0) return;
-        if (useTime > duration) return;
-        MobEffectInstance crossCounter = new MobEffectInstance(AArcanaMobEffects.getHolder(AArcanaMobEffects.CROSS_COUNTER), duration * 3 - useTime, 0, false, false, true);
-        addEffect(crossCounter, (LivingEntity)(Object)this);
+        AArcanaEnchantmentHelper.processEffectType(livingEntity, AArcanaEnchantmentEffects.DAMAGE_BLOCKED.get(), (conditional, enchantLevel, itemStack, slot) -> {
+            int window = Mth.ceil(conditional.blockWindow().calculate(enchantLevel));
+            if (window <= 0 || window >= useTime) {
+                LivingEntity target = switch (conditional.target()) {
+                    case VICTIM -> livingEntity;
+                    case ATTACKER, DAMAGING_ENTITY -> attacker;
+                };
+                for (EnchantmentEntityEffect effect : conditional.effects()) {
+                    effect.apply(serverLevel, enchantLevel, new EnchantedItemInUse(itemStack, slot, livingEntity), target, target.position());
+                }
+            }
+        });
     }
 
     @ModifyReturnValue(method = "getAttributeValue", at = @At("RETURN"))

@@ -5,11 +5,8 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import me.anticode.ascendant_arcana.AscendantArcana;
 import me.anticode.ascendant_arcana.enchantment.BuffIndirectDamageType;
-import me.anticode.ascendant_arcana.enchantment.conditional.ReplaceAttackActionConditionalEffect;
-import me.anticode.ascendant_arcana.enchantment.conditional.ReplaceUseActionConditionalEffect;
+import me.anticode.ascendant_arcana.enchantment.conditional.*;
 import me.anticode.ascendant_arcana.enchantment.effects.*;
-import me.anticode.ascendant_arcana.enchantment.conditional.DamageTakenConditionalEffect;
-import me.anticode.ascendant_arcana.enchantment.conditional.ProjectileHitConditionalEffect;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
@@ -59,6 +56,7 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<List<TargetedConditionalEffect<EnchantmentEntityEffect>>>> TRIDENT_STICK_TICK = register("trident_stick_tick", (builder) -> builder.persistent(TargetedConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     public static final RegistrySupplier<DataComponentType<List<ReplaceAttackActionConditionalEffect<EnchantmentEntityEffect>>>> REPLACE_ATTACK = register("replace_attack", (builder) -> builder.persistent(ReplaceAttackActionConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     public static final RegistrySupplier<DataComponentType<ReplaceUseActionConditionalEffect<EnchantmentEntityEffect>>> REPLACE_USE = register("replace_use", (builder) -> builder.persistent(ReplaceUseActionConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY)));
+    public static final RegistrySupplier<DataComponentType<List<DamageBlockedConditionalEffect<EnchantmentEntityEffect>>>> DAMAGE_BLOCKED = register("damage_blocked", (builder) -> builder.persistent(DamageBlockedConditionalEffect.codec(EnchantmentEntityEffect.CODEC, LootContextParamSets.ENCHANTED_ENTITY).listOf()));
     public static final RegistrySupplier<DataComponentType<List<BuffIndirectDamageType>>> BUFF_INDIRECT_DAMAGE = register("buff_indirect_damage", (builder) -> builder.persistent(BuffIndirectDamageType.CODEC.codec().listOf()));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> USE_ITEM_MOVEMENT_SPEED_PENALTY_RESISTANCE = register("use_item_movement_speed_penalty_resistance", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> MOVEMENT_PENALTY_RESISTANCE = register("movement_penalty_resistance", (builder) -> builder.persistent(LevelBasedValue.CODEC));
@@ -70,7 +68,6 @@ public class AArcanaEnchantmentEffects {
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> RICOCHET = register("ricochet", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> BLAZEBOLT_LENGTH = register("blazebolt_length", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> STOPPING_POWER = register("stopping_power", (builder) -> builder.persistent(LevelBasedValue.CODEC));
-    public static final RegistrySupplier<DataComponentType<LevelBasedValue>> CROSS_COUNTER = register("cross_counter", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<LevelBasedValue>> EXCAVATING = register("excavating", (builder) -> builder.persistent(LevelBasedValue.CODEC));
     public static final RegistrySupplier<DataComponentType<Ingredient>> REPLACE_AMMO_TYPE = register("replace_ammo_type", (builder) -> builder.persistent(Ingredient.CODEC));
     public static final RegistrySupplier<DataComponentType<Unit>> GUIDING = register("guiding", (builder) -> builder.persistent(Unit.CODEC));
