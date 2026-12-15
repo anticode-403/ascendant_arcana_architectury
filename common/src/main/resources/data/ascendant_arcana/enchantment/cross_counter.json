@@ -5,7 +5,7 @@
   "supported_items": "#ascendant_arcana:enchantable/shield",
   "primary_items": "#ascendant_arcana:enchantable/shield",
   "weight": 5,
-  "max_level": 1,
+  "max_level": 4,
   "min_cost": {
     "base": 20,
     "per_level_above_first": 10
