@@ -17,8 +17,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -48,7 +50,7 @@ public class BlazeboltEntity extends AbstractArrow {
     }
 
     public BlazeboltEntity(LivingEntity owner, Level level, ItemStack weaponStack) {
-        super(AArcanaEntities.BLAZEBOLT_ENTITY.get(), owner, level, ItemStack.EMPTY, weaponStack);
+        super(AArcanaEntities.BLAZEBOLT_ENTITY.get(), owner, level, new ItemStack(Items.BLAZE_ROD), weaponStack);
     }
 
     @Override
@@ -63,6 +65,11 @@ public class BlazeboltEntity extends AbstractArrow {
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {
         return ItemStack.EMPTY;
+    }
+
+    @Override
+    protected boolean tryPickup(Player player) {
+        return false;
     }
 
     @Override

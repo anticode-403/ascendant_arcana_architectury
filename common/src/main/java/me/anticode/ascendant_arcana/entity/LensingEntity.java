@@ -13,10 +13,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -67,7 +69,7 @@ public class LensingEntity extends AbstractArrow {
     }
 
     public LensingEntity(LivingEntity owner, Level level, ItemStack weapon) {
-        super(AArcanaEntities.LENSING_ENTITY.get(), owner, level, ItemStack.EMPTY, weapon);
+        super(AArcanaEntities.LENSING_ENTITY.get(), owner, level, new ItemStack(Items.AMETHYST_SHARD), weapon);
 
         this.weapon = weapon;
         hand = owner.getUsedItemHand();
@@ -76,6 +78,16 @@ public class LensingEntity extends AbstractArrow {
         setBaseDamage(DAMAGE);
         pickup = Pickup.DISALLOWED;
         noCulling = true;
+    }
+
+    @Override
+    protected @NotNull ItemStack getPickupItem() {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    protected boolean tryPickup(Player player) {
+        return false;
     }
 
     public static LensingEntity beginCharge(LivingEntity owner, Level level, ItemStack weapon, float velocity, float inaccuracy) {
