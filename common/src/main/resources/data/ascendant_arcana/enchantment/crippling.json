@@ -1,0 +1,44 @@
+{
+  "description": {
+    "translate": "enchantment.ascendant_arcana.crippling"
+  },
+  "supported_items": "#minecraft:axes",
+  "weight": 10,
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 30,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "mainhand"
+  ],
+  "effects": {
+    "ascendant_arcana:perfect_hit": [
+      {
+        "enchanted": "attacker",
+        "affected": "victim",
+        "effect": {
+          "type": "ascendant_arcana:increment_mob_effect",
+          "to_apply": "ascendant_arcana:hobbled",
+          "duration_per_apply": {
+            "type": "minecraft:linear",
+            "base": 60,
+            "per_level_above_first": 60
+          },
+          "max_duration": 120,
+          "amplifier_per_apply": {
+            "type": "minecraft:linear",
+            "base": 1,
+            "per_level_above_first": 2
+          },
+          "max_amplifier": 5
+        }
+      }
+    ]
+  }
+}
