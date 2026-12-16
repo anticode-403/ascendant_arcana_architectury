@@ -191,6 +191,11 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
             if (livingEntity.hasEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.JOLTED))) {
                 AArcanaEnchantmentHelper.joltTargets(livingEntity, this, livingEntity.getEffect(AArcanaMobEffects.getHolder(AArcanaMobEffects.JOLTED)).getAmplifier() + 2);
             }
+            if (!level().isClientSide()) {
+                AArcanaEnchantmentHelper.processEffectType(this, AArcanaEnchantmentEffects.CRITICAL_HIT.get(), (conditional, enchantmentLevel, itemStack, slot) -> {
+                    Enchantment.doPostAttack(conditional, (ServerLevel) level(), enchantmentLevel, new EnchantedItemInUse(getMainHandItem(), EquipmentSlot.MAINHAND, this), livingEntity, damageSources().playerAttack((Player)(Object)this));
+                });
+            }
         }
     }
 

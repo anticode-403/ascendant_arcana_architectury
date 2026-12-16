@@ -18,7 +18,7 @@
     "mainhand"
   ],
   "effects": {
-    "ascendant_arcana:perfect_hit": [
+    "ascendant_arcana:critical_hit": [
       {
         "enchanted": "attacker",
         "affected": "victim",
