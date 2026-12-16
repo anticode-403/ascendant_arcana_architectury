@@ -111,9 +111,9 @@ public abstract class PlayerMixin extends LivingEntity implements AArcanaPlayer 
         ItemStack stack = player.getWeaponItem();
         ItemEnchantments enchantments = stack.getEnchantments();
         DamageSource damageSource = player.damageSources().playerAttack(player);
-        float perfectWindow = 1.1F;
+        float perfectWindow = 1.05F;
         float attackStrength = ((float)attackStrengthTicker + 0.5F) / getCurrentItemAttackStrengthDelay();
-        if (attackStrength < perfectWindow && attackStrength > 1F) {
+        if (attackStrength < perfectWindow && attackStrength > 0.9F) {
             if (!enchantments.isEmpty()) {
                 for (Object2IntMap.Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
                     Enchantment enchantment = entry.getKey().value();
