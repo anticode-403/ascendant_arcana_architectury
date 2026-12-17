@@ -94,5 +94,9 @@
   "eviscerate_swing": {
     "subtitle": "sound.ascendant_arcana.eviscerate_swing",
     "sounds": ["ascendant_arcana:eviscerate_swing"]
+  },
+  "lifetide_heals": {
+    "subtitle": "sound.ascendant_arcana.lifetide_heals",
+    "sounds": ["ascendant_arcana:lifetide_heals_0","ascendant_arcana:lifetide_heals_1","ascendant_arcana:lifetide_heals_2","ascendant_arcana:lifetide_heals_3","ascendant_arcana:lifetide_heals_4"]
   }
 }

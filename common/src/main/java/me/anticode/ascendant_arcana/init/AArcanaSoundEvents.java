@@ -34,6 +34,7 @@ public class AArcanaSoundEvents {
     public static final RegistrySupplier<SoundEvent> EVISCERATE_HITS = register("eviscerate_hits");
     public static final RegistrySupplier<SoundEvent> EVISCERATE_SWING = register("eviscerate_swing");
     public static final RegistrySupplier<SoundEvent> EVISCERATE_MAX_SWING = register("eviscerate_max_swing");
+    public static final RegistrySupplier<SoundEvent> LIFETIDE_HEALS = register("lifetide_heals");
 
     public static RegistrySupplier<SoundEvent> register(String id) {
         return SOUND_EVENTS.register(id, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.tryBuild(AscendantArcana.MOD_ID, id)));

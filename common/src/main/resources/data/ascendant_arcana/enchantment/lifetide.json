@@ -30,9 +30,9 @@
           "effects": [
             {
               "type": "minecraft:play_sound",
-              "sound": "minecraft:block.enchantment_table.use",
+              "sound": "ascendant_arcana:lifetide_heals",
               "volume": 1,
-              "pitch": 2
+              "pitch": 1
             },
             {
               "type": "minecraft:spawn_particles",
