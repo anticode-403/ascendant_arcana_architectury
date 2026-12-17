@@ -1,0 +1,109 @@
+{
+  "type": "ascendant_arcana:restorine_spike",
+  "config": {
+    "stone": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:stone"
+      }
+    },
+
+    "budding": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "ascendant_arcana:budding_restorine"
+      }
+    },
+
+    "buds": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "ascendant_arcana:small_restorine_bud"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "ascendant_arcana:medium_restorine_bud"
+          },
+          "weight": 5
+        },
+        {
+          "data": {
+            "Name": "ascendant_arcana:large_restorine_bud"
+          },
+          "weight": 10
+        },
+        {
+          "data": {
+            "Name": "ascendant_arcana:restorine_cluster"
+          },
+          "weight": 45
+        },
+        {
+          "data": {
+            "Name": "ascendant_arcana:massive_restorine_cluster"
+          },
+          "weight": 35
+        }
+      ]
+    },
+
+    "valid_terrain": "#ascendant_arcana:restorine_spike_terrain",
+
+    "width": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 3,
+          "weight": 6
+        },
+        {
+          "data": 4,
+          "weight": 3
+        },
+        {
+          "data": 5,
+          "weight": 1
+        }
+      ]
+    },
+
+    "height": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 5
+    },
+
+    "base_height": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 3
+    },
+
+    "budding_count": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 4,
+          "weight": 3
+        },
+        {
+          "data": 6,
+          "weight": 1
+        }
+      ]
+    },
+
+    "additional_bud_chance": 0.35,
+    "ceiling_chance": 0.5,
+    "irregularity": 0.9,
+    "minimum_y": 1,
+    "foundation_depth": 2,
+    "ravine_search_radius": 12,
+    "ravine_wall_height": 10,
+    "ceiling_thickness": 3
+  }
+}
