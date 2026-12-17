@@ -129,11 +129,11 @@ public class AscendantArcanaClient {
 
         ClientTickEvent.CLIENT_POST.register(LensingSoundHandler::tick);
 
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "damage_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.DAMAGE) ? 1 : 0));
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "durability_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.DURABILITY) ? 1 : 0));
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "protection_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.PROTECTION) ? 1 : 0));
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "haste_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.HASTE) ? 1 : 0));
-        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "enchantment_capacity_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.getRelicType(itemStack).type().equals(RelicTypes.ENCHANTMENT_CAPACITY) ? 1 : 0));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "damage_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.isRelicTypeItemProp(itemStack, RelicTypes.DAMAGE)));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "durability_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.isRelicTypeItemProp(itemStack, RelicTypes.DURABILITY)));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "protection_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.isRelicTypeItemProp(itemStack, RelicTypes.PROTECTION)));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "haste_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.isRelicTypeItemProp(itemStack, RelicTypes.HASTE)));
+        ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "enchantment_capacity_relic"), ((itemStack, clientLevel, livingEntity, i) -> RelicItem.isRelicTypeItemProp(itemStack, RelicTypes.ENCHANTMENT_CAPACITY)));
         ItemPropertiesRegistry.register(AArcanaItems.RELIC.get(), ResourceLocation.tryBuild("minecraft", "relic_strength"), (itemStack, clientWorld, livingEntity, seed) -> RelicItem.getRelicStrength(itemStack) / 5F);
         ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "amethyst_shard"), (stack, level, livingEntity, seed) -> {
             ChargedProjectiles projectiles = stack.get(DataComponents.CHARGED_PROJECTILES);

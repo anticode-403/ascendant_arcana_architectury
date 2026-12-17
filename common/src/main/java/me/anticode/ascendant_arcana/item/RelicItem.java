@@ -4,8 +4,10 @@ import me.anticode.ascendant_arcana.init.AArcanaDataComponents;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
 import me.anticode.ascendant_arcana.relics.RelicContents;
 import me.anticode.ascendant_arcana.relics.RelicEntry;
+import me.anticode.ascendant_arcana.relics.RelicTypes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -23,7 +26,7 @@ public class RelicItem extends Item {
 
     @Override
     public @NotNull Component getName(ItemStack stack) {
-        if (getRelicStrength(stack) == 0) return Component.translatable("item.relics.unknown");
+        if (getRelicStrength(stack) == 0 || getRelicType(stack) == null) return Component.translatable("item.relics.unknown");
         return Component.translatable(getDescriptionId(), RelicHelper.getRelicStrengthName(getRelicStrength(stack)), RelicHelper.getRelicTypeName(getRelicType(stack)));
     }
 
@@ -40,7 +43,7 @@ public class RelicItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flags) {
         super.appendHoverText(stack, context, tooltip, flags);
-        if (getRelicStrength(stack) == 0) return;
+        if (getRelicStrength(stack) == 0 || getRelicType(stack) == null) return;
         RelicEntry relicEntry = getRelicType(stack);
         int visualStrength = RelicHelper.getTooltipStrength(relicEntry, getRelicStrength(stack));
         Component relicName = RelicHelper.getRelicTypeText(relicEntry);
@@ -58,12 +61,23 @@ public class RelicItem extends Item {
         tooltip.add(line);
     }
 
+    @Nullable
     public static RelicEntry getRelicType(ItemStack stack) {
-        return stack.get(AArcanaDataComponents.STORED_RELICS.get()).relics().get(0).relicType();
+        if (stack.has(AArcanaDataComponents.STORED_RELICS.get())) return stack.get(AArcanaDataComponents.STORED_RELICS.get()).relics().get(0).relicType();
+        else return null;
+    }
+
+    public static int isRelicTypeItemProp(ItemStack stack, ResourceLocation relicType) {
+        if (getRelicType(stack) != null) {
+            return getRelicType(stack).type().equals(relicType) ? 1 : 0;
+        }
+        else if (relicType.equals(RelicTypes.ENCHANTMENT_CAPACITY)) return 1;
+        else return 0;
     }
 
     public static int getRelicStrength(ItemStack stack) {
-        return stack.get(AArcanaDataComponents.STORED_RELICS.get()).relics().get(0).strength();
+        if (stack.has(AArcanaDataComponents.STORED_RELICS.get())) return stack.get(AArcanaDataComponents.STORED_RELICS.get()).relics().get(0).strength();
+        else return 0;
     }
 
     public static void writeRelicData(ItemStack stack, RelicEntry relicEntry, int strength) {
