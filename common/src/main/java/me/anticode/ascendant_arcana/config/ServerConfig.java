@@ -44,7 +44,7 @@ public class ServerConfig implements ConfigData {
     @Comment("""
             While this is enabled all infusion type recipes will be ignored, relic infusion cannot be done at the
             Smithing Table, and the Infusion Smithing Template item will not be registered.""")
-    public boolean anvil_relics = false;
+    public boolean anvil_relics = true;
 
     @Comment("Enchanted Books can only have one enchantment on them. Otherwise, they use the regular capacity system.")
     public boolean single_enchantment_books = true;
