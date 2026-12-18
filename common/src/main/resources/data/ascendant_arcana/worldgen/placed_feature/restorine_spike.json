@@ -3,11 +3,11 @@
   "placement": [
     {
       "type": "minecraft:rarity_filter",
-      "chance": 5
+      "chance": 3
     },
     {
       "type": "minecraft:count_on_every_layer",
-      "count": 5
+      "count": 2
     },
     {
       "type": "minecraft:biome"
