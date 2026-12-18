@@ -19,9 +19,8 @@ public record ApplyKnockbackEffect(LevelBasedValue knockbackAmount) implements E
     public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
         if (entity instanceof LivingEntity target) {
             Vec3 offset = enchantedItemInUse.owner().position().vectorTo(target.position());
-            double knockbackStrength = Math.max(1 - (offset.length() / 5.0F), 0);
-            Vec3 knockbackVector = offset.with(Direction.Axis.Y, 0).normalize().add(0, 0.2F, 0).scale(knockbackStrength * 2D);
-            target.knockback(knockbackStrength, -knockbackVector.x, -knockbackVector.z);
+            Vec3 knockbackVector = offset.with(Direction.Axis.Y, 0).normalize().add(0, 0.2F, 0).scale(knockbackAmount().calculate(i) * 2D);
+            target.knockback(knockbackAmount().calculate(i), -knockbackVector.x, -knockbackVector.z);
         }
     }
 
