@@ -81,7 +81,7 @@ public record AoEMeleeAttack(ChargeBasedValue charge, LevelBasedValue baseRange,
                 continue;
             }
 
-            float damage = (float)livingEntity.getAttributeValue(Attributes.ATTACK_DAMAGE) + weapon.getItem().getAttackDamageBonus(target, (float)livingEntity.getAttributeValue(Attributes.ATTACK_DAMAGE), damageSource);
+            float damage = EnchantmentHelper.modifyDamage(level, weapon, target, damageSource, (float)livingEntity.getAttributeValue(Attributes.ATTACK_DAMAGE)) + weapon.getItem().getAttackDamageBonus(target, (float)livingEntity.getAttributeValue(Attributes.ATTACK_DAMAGE), damageSource);
 
             if (target.hurt(damageSource, damage * damageMultiplier)) {
                 EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, damageSource, weapon);
