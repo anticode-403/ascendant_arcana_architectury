@@ -91,7 +91,11 @@
                 "multiplier": 1,
                 "maximum": 3,
                 "minimum": 0
-              }
+              },
+              "base_range": 3,
+              "range_scaling": 1.5,
+              "base_damage_scalar": 0.8,
+              "base_knockback": 0.65
             },
             {
               "type": "ascendant_arcana:require_charge",
