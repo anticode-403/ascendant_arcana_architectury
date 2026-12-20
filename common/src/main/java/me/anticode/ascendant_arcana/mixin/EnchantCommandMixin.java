@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class EnchantCommandMixin {
     @ModifyExpressionValue(method = "enchant", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;isEnchantmentCompatible(Ljava/util/Collection;Lnet/minecraft/core/Holder;)Z"))
     private static boolean enchantmentCapacity(boolean value, @Local ItemStack stack, @Local(argsOnly = true) Holder<Enchantment> enchantment, @Local(argsOnly = true) int level) {
-        if (!AArcanaEnchantmentHelper.testEnchantmentCost(stack, AArcanaEnchantmentHelper.getEnchantmentCost(enchantment, level))) {
+        if (!AArcanaEnchantmentHelper.testEnchantmentCost(stack, enchantment, level)) {
             value = false;
         }
         return value;

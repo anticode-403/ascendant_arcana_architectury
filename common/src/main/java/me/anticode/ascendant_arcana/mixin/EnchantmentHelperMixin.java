@@ -35,7 +35,7 @@ public class EnchantmentHelperMixin {
     private static void enchantmentCapacity(RandomSource randomSource, ItemStack itemStack, int level, Stream<Holder<Enchantment>> stream, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
         for (int i = cir.getReturnValue().size() - 1; i >= 0; i--) {
             EnchantmentInstance entry = cir.getReturnValue().get(i);
-            if (AArcanaEnchantmentHelper.getEnchantmentUsage(itemStack) + (AArcanaEnchantmentHelper.getEnchantmentCost(entry.enchantment) * entry.level) > AArcanaEnchantmentHelper.getEnchantmentCapacity(itemStack)) {
+            if (AArcanaEnchantmentHelper.testEnchantmentCost(itemStack, entry)) {
                 cir.getReturnValue().remove(i);
             }
         }

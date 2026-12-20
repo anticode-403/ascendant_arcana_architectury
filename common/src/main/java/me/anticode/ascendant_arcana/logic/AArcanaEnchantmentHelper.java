@@ -189,6 +189,14 @@ public class AArcanaEnchantmentHelper {
         return getEnchantmentUsage(stack) + extra <= getEnchantmentCapacity(stack);
     }
 
+    public static boolean testEnchantmentCost(ItemStack stack, Holder<Enchantment> enchantment, int level) {
+        return testEnchantmentCost(stack, getEnchantmentCost(enchantment, level));
+    }
+
+    public static boolean testEnchantmentCost(ItemStack stack, EnchantmentInstance instance) {
+        return testEnchantmentCost(stack, instance.enchantment, instance.level);
+    }
+
     public static int getBaseEnchantmentCapacity(Item item) {
         int base_capacity = 10;
         if (item instanceof ArmorItem armorItem) {
