@@ -37,8 +37,8 @@ import java.util.Comparator;
 import java.util.List;
 
 public class AArcanaEnchantingScreen extends AbstractContainerScreen<AArcanaEnchantingMenu> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/container/enchanting_table.png");
-    private static final ResourceLocation OVERLAYS = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/container/enchanting_table_elements.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/container/classic_enchanting_table.png");
+    private static final ResourceLocation OVERLAYS = ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "textures/gui/container/classic_enchanting_table_elements.png");
     private final List<RecipeHolder<EnchantmentRecipe>> recipes = new ArrayList<>();
     private final List<EnchantmentTile> enchantments = new ArrayList<>();
     private List<Holder<Enchantment>> lastUnlockedTreasures = List.of();
