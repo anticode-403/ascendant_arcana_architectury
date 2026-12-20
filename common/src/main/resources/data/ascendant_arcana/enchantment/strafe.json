@@ -19,7 +19,7 @@
   "weight": 5,
   "effects": {
     "ascendant_arcana:strafe": {},
-    "ascendant_arcana:use_item_movement_speed_penalty_resistance": 3
+    "ascendant_arcana:use_item_movement_speed_penalty_resistance": 0.8
   },
   "anvil_cost": 4
 }
