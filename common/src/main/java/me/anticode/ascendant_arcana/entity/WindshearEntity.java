@@ -74,7 +74,12 @@ public class WindshearEntity extends Projectile {
         }
 
         if (level().isClientSide) {
-            level().addParticle(ParticleTypes.SMALL_GUST, getX(), getY(), getZ(), 0, 0, 0);
+            for (int i = -5; i <= 5; i++) {
+                double t = i / 5.0;
+                Vec3 p = position().add(right.scale(t * HALF_WIDTH)).add(up.scale((random.nextDouble() - 0.5) * HALF_HEIGHT * 2)).subtract(forward.scale(0.45 * t * t));
+                level().addParticle(ParticleTypes.SMALL_GUST, p.x, p.y, p.z, -forward.x * 0.04, -forward.y * 0.04, -forward.z * 0.04);
+            }
+            level().addParticle(ParticleTypes.CLOUD, getX(), getY(), getZ(), 0, 0, 0);
         } else if (tickCount >= LIFETIME) {
             discard();
         }

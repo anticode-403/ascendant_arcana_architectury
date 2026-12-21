@@ -24,7 +24,7 @@ public final class WindshearEntityRenderer extends EntityRenderer<WindshearEntit
     private static final ResourceLocation WIND = ResourceLocation.withDefaultNamespace("textures/entity/breeze/breeze_wind.png");
     private static final ResourceLocation CHARGE = ResourceLocation.withDefaultNamespace("textures/entity/projectiles/wind_charge.png");
 
-    private static final float HALF_WIDTH = 1.5F, HALF_HEIGHT = 1.5F;
+    private static final float HALF_WIDTH = 1F, HALF_HEIGHT = 1F;
     private static final int BANDS = 6;
     private static final float SCALE_STEP = 0.2F;
     private static final float TARGET_DEPTH = 0.70F;
@@ -45,17 +45,8 @@ public final class WindshearEntityRenderer extends EntityRenderer<WindshearEntit
     private static final float[] X = {-HALF_WIDTH, HALF_WIDTH, HALF_WIDTH, -HALF_WIDTH, -HALF_WIDTH};
     private static final float[] Y = {-HALF_HEIGHT, -HALF_HEIGHT, HALF_HEIGHT, HALF_HEIGHT, -HALF_HEIGHT};
     private final float[] u;
-    private static final float ACROSS = 2 * HALF_WIDTH / PERIMETER;
-    private static final float[] U = {0, ACROSS, 0.5F, 0.5F + ACROSS, 1};
-
-    private static final float CAP_V = 8.0F / 32.0F;
-    private static final float CAP_GAP = 0.05F;
-    private static final int CAP_WRAPS = 4;
-    private static final float CAP_DEPTH = PERIMETER * 8.0F / (64.0F * CAP_WRAPS);
-    private static final float CAP_FACE_U = HALF_WIDTH / HALF_HEIGHT * (8.0F / 64.0F);
 
     private final RenderType wind = RenderType.entityTranslucent(WIND);
-    private final RenderType charge = RenderType.entityTranslucent(CHARGE);
 
     public WindshearEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -118,34 +109,8 @@ public final class WindshearEntityRenderer extends EntityRenderer<WindshearEntit
             stack.popPose();
             near = far + gap;
         }
-
-        float capSpeed = MIN_SPIN + spins.nextFloat() * (MAX_SPIN - MIN_SPIN);
-        stack.mulPose(Axis.ZP.rotationDegrees(age * capSpeed));
-        PoseStack.Pose pose = stack.last();
-        VertexConsumer cap = buffers.getBuffer(charge);
-        float front = CAP_GAP + CAP_DEPTH;
-        for (int i = 0; i < 4; i++) {
-            float nx = Math.signum(Y[i + 1] - Y[i]);
-            float ny = Math.signum(X[i] - X[i + 1]);
-            float u0 = U[i] * CAP_WRAPS + scroll;
-            float u1 = U[i + 1] * CAP_WRAPS + scroll;
-            capVertex(pose, cap, light, i,     CAP_GAP, u0, CAP_V, nx, ny, 0);
-            capVertex(pose, cap, light, i + 1, CAP_GAP, u1, CAP_V, nx, ny, 0);
-            capVertex(pose, cap, light, i + 1, front,   u1, 0,     nx, ny, 0);
-            capVertex(pose, cap, light, i,     front,   u0, 0,     nx, ny, 0);
-        }
-
-        capVertex(pose, cap, light, 0, front, scroll, CAP_V, 0, 0, 1);
-        capVertex(pose, cap, light, 1, front, scroll + CAP_FACE_U, CAP_V, 0, 0, 1);
-        capVertex(pose, cap, light, 2, front, scroll + CAP_FACE_U, 0, 0, 0, 1);
-        capVertex(pose, cap, light, 3, front, scroll, 0, 0, 0, 1);
-
         stack.popPose();
         super.render(entity, yaw, partialTick, stack, buffers, light);
-    }
-
-    private static void capVertex(PoseStack.Pose pose, VertexConsumer out, int light, int i, float z, float u, float v, float nx, float ny, float nz) {
-        out.addVertex(pose, X[i], Y[i], z).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
     }
 
     private void vertex(PoseStack.Pose pose, VertexConsumer out, int light, int i, float depth, float scale, float scroll, float v, float nx, float ny) {
