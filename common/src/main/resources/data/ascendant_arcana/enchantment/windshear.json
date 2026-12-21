@@ -1,0 +1,26 @@
+{
+  "anvil_cost": 2,
+  "description": {
+    "translate": "enchantment.ascendant_arcana.windshear"
+  },
+  "effects": {
+    "ascendant_arcana:replace_ammo_type": {
+      "item": "minecraft:breeze_rod"
+    }
+  },
+  "exclusive_set": "#ascendant_arcana:crossbow_ammo_types",
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "max_level": 1,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#minecraft:enchantable/crossbow",
+  "weight": 4
+}

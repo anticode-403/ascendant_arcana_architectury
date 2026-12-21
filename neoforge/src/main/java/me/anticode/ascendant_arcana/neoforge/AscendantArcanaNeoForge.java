@@ -210,6 +210,7 @@ public final class AscendantArcanaNeoForge {
             event.registerEntityRenderer(AArcanaEntities.GLACIOCLASM_ENTITY.get(), GlacioclasmEntityRenderer::new);
             event.registerEntityRenderer(AArcanaEntities.LENSING_ENTITY.get(), LensingEntityRenderer::new);
             event.registerEntityRenderer(AArcanaEntities.COIN_ENTITY.get(), CoinEntityRenderer::new);
+            event.registerEntityRenderer(AArcanaEntities.WINDSHEAR_ENTITY.get(), WindshearEntityRenderer::new);
         }
 
         @SubscribeEvent

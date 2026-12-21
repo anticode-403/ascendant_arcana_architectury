@@ -9,6 +9,7 @@ import me.anticode.ascendant_arcana.api.CrossbowUserAccess;
 import me.anticode.ascendant_arcana.api.EnchantedRocket;
 import me.anticode.ascendant_arcana.entity.BlazeboltEntity;
 import me.anticode.ascendant_arcana.entity.LensingEntity;
+import me.anticode.ascendant_arcana.entity.WindshearEntity;
 import me.anticode.ascendant_arcana.init.*;
 import me.anticode.ascendant_arcana.logic.AArcanaEnchantmentHelper;
 import me.anticode.ascendant_arcana.logic.RelicHelper;
@@ -180,7 +181,7 @@ public class CrossbowItemMixin implements CrossbowAccess {
 
     @Inject(method = "createProjectile", at = @At("HEAD"), cancellable = true)
     private void ascendant_arcana$createCustomProjectiles(Level level, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2, boolean bl, CallbackInfoReturnable<Projectile> cir) {
-        if (!itemStack2.is(Items.BLAZE_ROD) && !itemStack2.is(Items.AMETHYST_SHARD)) return;
+        if (!itemStack2.is(Items.BLAZE_ROD) && !itemStack2.is(Items.AMETHYST_SHARD) && !itemStack2.is(Items.BREEZE_ROD)) return;
         if (level.isClientSide) return;
 
         if (itemStack2.is(Items.BLAZE_ROD)) {
@@ -188,6 +189,8 @@ public class CrossbowItemMixin implements CrossbowAccess {
         }
         else if (itemStack2.is(Items.AMETHYST_SHARD)) {
             cir.setReturnValue(new LensingEntity(livingEntity, level, itemStack));
+        } else if (itemStack2.is(Items.BREEZE_ROD)) {
+            cir.setReturnValue(new WindshearEntity(livingEntity));
         }
     }
 

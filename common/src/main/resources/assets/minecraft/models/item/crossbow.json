@@ -72,6 +72,13 @@
         "ascendant_arcana:blaze_rod": 1
       },
       "model": "ascendant_arcana:item/crossbow_blazebolt"
+    },
+    {
+      "predicate": {
+        "charged": 1,
+        "ascendant_arcana:breeze_rod": 1
+      },
+      "model": "ascendant_arcana:item/crossbow_windshear"
     }
   ]
 }

@@ -124,6 +124,7 @@ public class AscendantArcanaClient {
         EntityRendererRegistry.register(AArcanaEntities.GLACIOCLASM_ENTITY, GlacioclasmEntityRenderer::new);
         EntityRendererRegistry.register(AArcanaEntities.LENSING_ENTITY, LensingEntityRenderer::new);
         EntityRendererRegistry.register(AArcanaEntities.COIN_ENTITY, CoinEntityRenderer::new);
+        EntityRendererRegistry.register(AArcanaEntities.WINDSHEAR_ENTITY, WindshearEntityRenderer::new);
 
         AArcanaUseAnimations.initialize();
 
@@ -143,6 +144,11 @@ public class AscendantArcanaClient {
         ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "blaze_rod"), (stack, level, livingEntity, seed) -> {
             ChargedProjectiles projectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
             if (projectiles != null && !projectiles.isEmpty() && projectiles.getItems().get(0).is(Items.BLAZE_ROD)) return 1;
+            return 0;
+        });
+        ItemPropertiesRegistry.register(Items.CROSSBOW, ResourceLocation.fromNamespaceAndPath(AscendantArcana.MOD_ID, "breeze_rod"), (stack, level, livingEntity, seed) -> {
+            ChargedProjectiles projectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
+            if (projectiles != null && !projectiles.isEmpty() && projectiles.getItems().get(0).is(Items.BREEZE_ROD)) return 1;
             return 0;
         });
     }

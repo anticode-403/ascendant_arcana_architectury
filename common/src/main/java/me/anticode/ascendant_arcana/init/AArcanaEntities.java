@@ -20,6 +20,7 @@ public class AArcanaEntities {
     public static final RegistrySupplier<EntityType<WhirlpoolEntity>> WHIRLPOOL_ENTITY = register("whirlpool", () -> EntityType.Builder.<WhirlpoolEntity>of(WhirlpoolEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).build("whirlpool"));
     public static final RegistrySupplier<EntityType<LensingEntity>> LENSING_ENTITY = register("lensing", () -> EntityType.Builder.<LensingEntity>of(LensingEntity::new, MobCategory.MISC).sized(EntityType.ARROW.getWidth(), EntityType.ARROW.getHeight()).build("lensing"));
     public static final RegistrySupplier<EntityType<CoinEntity>> COIN_ENTITY = register("coin_entity", () -> EntityType.Builder.<CoinEntity>of(CoinEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).build("coin"));
+    public static final RegistrySupplier<EntityType<WindshearEntity>> WINDSHEAR_ENTITY = register("windshear_entity", () -> EntityType.Builder.<WindshearEntity>of(WindshearEntity::new, MobCategory.MISC).build("windshear"));
 
     public static <T extends Entity> RegistrySupplier<EntityType<T>> register(String name, Supplier<EntityType<T>> entityType) {
         return ENTITIES.register(name, entityType);
